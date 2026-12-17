@@ -83,7 +83,6 @@ public final class ScreenshotCheck {
         SHOTS.add(new Shot("w04_machines_day", false, sp -> showcase(sp, 6000L), () -> {}));
         SHOTS.add(new Shot("w05_plates", false, ScreenshotCheck::plates, () -> {}));
         SHOTS.add(new Shot("w06_wall_next", false, ScreenshotCheck::wallNext, () -> {}));
-        SHOTS.add(new Shot("w06_wall_next", false, ScreenshotCheck::wallNext, () -> {}));
         SHOTS.add(new Shot("g17_recipe_card", true, sp -> {
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.xtri6.grimstorage.Registration.RECIPE_CARD.get()));
             Menus.openRecipeCard(sp, InteractionHand.MAIN_HAND);
@@ -344,35 +343,6 @@ public final class ScreenshotCheck {
             lvl.setBlockAndUpdate(o.offset(i * 2, 0, 0), facingSouth(row[i]));
         }
         sp.teleportTo(lvl, o.getX() + 4.5, o.getY() + 1.6, o.getZ() + 4.5, 180f, 18f);
-    }
-
-    /** Machines and buses placed flush against a stone wall, to check the wall still looks solid. */
-    private static void wallNext(ServerPlayer sp) {
-        var lvl = sp.serverLevel();
-        lvl.setDayTime(6000);
-        BlockPos o = BASE.offset(30, 10, 70);
-        for (int x = -3; x <= 11; x++) {
-            for (int z = -3; z <= 4; z++) {
-                lvl.setBlockAndUpdate(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE.defaultBlockState());
-                lvl.removeBlock(o.offset(x, 0, z), false);
-                lvl.removeBlock(o.offset(x, 1, z), false);
-                lvl.removeBlock(o.offset(x, 2, z), false);
-            }
-        }
-        for (int x = -3; x <= 11; x++) {
-            for (int y = 0; y <= 2; y++) {
-                lvl.setBlockAndUpdate(o.offset(x, y, 2), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
-            }
-        }
-        net.minecraft.world.level.block.Block[] row = {com.xtri6.grimstorage.Registration.IMPORT_BUS.get(),
-                com.xtri6.grimstorage.Registration.MACHINE_BUS.get(), com.xtri6.grimstorage.Registration.EXPORT_BUS.get(),
-                com.xtri6.grimstorage.Registration.CHEST_LINK.get()};
-        for (int i = 0; i < row.length; i++) {
-            lvl.setBlockAndUpdate(o.offset(i * 2, 0, 1), facingSouth(row[i]));
-        }
-        lvl.setBlockAndUpdate(o.offset(8, 0, 1), com.xtri6.grimstorage.Registration.CABLE.get().defaultBlockState());
-        lvl.setBlockAndUpdate(o.offset(9, 0, 1), com.xtri6.grimstorage.Registration.SOUL_INFUSER.get().defaultBlockState());
-        sp.teleportTo(lvl, o.getX() + 4.5, o.getY() + 2.6, o.getZ() - 3.5, 0f, 12f);
     }
 
     /** Machines and buses placed flush against a stone wall, to check the wall still looks solid. */
