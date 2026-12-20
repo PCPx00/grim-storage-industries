@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.16
+- Machines and buses no longer look see-through. Vent and fan holes now show dark casing behind them instead of
+  the blocks around them.
+
 ## 1.17.15
 - Fixed a crash ("Failed to encode packet ... grimstorage:fill_grid") when filling the crafting grid from
   the network with a recipe whose ingredient matches more than 64 items, such as the Mekanism heat generator.

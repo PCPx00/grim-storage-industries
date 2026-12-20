@@ -13,6 +13,74 @@
   "elements": [
     {
       "from": [
+        4.6,
+        4.6,
+        2.2
+      ],
+      "to": [
+        11.4,
+        11.4,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "grimstorage:block/kit/casing_dark",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
         1,
         1,
         0
