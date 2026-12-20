@@ -5,9 +5,14 @@
   the blocks around them.
 
 ## 1.17.15
+- Soul Infuser joins the network by touching it, like the other machines.
 - Fixed a crash ("Failed to encode packet ... grimstorage:fill_grid") when filling the crafting grid from
   the network with a recipe whose ingredient matches more than 64 items, such as the Mekanism heat generator.
   Items you already have are picked first.
+- Guide: the Soul Infuser network note and the Creative Energy Battery in the sizes list.
+- Guide: the machines page lists each machine and its job.
+- Banner, README and CurseForge description refreshed for the 1.17.14 machine look, with the Network Controller logo
+  in 3D, a purple logo ring and the CurseForge advancements, network numbers and machine export notes.
 
 ## 1.17.14
 - Machines rebuilt from scratch on the Grim Industries machine frame, the same look as Grim Soul Industries:
