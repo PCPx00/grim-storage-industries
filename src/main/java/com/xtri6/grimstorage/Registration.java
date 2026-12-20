@@ -150,7 +150,10 @@ public final class Registration {
 
     private static BlockBehaviour.Properties machine() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(3.0f, 6.0f)
-                .sound(SoundType.METAL).requiresCorrectToolForDrops();
+                .sound(SoundType.METAL).requiresCorrectToolForDrops()
+                // the machine model isn't a full cube (corner posts, inset base), so neighbours must not hide
+                // their faces against it, or you see through the ground and walls around it
+                .noOcclusion();
     }
 
     public static final DeferredBlock<NetworkDeviceBlock> CONTROLLER = device("network_controller",

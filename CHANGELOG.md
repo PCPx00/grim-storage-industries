@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.18
+- Fixed seeing through the ground and blocks around machines. Machines no longer make the blocks next to them hide
+  their faces, since the machine model doesn't fill the whole block.
+
 ## 1.17.17
 - Crash safety audit. The terminal's item list is sent in slices of about 190 KB, so a big network or items that carry a
   lot of data can't make one packet too large. Crafting job lists are capped at 64 jobs and 256 steps per job, and the
