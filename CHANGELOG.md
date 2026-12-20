@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.17
+- Crash safety audit. The terminal's item list is sent in slices of about 190 KB, so a big network or items that carry a
+  lot of data can't make one packet too large. Crafting job lists are capped at 64 jobs and 256 steps per job, and the
+  controller's trusted-player list at 256 names.
+
 ## 1.17.16
 - Machines and buses no longer look see-through. Vent and fan holes now show dark casing behind them instead of
   the blocks around them.

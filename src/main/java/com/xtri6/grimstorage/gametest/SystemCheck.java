@@ -2517,6 +2517,34 @@ public final class SystemCheck {
             info("owner={} trusted={} open={}", c.ownerName(), c.trusted().values(), c.isOpen());
             return c.ownerName().equals("Alice") && c.trusted().containsValue("Bob") && !c.isOpen();
         }));
+        STEPS.add(new Step("a huge network is sent in packets under the size limit", 10, () -> {
+            java.util.List<com.xtri6.grimstorage.menu.TerminalMenu.Entry> entries = new java.util.ArrayList<>();
+            String longName = "x".repeat(2000);
+            for (int i = 0; i < 1500; i++) {
+                net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE);
+                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        net.minecraft.network.chat.Component.literal(longName + i));
+                entries.add(new com.xtri6.grimstorage.menu.TerminalMenu.Entry(
+                        com.xtri6.grimstorage.storage.ItemKey.of(s), 1, false, false, 0));
+            }
+            java.util.List<com.xtri6.grimstorage.net.Payloads.TerminalPart> parts =
+                    com.xtri6.grimstorage.net.Payloads.TerminalPart.split(7, entries, java.util.List.of(), level.registryAccess());
+            int total = 0;
+            int biggest = 0;
+            for (int i = 0; i < parts.size(); i++) {
+                com.xtri6.grimstorage.net.Payloads.TerminalPart p = parts.get(i);
+                if (p.first() != (i == 0)) {
+                    return false;
+                }
+                total += p.entries().size();
+                var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+                com.xtri6.grimstorage.net.Payloads.TerminalPart.CODEC.encode(buf, p);
+                biggest = Math.max(biggest, buf.readableBytes());
+                buf.release();
+            }
+            info("huge network: {} parts, biggest {} KB, {} entries", parts.size(), biggest / 1024, total);
+            return parts.size() > 1 && total == entries.size() && biggest < 400 * 1024;
+        }));
         STEPS.add(new Step("contents survived a restart", 10, () -> {
             StorageNetwork n = net();
             if (n == null) {

@@ -54,6 +54,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The terminal: browse, take, store and order crafts. Block and wireless terminals share this menu. */
 public class TerminalMenu extends GrimMenu {
+    /** Limits on the crafting jobs list, so a long job list can't make one oversized packet. */
+    private static final int MAX_JOBS = 64;
+    private static final int MAX_JOB_STEPS = 256;
     public static final int EXTRACT_STACK = 0;
     public static final int EXTRACT_HALF = 1;
     public static final int EXTRACT_TO_INVENTORY = 2;
@@ -447,8 +450,12 @@ public class TerminalMenu extends GrimMenu {
                     bulkStats[kind.ordinal() * 2 + 1] = st[1];
                 }
             }
-            PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1], snapshot(net),
-                    bulk, bulkStats));
+            PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1],
+                    List.of(), List.of(), bulkStats));
+            // the contents follow in slices, so a big network never makes one oversized packet
+            for (Payloads.TerminalPart part : Payloads.TerminalPart.split(containerId, snapshot(net), bulk, sp.registryAccess())) {
+                PacketDistributor.sendToPlayer(sp, part);
+            }
         }
         // running jobs, twice a second while there are any (and once more when the last one ends)
         if (++sinceJobs >= 10) {
@@ -467,8 +474,14 @@ public class TerminalMenu extends GrimMenu {
             return out;
         }
         for (com.xtri6.grimstorage.storage.CraftingJob job : net.jobs()) {
+            if (out.size() >= MAX_JOBS) {
+                break;
+            }
             List<Payloads.StepView> steps = new ArrayList<>();
             for (com.xtri6.grimstorage.storage.CraftingJob.StepState st : job.steps()) {
+                if (steps.size() >= MAX_JOB_STEPS) {
+                    break;
+                }
                 com.xtri6.grimstorage.storage.Pattern p = st.pattern();
                 if (p == null) {
                     // loaded with the world, its recipe card or machine isn't back on the network yet

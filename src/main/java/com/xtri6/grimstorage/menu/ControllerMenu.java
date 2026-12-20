@@ -85,7 +85,7 @@ public class ControllerMenu extends BlockMenus.AtBlock {
                 types, (int) stats[2], drives, members, jobs, bulk);
         PacketDistributor.sendToPlayer(sp, status);
         PacketDistributor.sendToPlayer(sp, new Payloads.AccessInfo(containerId, controller.owner() == null ? "" : controller.ownerName(),
-                controller.canManage(sp), controller.isOpen(), new ArrayList<>(controller.trusted().values())));
+                controller.canManage(sp), controller.isOpen(), new ArrayList<>(controller.trusted().values().stream().limit(256).toList())));
     }
 
     /** Owner (or operator) only; anyone may claim a network nobody owns. */
