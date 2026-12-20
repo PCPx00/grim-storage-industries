@@ -53,10 +53,22 @@ public final class ViewerActions {
         for (int i = 0; i < ings.size() && i < 9; i++) {
             int slot = recipe instanceof ShapedRecipe ? (i / width) * 3 + i % width : i;
             if (slot < 9) {
-                grid.set(slot, List.of(ings.get(i).getItems()));
+                // A tag can match hundreds of items (Mekanism's plates, for one). The packet allows 64 per slot,
+                // so keep the ones the player has first and cap the rest.
+                List<ItemStack> opts = new ArrayList<>(List.of(ings.get(i).getItems()));
+                opts.sort((a, b) -> Boolean.compare(!inInventory(a), !inInventory(b)));
+                if (opts.size() > 64) {
+                    opts = new ArrayList<>(opts.subList(0, 64));
+                }
+                grid.set(slot, opts);
             }
         }
         return grid;
+    }
+
+    private static boolean inInventory(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && !stack.isEmpty() && mc.player.getInventory().contains(stack);
     }
 
     private static ItemStack pick(List<ItemStack> options, Player player) {

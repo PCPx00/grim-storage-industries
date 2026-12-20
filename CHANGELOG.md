@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.15
+- Fixed a crash ("Failed to encode packet ... grimstorage:fill_grid") when filling the crafting grid from
+  the network with a recipe whose ingredient matches more than 64 items, such as the Mekanism heat generator.
+  Items you already have are picked first.
+
 ## 1.17.14
 - Machines rebuilt from scratch on the Grim Industries machine frame, the same look as Grim Soul Industries:
   gunmetal corner posts, casing slabs, an inset core and a glowing line around the base. No more stepped shapes.
