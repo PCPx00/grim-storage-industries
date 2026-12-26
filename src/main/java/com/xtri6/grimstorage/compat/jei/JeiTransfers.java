@@ -185,26 +185,12 @@ public final class JeiTransfers {
         public IRecipeTransferError transferRecipe(TerminalMenu menu, RecipeHolder<CraftingRecipe> recipe, IRecipeSlotsView slots,
                                                    Player player, boolean maxTransfer, boolean doTransfer) {
             List<IRecipeSlotView> inputs = slots.getSlotViews(RecipeIngredientRole.INPUT);
-            Map<ItemKey, Long> stock = new LinkedHashMap<>();
-            for (TerminalMenu.Entry e : menu.clientEntries) {
-                stock.merge(e.key(), e.count(), Long::sum);
-            }
-            for (ItemStack s : player.getInventory().items) {
-                ItemKey k = ItemKey.of(s);
-                if (k != null) {
-                    stock.merge(k, (long) s.getCount(), Long::sum);
-                }
-            }
+            Map<ItemKey, Long> stock = com.xtri6.grimstorage.compat.Stock.of(player, menu);
             List<List<ItemStack>> options = new ArrayList<>();
             List<IRecipeSlotView> missing = new ArrayList<>();
             for (int i = 0; i < Math.min(9, inputs.size()); i++) {
                 IRecipeSlotView v = inputs.get(i);
-                List<ItemStack> opts = new ArrayList<>(v.getItemStacks().toList());
-                // what we have most of goes first
-                opts.sort((a, b) -> Long.compare(stock.getOrDefault(ItemKey.of(b), 0L), stock.getOrDefault(ItemKey.of(a), 0L)));
-                if (opts.size() > 64) {
-                    opts = opts.subList(0, 64);
-                }
+                List<ItemStack> opts = com.xtri6.grimstorage.compat.Stock.first(v.getItemStacks().toList(), stock);
                 boolean have = false;
                 for (ItemStack o : opts) {
                     ItemKey k = ItemKey.of(o);

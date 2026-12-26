@@ -3,7 +3,6 @@ package com.xtri6.grimstorage.net;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import io.netty.buffer.Unpooled;
 
 import com.xtri6.grimstorage.GrimStorage;
 import com.xtri6.grimstorage.item.WirelessTerminalItem;
@@ -17,7 +16,6 @@ import com.xtri6.grimstorage.storage.ItemKey;
 import com.xtri6.grimstorage.storage.StorageNetwork;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -46,7 +44,7 @@ public final class Payloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("1");
+        PayloadRegistrar r = event.registrar("2");
         r.playToClient(TerminalContents.TYPE, TerminalContents.CODEC, Payloads::onTerminalContents);
         r.playToClient(TerminalPart.TYPE, TerminalPart.CODEC, Payloads::onTerminalPart);
         r.playToClient(ControllerStatus.TYPE, ControllerStatus.CODEC, Payloads::onControllerStatus);
@@ -75,24 +73,27 @@ public final class Payloads {
 
     // ------------------------------------------------------------------ server -> client
 
-    public record TerminalContents(int containerId, boolean online, long used, long capacity, List<TerminalMenu.Entry> entries,
-                                   List<TerminalMenu.BulkEntry> bulk, long[] bulkStats) implements CustomPacketPayload {
+    public static final StreamCodec<RegistryFriendlyByteBuf, TerminalMenu.Entry> ENTRY = StreamCodec.composite(
+            ItemKey.STREAM_CODEC, TerminalMenu.Entry::key, ByteBufCodecs.VAR_LONG, TerminalMenu.Entry::count,
+            ByteBufCodecs.BOOL, TerminalMenu.Entry::craftable, ByteBufCodecs.BOOL, TerminalMenu.Entry::learned, ByteBufCodecs.VAR_LONG,
+            TerminalMenu.Entry::added, TerminalMenu.Entry::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, TerminalMenu.BulkEntry> BULK = StreamCodec.composite(
+            BulkKey.STREAM_CODEC, TerminalMenu.BulkEntry::key, ByteBufCodecs.VAR_LONG, TerminalMenu.BulkEntry::amount,
+            TerminalMenu.BulkEntry::new);
+
+    /**
+     * The terminal's totals. Sent after any {@link TerminalPart}s of the same update: when it arrives the update is
+     * complete, and the screen switches to the new lists.
+     */
+    public record TerminalContents(int containerId, boolean online, long used, long capacity, long[] bulkStats)
+            implements CustomPacketPayload {
         public static final Type<TerminalContents> TYPE = id("terminal_contents");
-        static final StreamCodec<RegistryFriendlyByteBuf, TerminalMenu.Entry> ENTRY = StreamCodec.composite(
-                ItemKey.STREAM_CODEC, TerminalMenu.Entry::key, ByteBufCodecs.VAR_LONG, TerminalMenu.Entry::count,
-                ByteBufCodecs.BOOL, TerminalMenu.Entry::craftable, ByteBufCodecs.BOOL, TerminalMenu.Entry::learned, ByteBufCodecs.VAR_LONG,
-                TerminalMenu.Entry::added, TerminalMenu.Entry::new);
-        static final StreamCodec<RegistryFriendlyByteBuf, TerminalMenu.BulkEntry> BULK = StreamCodec.composite(
-                BulkKey.STREAM_CODEC, TerminalMenu.BulkEntry::key, ByteBufCodecs.VAR_LONG, TerminalMenu.BulkEntry::amount,
-                TerminalMenu.BulkEntry::new);
         public static final StreamCodec<RegistryFriendlyByteBuf, TerminalContents> CODEC = StreamCodec.of(
                 (buf, p) -> {
                     buf.writeVarInt(p.containerId);
                     buf.writeBoolean(p.online);
                     buf.writeVarLong(p.used);
                     buf.writeVarLong(p.capacity);
-                    ENTRY.apply(ByteBufCodecs.list()).encode(buf, p.entries);
-                    BULK.apply(ByteBufCodecs.list()).encode(buf, p.bulk);
                     buf.writeVarInt(p.bulkStats.length);
                     for (long l : p.bulkStats) {
                         buf.writeVarLong(l);
@@ -103,14 +104,41 @@ public final class Payloads {
                     boolean online = buf.readBoolean();
                     long used = buf.readVarLong();
                     long cap = buf.readVarLong();
-                    List<TerminalMenu.Entry> entries = ENTRY.apply(ByteBufCodecs.list()).decode(buf);
-                    List<TerminalMenu.BulkEntry> bulk = BULK.apply(ByteBufCodecs.list()).decode(buf);
                     long[] stats = new long[buf.readVarInt()];
                     for (int i = 0; i < stats.length; i++) {
                         stats[i] = buf.readVarLong();
                     }
-                    return new TerminalContents(id, online, used, cap, entries, bulk, stats);
+                    return new TerminalContents(id, online, used, cap, stats);
                 });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** An item the terminal hasn't been told about yet, and the number later updates use for it. */
+    public record NewEntry(int id, TerminalMenu.Entry entry) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, NewEntry> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, NewEntry::id, ENTRY, NewEntry::entry, NewEntry::new);
+    }
+
+    /** New numbers for an item the terminal already has. */
+    public record EntryChange(int id, long count, boolean craftable, boolean learned, long added) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, EntryChange> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, EntryChange::id, ByteBufCodecs.VAR_LONG, EntryChange::count, ByteBufCodecs.BOOL, EntryChange::craftable,
+                ByteBufCodecs.BOOL, EntryChange::learned, ByteBufCodecs.VAR_LONG, EntryChange::added, EntryChange::new);
+    }
+
+    /** One slice of a terminal update, made and read by {@link com.xtri6.grimstorage.menu.TerminalSync}. */
+    public record TerminalPart(int containerId, List<NewEntry> added, List<EntryChange> changed, List<Integer> removed, boolean clearBulk,
+                               List<TerminalMenu.BulkEntry> bulk) implements CustomPacketPayload {
+        public static final Type<TerminalPart> TYPE = id("terminal_part");
+        public static final StreamCodec<RegistryFriendlyByteBuf, TerminalPart> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, TerminalPart::containerId, NewEntry.CODEC.apply(ByteBufCodecs.list()), TerminalPart::added,
+                EntryChange.CODEC.apply(ByteBufCodecs.list()), TerminalPart::changed,
+                ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()), TerminalPart::removed,
+                ByteBufCodecs.BOOL, TerminalPart::clearBulk, BULK.apply(ByteBufCodecs.list()), TerminalPart::bulk, TerminalPart::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -226,90 +254,15 @@ public final class Payloads {
         }
     }
 
-    /**
-     * One slice of the network contents. Sent right after {@link TerminalContents} (whose lists are empty) so that no
-     * single packet grows past the size limit, however many items the network holds or how much data they carry.
-     * The first slice clears the client's lists; the rest are appended in order.
-     */
-    public record TerminalPart(int containerId, boolean first, List<TerminalMenu.Entry> entries, List<TerminalMenu.BulkEntry> bulk)
-            implements CustomPacketPayload {
-        public static final Type<TerminalPart> TYPE = id("terminal_part");
-        /** About 192 KB a packet, far below the 2 MB frame limit. */
-        private static final int BUDGET = 192 * 1024;
-        public static final StreamCodec<RegistryFriendlyByteBuf, TerminalPart> CODEC = StreamCodec.of(
-                (buf, p) -> {
-                    buf.writeVarInt(p.containerId);
-                    buf.writeBoolean(p.first);
-                    TerminalContents.ENTRY.apply(ByteBufCodecs.list()).encode(buf, p.entries);
-                    TerminalContents.BULK.apply(ByteBufCodecs.list()).encode(buf, p.bulk);
-                },
-                buf -> new TerminalPart(buf.readVarInt(), buf.readBoolean(),
-                        TerminalContents.ENTRY.apply(ByteBufCodecs.list()).decode(buf),
-                        TerminalContents.BULK.apply(ByteBufCodecs.list()).decode(buf)));
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
-
-        /** Splits the contents into slices of at most about {@link #BUDGET} bytes each. Always returns at least one. */
-        public static List<TerminalPart> split(int containerId, List<TerminalMenu.Entry> entries,
-                                               List<TerminalMenu.BulkEntry> bulk, RegistryAccess access) {
-            List<List<TerminalMenu.Entry>> es = chunk(entries, TerminalContents.ENTRY, access);
-            List<List<TerminalMenu.BulkEntry>> bs = chunk(bulk, TerminalContents.BULK, access);
-            List<TerminalPart> out = new ArrayList<>();
-            int n = Math.max(1, Math.max(es.size(), bs.size()));
-            for (int i = 0; i < n; i++) {
-                out.add(new TerminalPart(containerId, i == 0,
-                        i < es.size() ? es.get(i) : List.of(),
-                        i < bs.size() ? bs.get(i) : List.of()));
-            }
-            return out;
-        }
-
-        /** Groups items so each group encodes to about {@link #BUDGET} bytes. An item is measured by encoding it. */
-        private static <T> List<List<T>> chunk(List<T> items, StreamCodec<RegistryFriendlyByteBuf, T> codec, RegistryAccess access) {
-            RegistryFriendlyByteBuf scratch = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
-            List<List<T>> out = new ArrayList<>();
-            List<T> cur = new ArrayList<>();
-            int size = 0;
-            try {
-                for (T item : items) {
-                    scratch.clear();
-                    codec.encode(scratch, item);
-                    int bytes = scratch.readableBytes();
-                    if (size + bytes > BUDGET && !cur.isEmpty()) {
-                        out.add(cur);
-                        cur = new ArrayList<>();
-                        size = 0;
-                    }
-                    cur.add(item);
-                    size += bytes;
-                }
-                if (!cur.isEmpty()) {
-                    out.add(cur);
-                }
-            } finally {
-                scratch.release();
-            }
-            return out;
-        }
-    }
-
     private static void onTerminalPart(TerminalPart p, IPayloadContext ctx) {
         if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
-            if (p.first()) {
-                m.clientEntries = new ArrayList<>();
-                m.clientBulk = new ArrayList<>();
-            }
-            m.clientEntries.addAll(p.entries());
-            m.clientBulk.addAll(p.bulk());
-            m.clientRevision++;
+            m.clientSync.accept(p);
         }
     }
 
     private static void onTerminalContents(TerminalContents p, IPayloadContext ctx) {
         if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.clientSync.commit(m);
             m.clientOnline = p.online();
             m.clientUsed = p.used();
             m.clientCapacity = p.capacity();

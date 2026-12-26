@@ -50,12 +50,13 @@ public final class GrimJeiPlugin implements IModPlugin {
         return ResourceLocation.fromNamespaceAndPath(GrimStorage.MODID, "jei");
     }
 
-    /** With EMI installed it shows its own infusing page, so JEI doesn't add a second one through EMI's JEI bridge. */
-    private static final boolean EMI = net.neoforged.fml.ModList.get().isLoaded("emi");
+    /** EMI and REI have their own infusing page, so JEI doesn't add a second one through EMI's or REI's JEI bridge. */
+    private static final boolean OWN_PAGE = net.neoforged.fml.ModList.get().isLoaded("emi")
+            || net.neoforged.fml.ModList.get().isLoaded("rei_plugin_compatibilities");
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration reg) {
-        if (EMI) {
+        if (OWN_PAGE) {
             return;
         }
         reg.addRecipeCategories(new InfusingCategory(reg.getJeiHelpers().getGuiHelper()));
@@ -63,7 +64,7 @@ public final class GrimJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
-        if (EMI || Minecraft.getInstance().level == null) {
+        if (OWN_PAGE || Minecraft.getInstance().level == null) {
             return;
         }
         RecipeManager rm = Minecraft.getInstance().level.getRecipeManager();
@@ -72,14 +73,14 @@ public final class GrimJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
-        if (!EMI) {
+        if (!OWN_PAGE) {
             reg.addRecipeCatalyst(Registration.SOUL_INFUSER.get(), INFUSING);
         }
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration reg) {
-        if (!EMI) {
+        if (!OWN_PAGE) {
             reg.addRecipeClickArea(SimpleScreens.Infuser.class, 70, 34, 26, 18, INFUSING);
         }
         // drag items from JEI onto any filter or card slot

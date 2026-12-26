@@ -351,6 +351,50 @@ public final class SystemCheck {
             info("crushing recipes {} readable {} unreadable sample {}", total, usable, bad);
             return total > 0 && usable == total;
         }));
+        STEPS.add(new Step("terminal sync: a huge network in small packets, then only what changed", 0, () -> {
+            var access = level.registryAccess();
+            List<TerminalMenu.Entry> entries = new java.util.ArrayList<>();
+            for (int i = 0; i < 1500; i++) {
+                ItemStack s = new ItemStack(Items.STONE);
+                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("x".repeat(2000) + i));
+                entries.add(new TerminalMenu.Entry(ItemKey.of(s), 1, false, false, 0));
+            }
+            List<TerminalMenu.BulkEntry> bulk = List.of(new TerminalMenu.BulkEntry(BulkKey.flat(BulkKind.ENERGY), 500));
+            var sender = new com.xtri6.grimstorage.menu.TerminalSync.Sender();
+            var receiver = new com.xtri6.grimstorage.menu.TerminalSync.Receiver();
+            var client = new TerminalMenu(7, FakePlayerFactory.getMinecraft(level).getInventory(), null, p -> true);
+            int[] first = sendTerminal(sender, receiver, entries, bulk);
+            boolean hidden = client.clientEntries.isEmpty();
+            receiver.commit(client);
+            boolean ok = hidden && first[0] > 1 && first[2] < 256 * 1024 && client.clientEntries.equals(entries) && client.clientBulk.equals(bulk);
+            int[] idle = sendTerminal(sender, receiver, entries, bulk);
+            // one count changes, one item leaves, one arrives, the energy runs out
+            List<TerminalMenu.Entry> after = new java.util.ArrayList<>(entries);
+            after.set(5, new TerminalMenu.Entry(entries.get(5).key(), 99, true, false, 12));
+            after.remove(700);
+            after.add(new TerminalMenu.Entry(key(Items.DIAMOND), 3, false, false, 0));
+            int[] delta = sendTerminal(sender, receiver, after, List.of());
+            receiver.commit(client);
+            ok &= idle[0] == 0 && delta[1] < 1024 && client.clientEntries.equals(after) && client.clientBulk.isEmpty();
+            // an item whose data can't be encoded is left out, and nothing crashes
+            ItemStack broken = new ItemStack(Items.EMERALD);
+            broken.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("x".repeat(2_000_000)));
+            List<TerminalMenu.Entry> withBroken = new java.util.ArrayList<>(after);
+            withBroken.add(new TerminalMenu.Entry(ItemKey.of(broken), 1, false, false, 0));
+            int[] bad = sendTerminal(sender, receiver, withBroken, List.of());
+            receiver.commit(client);
+            ok &= bad[0] == 0 && client.clientEntries.equals(after);
+            info("terminal sync: first {} packets, {} KB, biggest {} KB; idle {} packets; one change {} bytes; broken item {} packets",
+                    first[0], first[1] / 1024, first[2] / 1024, idle[0], delta[1], bad[0]);
+            return ok;
+        }));
+        STEPS.add(new Step("recipe fill: stored items survive the 64-a-slot cut", 0, () -> {
+            List<ItemStack> options = BuiltInRegistries.ITEM.stream().filter(i -> i != Items.AIR).limit(642).map(ItemStack::new).toList();
+            ItemStack last = options.get(641);
+            List<ItemStack> cut = com.xtri6.grimstorage.compat.Stock.first(options, java.util.Map.of(ItemKey.of(last), 5L));
+            info("recipe fill: {} options cut to {}, first is {}", options.size(), cut.size(), cut.get(0));
+            return options.size() == 642 && cut.size() == 64 && cut.get(0) == last && cut.get(1) == options.get(0);
+        }));
         STEPS.add(new Step("every recipe file loads, and every item can be made", 0, () -> {
             var server = level.getServer();
             var rm = server.getRecipeManager();
@@ -2203,6 +2247,22 @@ public final class SystemCheck {
     }
 
     /** A machine with a Machine Bus on it, fed from cable {@code cable}: the bus sits on top, the machine north of it. */
+    /** Encodes and decodes a terminal update as the network would. Returns packets, total bytes, biggest packet. */
+    private static int[] sendTerminal(com.xtri6.grimstorage.menu.TerminalSync.Sender from, com.xtri6.grimstorage.menu.TerminalSync.Receiver to,
+                                      List<TerminalMenu.Entry> entries, List<TerminalMenu.BulkEntry> bulk) {
+        int[] out = new int[3];
+        for (var part : from.update(7, entries, bulk, level.registryAccess())) {
+            var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+            com.xtri6.grimstorage.net.Payloads.TerminalPart.CODEC.encode(buf, part);
+            out[0]++;
+            out[1] += buf.readableBytes();
+            out[2] = Math.max(out[2], buf.readableBytes());
+            to.accept(com.xtri6.grimstorage.net.Payloads.TerminalPart.CODEC.decode(buf));
+            buf.release();
+        }
+        return out;
+    }
+
     private static void busOn(BlockPos cable, String ns, String id) {
         level.setBlockAndUpdate(cable, Registration.CABLE.get().defaultBlockState());
         level.setBlockAndUpdate(cable.above().north(), BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(ns, id)).defaultBlockState());
@@ -2585,34 +2645,6 @@ public final class SystemCheck {
             }
             info("owner={} trusted={} open={}", c.ownerName(), c.trusted().values(), c.isOpen());
             return c.ownerName().equals("Alice") && c.trusted().containsValue("Bob") && !c.isOpen();
-        }));
-        STEPS.add(new Step("a huge network is sent in packets under the size limit", 10, () -> {
-            java.util.List<com.xtri6.grimstorage.menu.TerminalMenu.Entry> entries = new java.util.ArrayList<>();
-            String longName = "x".repeat(2000);
-            for (int i = 0; i < 1500; i++) {
-                net.minecraft.world.item.ItemStack s = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE);
-                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                        net.minecraft.network.chat.Component.literal(longName + i));
-                entries.add(new com.xtri6.grimstorage.menu.TerminalMenu.Entry(
-                        com.xtri6.grimstorage.storage.ItemKey.of(s), 1, false, false, 0));
-            }
-            java.util.List<com.xtri6.grimstorage.net.Payloads.TerminalPart> parts =
-                    com.xtri6.grimstorage.net.Payloads.TerminalPart.split(7, entries, java.util.List.of(), level.registryAccess());
-            int total = 0;
-            int biggest = 0;
-            for (int i = 0; i < parts.size(); i++) {
-                com.xtri6.grimstorage.net.Payloads.TerminalPart p = parts.get(i);
-                if (p.first() != (i == 0)) {
-                    return false;
-                }
-                total += p.entries().size();
-                var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
-                com.xtri6.grimstorage.net.Payloads.TerminalPart.CODEC.encode(buf, p);
-                biggest = Math.max(biggest, buf.readableBytes());
-                buf.release();
-            }
-            info("huge network: {} parts, biggest {} KB, {} entries", parts.size(), biggest / 1024, total);
-            return parts.size() > 1 && total == entries.size() && biggest < 400 * 1024;
         }));
         STEPS.add(new Step("contents survived a restart", 10, () -> {
             StorageNetwork n = net();

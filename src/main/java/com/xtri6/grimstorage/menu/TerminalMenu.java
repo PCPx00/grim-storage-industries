@@ -87,6 +87,9 @@ public class TerminalMenu extends GrimMenu {
     private long sentVersion = -2;
     private long sentEpoch = -2;
     private int sinceSend;
+    private final TerminalSync.Sender sync = new TerminalSync.Sender();
+    /** Client: puts the server's updates together (see {@link Payloads.TerminalPart}). */
+    public final TerminalSync.Receiver clientSync = new TerminalSync.Receiver();
 
     /** Client copy of the network contents, filled by {@link Payloads.TerminalContents}. */
     public List<Entry> clientEntries = List.of();
@@ -450,12 +453,11 @@ public class TerminalMenu extends GrimMenu {
                     bulkStats[kind.ordinal() * 2 + 1] = st[1];
                 }
             }
-            PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1],
-                    List.of(), List.of(), bulkStats));
-            // the contents follow in slices, so a big network never makes one oversized packet
-            for (Payloads.TerminalPart part : Payloads.TerminalPart.split(containerId, snapshot(net), bulk, sp.registryAccess())) {
+            // only what changed since the last update, then the totals, which tell the client the update is complete
+            for (Payloads.TerminalPart part : sync.update(containerId, snapshot(net), bulk, sp.registryAccess())) {
                 PacketDistributor.sendToPlayer(sp, part);
             }
+            PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1], bulkStats));
         }
         // running jobs, twice a second while there are any (and once more when the last one ends)
         if (++sinceJobs >= 10) {

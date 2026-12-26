@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.17.20
+- Terminal: only what changed is sent while it's open, instead of the whole item list each time. Much less network
+  traffic on big storage systems and busy servers.
+- Terminal: the list updates in one go, so it no longer flickers or half-empties on very large networks.
+- Terminal: an item whose data can't be sent (a bug in another mod) is left out of the list and named in the log,
+  instead of crashing or disconnecting.
+- Recipe fill: items in your network are always considered, even for recipes that accept hundreds of different items.
+- REI: the Soul Infuser has its own recipe page, and Chemical and Source cells are hidden when Mekanism or
+  Ars Nouveau isn't installed.
+- Servers and players both need this version.
+
 ## 1.17.19
 - EMI: the Soul Infuser has its own recipe page, with its two recipes (Infused Soulite and Netherite-Infused Diamond).
   Before, the page only existed through JEI, so packs with EMI and no JEI had no infusing recipes at all.

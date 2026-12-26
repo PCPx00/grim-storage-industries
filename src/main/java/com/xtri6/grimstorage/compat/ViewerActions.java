@@ -35,7 +35,7 @@ public final class ViewerActions {
 
     /** The crafting recipe with this id, laid out as the 3x3 grid (each slot: the items that would do). */
     @Nullable
-    public static List<List<ItemStack>> craftingGrid(@Nullable ResourceLocation id) {
+    public static List<List<ItemStack>> craftingGrid(@Nullable ResourceLocation id, Map<ItemKey, Long> stock) {
         Minecraft mc = Minecraft.getInstance();
         if (id == null || mc.level == null) {
             return null;
@@ -53,22 +53,10 @@ public final class ViewerActions {
         for (int i = 0; i < ings.size() && i < 9; i++) {
             int slot = recipe instanceof ShapedRecipe ? (i / width) * 3 + i % width : i;
             if (slot < 9) {
-                // A tag can match hundreds of items (Mekanism's plates, for one). The packet allows 64 per slot,
-                // so keep the ones the player has first and cap the rest.
-                List<ItemStack> opts = new ArrayList<>(List.of(ings.get(i).getItems()));
-                opts.sort((a, b) -> Boolean.compare(!inInventory(a), !inInventory(b)));
-                if (opts.size() > 64) {
-                    opts = new ArrayList<>(opts.subList(0, 64));
-                }
-                grid.set(slot, opts);
+                grid.set(slot, Stock.first(List.of(ings.get(i).getItems()), stock));
             }
         }
         return grid;
-    }
-
-    private static boolean inInventory(ItemStack stack) {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && !stack.isEmpty() && mc.player.getInventory().contains(stack);
     }
 
     private static ItemStack pick(List<ItemStack> options, Player player) {
@@ -82,15 +70,19 @@ public final class ViewerActions {
 
     /** Writes a crafting recipe on the Recipe Card being edited. True if the screen was one. */
     public static boolean recipeCard(AbstractContainerScreen<?> screen, @Nullable ResourceLocation id) {
-        List<List<ItemStack>> grid = craftingGrid(id);
-        if (!(screen.getMenu() instanceof CardMenus.Recipe menu) || grid == null || Minecraft.getInstance().player == null) {
+        Player player = Minecraft.getInstance().player;
+        if (!(screen.getMenu() instanceof CardMenus.Recipe menu) || player == null) {
+            return false;
+        }
+        List<List<ItemStack>> grid = craftingGrid(id, Stock.of(player, null));
+        if (grid == null) {
             return false;
         }
         List<Integer> ids = new ArrayList<>();
         List<ItemStack> stacks = new ArrayList<>();
         for (int i = 0; i < 9; i++) {
             ids.add(i);
-            stacks.add(pick(grid.get(i), Minecraft.getInstance().player).copyWithCount(1));
+            stacks.add(pick(grid.get(i), player).copyWithCount(1));
         }
         PacketDistributor.sendToServer(new Payloads.SetGhosts(menu.containerId, true, ids, stacks));
         return true;
@@ -137,8 +129,12 @@ public final class ViewerActions {
 
     /** Fills the terminal's crafting grid from the network for a crafting recipe. */
     public static boolean terminalGrid(AbstractContainerScreen<?> screen, @Nullable ResourceLocation id) {
-        List<List<ItemStack>> grid = craftingGrid(id);
-        if (!(screen.getMenu() instanceof TerminalMenu menu) || grid == null) {
+        Player player = Minecraft.getInstance().player;
+        if (!(screen.getMenu() instanceof TerminalMenu menu) || player == null) {
+            return false;
+        }
+        List<List<ItemStack>> grid = craftingGrid(id, Stock.of(player, menu));
+        if (grid == null) {
             return false;
         }
         PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, grid));
