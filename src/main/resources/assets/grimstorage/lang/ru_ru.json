@@ -419,5 +419,6 @@
   "gui.grimstorage.machine_bus.range_slot.tooltip": "Карта радиуса (только беспроводная): одна карта. Задаёт, до какого расстояния машинная шина достаёт до своей сети.",
   "gui.grimstorage.bus.status.no_range_card": "Нужна карта дальности",
   "gui.grimstorage.bus.status.out_of_range": "Вне зоны действия",
-  "message.grimstorage.wireless_device.no_range": "Привязано. Вставьте карту дальности, чтобы подключиться к сети."
+  "message.grimstorage.wireless_device.no_range": "Привязано. Вставьте карту дальности, чтобы подключиться к сети.",
+  "emi.category.grimstorage.infusing": "Насытитель душ"
 }

@@ -461,5 +461,6 @@
   "advancement.grimstorage.soul_infuser.description": "Get a Soul Infuser to make infused items",
   "advancement.grimstorage.guide.title": "Read the Manual",
   "advancement.grimstorage.guide.description": "Get the Guide Book",
-  "gui.grimstorage.machine_bus.status.connected": "Connected to its network"
+  "gui.grimstorage.machine_bus.status.connected": "Connected to its network",
+  "emi.category.grimstorage.infusing": "Soul Infuser"
 }

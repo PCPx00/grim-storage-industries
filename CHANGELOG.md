@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.19
+- EMI: the Soul Infuser has its own recipe page, with its two recipes (Infused Soulite and Netherite-Infused Diamond).
+  Before, the page only existed through JEI, so packs with EMI and no JEI had no infusing recipes at all.
+- EMI: Chemical and Source cells are hidden when Mekanism or Ars Nouveau isn't installed, the same as in JEI.
+- JEI: the Soul Infuser page is laid out so the time and "any slot order" text no longer overlap the arrow.
+- Soulite Dust can be made: with Mekanism, crush Soulite Ingots, or enrich Soulite Ore (2 dust) or Raw Soulite (3 make 4).
+
 ## 1.17.18
 - Fixed seeing through the ground and blocks around machines. Machines no longer make the blocks next to them hide
   their faces, since the machine model doesn't fill the whole block.

@@ -50,14 +50,20 @@ public final class GrimJeiPlugin implements IModPlugin {
         return ResourceLocation.fromNamespaceAndPath(GrimStorage.MODID, "jei");
     }
 
+    /** With EMI installed it shows its own infusing page, so JEI doesn't add a second one through EMI's JEI bridge. */
+    private static final boolean EMI = net.neoforged.fml.ModList.get().isLoaded("emi");
+
     @Override
     public void registerCategories(IRecipeCategoryRegistration reg) {
+        if (EMI) {
+            return;
+        }
         reg.addRecipeCategories(new InfusingCategory(reg.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
-        if (Minecraft.getInstance().level == null) {
+        if (EMI || Minecraft.getInstance().level == null) {
             return;
         }
         RecipeManager rm = Minecraft.getInstance().level.getRecipeManager();
@@ -66,12 +72,16 @@ public final class GrimJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
-        reg.addRecipeCatalyst(Registration.SOUL_INFUSER.get(), INFUSING);
+        if (!EMI) {
+            reg.addRecipeCatalyst(Registration.SOUL_INFUSER.get(), INFUSING);
+        }
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration reg) {
-        reg.addRecipeClickArea(SimpleScreens.Infuser.class, 70, 34, 26, 18, INFUSING);
+        if (!EMI) {
+            reg.addRecipeClickArea(SimpleScreens.Infuser.class, 70, 34, 26, 18, INFUSING);
+        }
         // drag items from JEI onto any filter or card slot
         reg.addGhostIngredientHandler(com.xtri6.grimstorage.client.GrimScreen.class, new JeiTransfers.Ghosts());
     }
@@ -137,7 +147,7 @@ public final class GrimJeiPlugin implements IModPlugin {
 
         @Override
         public int getHeight() {
-            return 56;
+            return 48;
         }
 
         @Override
@@ -149,16 +159,16 @@ public final class GrimJeiPlugin implements IModPlugin {
                     slot.addIngredients(r.ingredients().get(i));
                 }
             }
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 83, 20).setOutputSlotBackground().addItemStack(r.result());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 2).setOutputSlotBackground().addItemStack(r.result());
         }
 
         @Override
         public void draw(RecipeHolder<InfusingRecipe> holder, IRecipeSlotsView slots, GuiGraphics g, double mouseX, double mouseY) {
-            arrow.draw(g, 50, 20);
+            arrow.draw(g, 57, 2);
             String time = Component.translatable("jei.grimstorage.infusing.time", String.format("%.1f", holder.value().time() / 20.0)).getString();
-            g.drawString(Minecraft.getInstance().font, time, 1, 26, 0xFF808080, false);
+            g.drawString(Minecraft.getInstance().font, time, 1, 28, 0xFF808080, false);
             g.drawString(Minecraft.getInstance().font, Component.translatable("jei.grimstorage.infusing.any_order")
-                    .withStyle(ChatFormatting.ITALIC), 1, 44, 0xFF808080, false);
+                    .withStyle(ChatFormatting.ITALIC), 1, 39, 0xFF808080, false);
         }
     }
 }

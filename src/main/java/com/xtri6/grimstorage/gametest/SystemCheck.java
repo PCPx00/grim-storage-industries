@@ -351,6 +351,62 @@ public final class SystemCheck {
             info("crushing recipes {} readable {} unreadable sample {}", total, usable, bad);
             return total > 0 && usable == total;
         }));
+        STEPS.add(new Step("every recipe file loads, and every item can be made", 0, () -> {
+            var server = level.getServer();
+            var rm = server.getRecipeManager();
+            java.util.List<String> notLoaded = new java.util.ArrayList<>();
+            int files = 0;
+            java.util.Set<String> gatedResults = new java.util.HashSet<>();
+            for (var e : server.getResourceManager().listResources("recipe",
+                    rl -> rl.getNamespace().equals(GrimStorage.MODID) && rl.getPath().endsWith(".json")).entrySet()) {
+                files++;
+                String path = e.getKey().getPath();
+                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(GrimStorage.MODID,
+                        path.substring("recipe/".length(), path.length() - ".json".length()));
+                boolean gatedOff = false;
+                try (var reader = e.getValue().openAsReader()) {
+                    var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+                    if (json.has("neoforge:conditions")) {
+                        for (var c : json.getAsJsonArray("neoforge:conditions")) {
+                            var o = c.getAsJsonObject();
+                            if (o.get("type").getAsString().equals("neoforge:mod_loaded")
+                                    && !net.neoforged.fml.ModList.get().isLoaded(o.get("modid").getAsString())) {
+                                gatedOff = true;
+                            }
+                        }
+                    }
+                } catch (Exception ex) {
+                    notLoaded.add(id + " (" + ex.getMessage() + ")");
+                    continue;
+                }
+                if (gatedOff) {
+                    gatedResults.add(id.getPath());
+                }
+                if (!gatedOff && rm.byKey(id).isEmpty()) {
+                    notLoaded.add(id.toString());
+                }
+            }
+            java.util.Set<net.minecraft.world.item.Item> made = new java.util.HashSet<>();
+            for (var h : rm.getRecipes()) {
+                made.add(h.value().getResultItem(level.registryAccess()).getItem());
+            }
+            java.util.List<String> unmakeable = new java.util.ArrayList<>();
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                var key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+                String p = key.getPath();
+                if (!key.getNamespace().equals(GrimStorage.MODID) || p.endsWith("_ore") || p.startsWith("creative_")) {
+                    continue;
+                }
+                if (!made.contains(item) && gatedResults.stream().noneMatch(r -> r.equals(p) || r.startsWith(p + "_") || r.endsWith("/" + p))) {
+                    unmakeable.add(p);
+                }
+            }
+            int infusing = rm.getAllRecipesFor(Registration.INFUSING_TYPE.get()).size();
+            boolean infuserCraftable = rm.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(GrimStorage.MODID, "soul_infuser")).isPresent();
+            info("recipes: {} files, not loaded {}, items nothing makes {}, infusing recipes {}, infuser craftable {}",
+                    files, notLoaded, unmakeable, infusing, infuserCraftable);
+            return notLoaded.isEmpty() && unmakeable.isEmpty() && infusing == 2 && infuserCraftable;
+        }));
         STEPS.add(new Step("machine processing through the Soul Infuser", 0, () -> {
             StorageNetwork n = net();
             n.insert(key(Registration.SOULITE_INGOT.get()), 4, false);
@@ -978,6 +1034,13 @@ public final class SystemCheck {
             if (sl[0] == 0) {
                 sl[0] = 1;
                 slBefore[0] = count(Items.AMETHYST_SHARD);
+                // the cable column from the Network Interface (built by the pipe test when Grim Pipe Industries is present)
+                if (!level.getBlockState(at(-3, 5, 0)).is(Registration.CABLE.get())) {
+                    level.setBlockAndUpdate(at(-2, 0, 0), Registration.CABLE.get().defaultBlockState());
+                    for (int y = 0; y <= 5; y++) {
+                        level.setBlockAndUpdate(at(-3, y, 0), Registration.CABLE.get().defaultBlockState());
+                    }
+                }
                 level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
                 level.getCapability(Capabilities.ItemHandler.BLOCK, barrel, Direction.SOUTH).insertItem(0, new ItemStack(Items.AMETHYST_SHARD, 24), false);
                 // facing north into the barrel; the network cable column at x = -3 touches its east side
@@ -1004,6 +1067,9 @@ public final class SystemCheck {
             if (sp[0] == 0) {
                 sp[0] = 1;
                 spBefore[0] = count(Items.FLINT);
+                if (!level.getBlockState(at(1, 4, 0)).is(Registration.CABLE.get())) {
+                    level.setBlockAndUpdate(at(1, 4, 0), Registration.CABLE.get().defaultBlockState());
+                }
                 level.setBlockAndUpdate(cable, Registration.CABLE.get().defaultBlockState());
                 level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
                 IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, barrel, Direction.SOUTH);
@@ -2172,6 +2238,9 @@ public final class SystemCheck {
                 level.setBlockAndUpdate(CHAIN.east(5), Registration.CABLE.get().defaultBlockState());
                 if (ars) {
                     busOn(CHAIN.east(6), "ars_nouveau", "imbuement_chamber");
+                } else {
+                    // without Ars Nouveau there's no chamber here, but the cable run must still reach east(8)
+                    level.setBlockAndUpdate(CHAIN.east(6), Registration.CABLE.get().defaultBlockState());
                 }
                 NetworkManager.markDirty();
                 return false;
