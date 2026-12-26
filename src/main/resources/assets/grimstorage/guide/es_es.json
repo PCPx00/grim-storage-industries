@@ -31,6 +31,13 @@
           ]
         },
         {
+          "title": "Progresos",
+          "text": [
+            "Grim Storage tiene su propia pestaña en la pantalla de progresos. Los normales marcan tu primera unidad, controlador, bus y demás.",
+            "Los **legendarios** tienen un marco morado y marcan los grandes logros. Uno de ellos está oculto hasta que lo encuentres."
+          ]
+        },
+        {
           "title": "¿Has perdido este libro?",
           "text": "Fabrica uno nuevo con cualquier libro y un lingote de soulita.",
           "recipe": "grimstorage:guide_book"
@@ -60,14 +67,18 @@
         },
         {
           "title": "Fundición",
-          "text": "Funde o refina la soulita en bruto para obtener lingotes. Nueve lingotes hacen un bloque de soulita, y nueve pepitas hacen un lingote.",
+          "text": [
+            "Funde o refina la soulita en bruto para obtener lingotes. Nueve lingotes hacen un bloque de soulita, y nueve pepitas hacen un lingote.",
+            "Con **Mekanism**, tritura lingotes de soulita para obtener **polvo de soulita**, o enriquece la mena (1 mena da 2 polvos, 3 de soulita en bruto dan 4). Funde o refina el polvo para hacer lingotes."
+          ],
           "recipe": "grimstorage:soulite_ingot_from_raw_smelting"
         },
         {
           "title": "El infusor de almas",
           "text": [
             "Tu primera máquina. Pon un **lingote de soulita**, **arena de almas** (o tierra de almas) y **cuarzo del Nether**, en cualquier ranura, para hacer **soulita infundida**. No necesita combustible.",
-            "Las tuberías y tolvas pueden abastecerlo por cualquier lado y sacar el resultado."
+            "Las tuberías y tolvas pueden abastecerlo por cualquier lado y sacar el resultado.",
+            "Ponlo tocando cualquier bloque de la red (una unidad, un terminal, un cable o un bus) y se une a esa red."
           ],
           "recipe": "grimstorage:soul_infuser"
         },
@@ -75,9 +86,16 @@
           "title": "Soulita infundida",
           "text": [
             "Se hace en el infusor de almas. Desbloquea el tercer nivel: celdas de diamante, mejoras de velocidad, el guardián de existencias y los terminales inalámbricos.",
-            "Con **JEI** instalado, busca la soulita infundida (o haz clic en la flecha del infusor de almas) para ver todas las recetas de infusión."
+            "Con **JEI, EMI o REI** instalado, busca la soulita infundida para ver todas las recetas de infusión."
           ],
           "recipe": "grimstorage:infused_soulite"
+        },
+        {
+          "title": "Diamante infundido de netherita",
+          "text": [
+            "Pon un **diamante** y un **fragmento de netherita** en el infusor de almas. Lo necesitas para la **tarjeta de alcance infinito**, con la que los buses inalámbricos llegan a cualquier distancia."
+          ],
+          "recipe": "grimstorage:netherite_infused_diamond"
         },
         {
           "title": "Aleación de soulita resonante",
@@ -142,9 +160,19 @@
           "title": "Quién puede usarla",
           "text": [
             "El jugador que coloca un **controlador de red** es el dueño de la red. Nadie más puede abrir sus bloques, usar un terminal inalámbrico en ella ni romper o añadir bloques.",
-            "Abre el controlador y haz clic en la **llave** para dar confianza a otros jugadores por su nombre, o para abrir la red a todos.",
+            "Abre el controlador y haz clic en la **llave**. Para dejar entrar a un amigo, escribe su nombre y pulsa **Añadir** (tiene que haber entrado antes en este mundo). La **x** junto a un nombre lo quita. También puedes abrir la red a todos.",
             "Una red sin dueño (construida antes de esto, o colocada por una máquina) está abierta, y cualquiera puede **reclamarla** ahí. Los operadores del servidor siempre pueden entrar."
           ]
+        },
+        {
+          "title": "Números de red",
+          "text": [
+            "Cada red tiene su propio **número de 8 cifras**, que ninguna otra red del mismo mundo comparte. Una **llave de red** lo recuerda por ti.",
+            "- Haz clic derecho con la llave en un **controlador de red** para copiar su número.",
+            "- Haz clic derecho con la llave en un bus inalámbrico para **vincularlo** a esa red. Agáchate y haz clic derecho para desvincularlo.",
+            "Un bus vinculado también necesita una tarjeta de alcance. Mira **Buses inalámbricos** en el capítulo inalámbrico."
+          ],
+          "recipe": "grimstorage:network_wrench"
         }
       ]
     },
@@ -184,7 +212,7 @@
             "El terminal tiene su propia cuadrícula de 3x3 a la derecha. Pon los ingredientes y coge el resultado.",
             "Cuando una ranura se acaba, **se rellena sola desde el almacenamiento**, así puedes seguir fabricando. **Mayús-clic** en el resultado para fabricar una pila entera de golpe.",
             "La pequeña **x** devuelve todo lo de la cuadrícula al almacenamiento. Cerrar el terminal hace lo mismo.",
-            "Con JEI, pulsa **+** en una receta de fabricación para llenar la cuadrícula desde el almacenamiento. Los ingredientes que faltan salen en rojo. El **lápiz** escribe la receta de la cuadrícula en una tarjeta de receta que lleves; los objetos se quedan donde están."
+            "Con **JEI, EMI o REI**, pulsa **+** en una receta de fabricación para llenar la cuadrícula desde el almacenamiento y tu inventario. El **lápiz** escribe la receta de la cuadrícula en una tarjeta de receta que lleves; los objetos se quedan donde están."
           ]
         },
         {
@@ -208,10 +236,11 @@
           "title": "Ajustes del terminal",
           "text": [
             "Haz clic en el **engranaje** de arriba del terminal:",
-            "- **Sincronizar la búsqueda con JEI:** el terminal y JEI comparten una búsqueda.",
+            "- **Búsqueda del visor de recetas:** el terminal y JEI, EMI o REI comparten una búsqueda.",
             "- **Escribir para buscar al abrir:** empieza a escribir nada más abrirlo.",
             "- **Mantener la búsqueda al cerrar:** tu búsqueda sigue ahí la próxima vez.",
             "- **Tamaño:** Auto se ajusta a tu pantalla. Normal, Alto y Más alto muestran 6, 9 o 12 filas.",
+            "- **Avisos de fabricación:** el aviso cuando un encargo tuyo termina o se atasca.",
             "Pon el cursor sobre un objeto y **pulsa R** para ver sus recetas en JEI, EMI o REI. La búsqueda también encuentra encantamientos y perdona errores pequeños: «medning» encuentra Mending."
           ]
         },
@@ -312,6 +341,7 @@
           "text": [
             "- **Celdas de fluidos y químicas:** 256, 4.096, 65.536 y alrededor de un millón de cubos.",
             "- **Celdas de energía:** 16M, 256M, 4B y 64B FE.",
+            "- **Batería de energía creativa** (solo en la pestaña creativa): FE sin fin, de entrada y de salida. No tiene receta, así que sirve para hacer pruebas.",
             "- **Celdas de Fuente:** 10k, 100k, 1M y 10M de Fuente.",
             "- **Celdas de experiencia:** 100k, 2M, 50M y 2B XP.",
             "Usan los mismos niveles de cobre, oro, diamante y netherita que las celdas de objetos."
@@ -377,11 +407,11 @@
           ]
         },
         {
-          "title": "Tarjetas desde JEI o EMI",
+          "title": "Tarjetas desde JEI, EMI o REI",
           "text": [
             "No necesitas los objetos para escribir una tarjeta.",
             "- Abre la tarjeta, busca la receta en **JEI, EMI o REI** y pulsa su botón **+**. La tarjeta queda escrita.",
-            "- O **arrastra** objetos de la lista de JEI a las ranuras de la tarjeta. También funciona en todas las ranuras de filtro.",
+            "- O **arrastra** objetos de la lista del visor de recetas a las ranuras de la tarjeta. También funciona en todas las ranuras de filtro.",
             "- Las **tarjetas de procesamiento** aceptan el botón + en la receta de **cualquier mod**: se rellena lo que entra y lo que sale.",
             "- En el terminal, el **lápiz** junto a la cuadrícula escribe la receta de la cuadrícula en una tarjeta de receta que lleves."
           ]
@@ -396,7 +426,7 @@
         },
         {
           "title": "Mejora de velocidad",
-          "text": "Se hace con soulita infundida, piedra luminosa y redstone. Acelera un ensamblador de almas (el doble cada una, hasta 4) y los buses de importación y exportación (hasta 8).",
+          "text": "Se hace con soulita infundida, polvo de piedra luminosa y redstone. Acelera un ensamblador de almas (el doble cada una, hasta 4) y los buses de importación y exportación (hasta 10).",
           "recipe": "grimstorage:speed_upgrade"
         },
         {
@@ -417,6 +447,38 @@
       "title": "Máquinas",
       "icon": "grimstorage:processing_interface",
       "pages": [
+        {
+          "title": "Las máquinas de un vistazo",
+          "text": [
+            "Para qué sirve cada bloque. Cada uno tiene su propia página en esta guía.",
+            "- **Controlador de red:** el corazón de una red. Cada red necesita exactamente uno.",
+            "- **Unidad de almas:** guarda tus celdas de almacenamiento.",
+            "- **Terminal de almas:** ver, coger, guardar y fabricar de todo.",
+            "- **Infusor de almas:** hace soulita infundida y diamantes infundidos de netherita.",
+            "- **Ensamblador de almas:** fabrica las tarjetas de receta para la red.",
+            "- **Interfaz de procesamiento** y **bus de máquina:** usan hornos y máquinas de otros mods para fabricar.",
+            "- **Buses de importación y exportación:** meten cosas en la red y las sacan.",
+            "- **Interfaz de red:** deja que tuberías, tolvas y otros mods usen la red.",
+            "- **Enlace de cofre:** hace que un cofre sea parte de tu almacenamiento.",
+            "- **Guardián de existencias:** mantiene fabricada una cantidad fija de un objeto.",
+            "- **Emisor de redstone:** da una señal de redstone según lo que haya guardado, o fabrica mientras recibe señal.",
+            "- **Filtro del vacío:** destruye los objetos que elijas, solo cuando el almacenamiento está lleno.",
+            "- **Enlace cuántico:** une dos sitios en una sola red, a cualquier distancia."
+          ],
+          "items": [
+            "grimstorage:network_controller",
+            "grimstorage:soul_drive",
+            "grimstorage:soul_terminal",
+            "grimstorage:soul_infuser",
+            "grimstorage:soul_assembler",
+            "grimstorage:processing_interface",
+            "grimstorage:network_interface",
+            "grimstorage:stock_keeper",
+            "grimstorage:redstone_emitter",
+            "grimstorage:void_filter",
+            "grimstorage:quantum_link"
+          ]
+        },
         {
           "title": "Usar cualquier máquina",
           "text": [
@@ -442,6 +504,15 @@
           "recipe": "grimstorage:machine_bus"
         },
         {
+          "title": "Bus de máquina inalámbrico",
+          "text": [
+            "El **bus de máquina inalámbrico** se une a su red vinculándolo con una llave de red, en vez de con un cable. Aprende recetas igual que uno con cable.",
+            "Necesita una **tarjeta de alcance** en su ranura de alcance. Sin ella no llega a la red y no aprende nada. Su pantalla dice **Necesita una tarjeta de alcance** hasta que pongas una, y **Sin red** hasta que esté vinculado.",
+            "Cuando la línea de estado dice **Conectado a su red**, sus recetas están en la red, igual que con un bus con cable."
+          ],
+          "recipe": "grimstorage:wireless_machine_bus"
+        },
+        {
           "title": "Trucos del bus de máquina",
           "text": [
             "- **Mantiene las máquinas en marcha:** los hornos reciben combustible y las máquinas eléctricas energía de tu red.",
@@ -454,9 +525,10 @@
         {
           "title": "Máquinas de mods",
           "text": [
-            "El bus de máquina aprende recetas de **Mekanism** (todas sus máquinas de objetos y fábricas, también la cámara de purificación y el compresor de osmio), **Create** (molino), **Ender IO** (molino SAG, horno de aleaciones), **Ars Nouveau** (cámara de imbuición), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech** y **Actually Additions**.",
+            "El bus de máquina aprende recetas de **Mekanism** (todas sus máquinas de objetos y fábricas, también la cámara de purificación y el compresor de osmio), **Create** (molino), **Ender IO** (molino SAG, horno de aleaciones), **Ars Nouveau** (cámara de imbuición), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** y **Thermal**.",
             "Las máquinas de otros mods también suelen funcionar cuando el nombre de la máquina encaja con sus recetas (una trituradora tritura).",
-            "En las máquinas de Mekanism abre sola el lado que toca. No hace falta configurador."
+            "En las máquinas de Mekanism abre sola el lado que toca. No hace falta configurador.",
+            "**Creadores de modpacks:** ejecutad `/grimstorage_export_machines` con JEI y todos los mods instalados. Escribe `grimstorage_export/grimstorage_machines.json`: cada máquina con recetas en JEI y sus tipos de receta. Ponedlo en un paquete de datos en `data/grimstorage/grimstorage_machines/`."
           ]
         },
         {
@@ -635,8 +707,8 @@
         {
           "title": "Mejoras de velocidad",
           "text": [
-            "Pon **mejoras de velocidad** en las ranuras de la derecha de la pantalla del bus, hasta **8**.",
-            "Cada una suma otra vez la velocidad base del bus: **1 mejora = 2x**, **8 mejoras = 9x**. Un bus con todas las mejoras mueve más de **1.000 objetos** o **288 cubos** cada tick.",
+            "Pon **mejoras de velocidad** en la ranura de **velocidad** de la pantalla del bus. Hasta **10** se apilan en esa única ranura.",
+            "Cada una suma otra vez la velocidad base del bus: **1 mejora = 2x**, **10 mejoras = 11x**. Un bus con todas las mejoras mueve más de **1.400 objetos** o **352 cubos** cada tick.",
             "Las mejoras se quedan con el bus y caen cuando lo quitas."
           ],
           "recipe": "grimstorage:speed_upgrade"
@@ -670,6 +742,41 @@
           "recipe": "grimstorage:singularity_terminal"
         },
         {
+          "title": "Buses inalámbricos",
+          "text": [
+            "Los **buses inalámbricos de importación, exportación y máquina** funcionan como los normales, pero sin cable. Los cables no se conectan a ellos.",
+            "- Haz clic derecho en tu **controlador de red** con una **llave de red**.",
+            "- Haz clic derecho en el bus inalámbrico con la misma llave para **vincularlo**.",
+            "- Abre el bus y pon una **tarjeta de alcance** en su ranura de **alcance**.",
+            "**Necesita una tarjeta de alcance** o **Fuera de alcance** en su pantalla te dice qué falta. El bus y el controlador deben estar cargados."
+          ],
+          "recipe": "grimstorage:wireless_import_bus",
+          "items": [
+            "grimstorage:wireless_import_bus",
+            "grimstorage:wireless_export_bus",
+            "grimstorage:wireless_machine_bus",
+            "grimstorage:network_wrench"
+          ]
+        },
+        {
+          "title": "Tarjetas de alcance",
+          "text": [
+            "Una tarjeta de alcance decide hasta dónde llega un bus inalámbrico desde su controlador.",
+            "- **Baja:** 32 bloques",
+            "- **Media:** 128 bloques",
+            "- **Alta:** 512 bloques",
+            "- **Infinito:** cualquier distancia, y también otras dimensiones",
+            "De baja a alta funcionan en la dimensión del controlador. Quien hace el modpack puede cambiar todo esto en la configuración."
+          ],
+          "recipe": "grimstorage:wireless_range_low",
+          "items": [
+            "grimstorage:wireless_range_low",
+            "grimstorage:wireless_range_medium",
+            "grimstorage:wireless_range_high",
+            "grimstorage:wireless_range_infinite"
+          ]
+        },
+        {
           "title": "Volcado rápido",
           "text": [
             "¿Llevas un terminal inalámbrico enlazado? Pulsa **G** para mandar todo tu inventario principal al almacenamiento. La barra rápida y la armadura se quedan donde están.",
@@ -699,10 +806,10 @@
         {
           "title": "Los cinco niveles",
           "text": [
-            "- **1. Lingote de soulita:** controlador, unidad, terminal, cable, cristal, interfaz, buses de importación y exportación, celdas de cobre, infusor de almas.",
-            "- **2. Soulita y oro:** celdas de oro, tarjetas de receta, ensamblador de almas, filtro del vacío.",
-            "- **3. Soulita infundida:** celdas de diamante, mejora de velocidad, guardián de existencias, terminal inalámbrico, tarjeta de procesamiento.",
-            "- **4. Aleación de soulita resonante:** celdas de netherita, interfaz de procesamiento, enlace cuántico.",
+            "- **1. Lingote de soulita:** controlador, unidad, terminal, cable, cristal, interfaz de red, buses de importación y exportación, enlace de cofre, emisor de redstone, filtro del vacío, tarjetas de receta y de procesamiento, celdas de cobre, infusor de almas.",
+            "- **2. Soulita y oro:** celdas de oro, ensamblador de almas.",
+            "- **3. Soulita infundida:** celdas de diamante, mejora de velocidad, guardián de existencias, bus de máquina, terminal inalámbrico, llave de red.",
+            "- **4. Soulita resonante:** celdas de netherita, interfaz de procesamiento, enlace cuántico, buses inalámbricos, tarjeta de alcance infinito.",
             "- **5. Núcleo de singularidad:** celda de singularidad, terminal de singularidad."
           ],
           "items": [
@@ -727,6 +834,8 @@
             "- **Una fabricación no termina nunca:** abre el controlador para ver qué está esperando y cancélala si hace falta.",
             "- **Un bus dice No hay nada conectado o En espera:** comprueba que está en la cara correcta, que sus interruptores de recursos están activados y (bus de exportación) que su filtro tiene algo.",
             "- **El terminal inalámbrico no se abre:** vuelve a enlazarlo y quédate dentro del alcance.",
+            "- **Un bus inalámbrico no se conecta:** vincúlalo con una llave de red, ponle una tarjeta de alcance que llegue al controlador y mantén cargados los dos extremos.",
+            "- **Un objeto está guardado pero no sale en la lista:** otro mod le puso datos que no se pueden enviar a los jugadores. Está a salvo en el almacenamiento, y el registro del servidor dice cuál es.",
             "¿Sigues atascado? Mira tu red y escribe `/grimstorage debug`. Guarda un informe que puedes adjuntar a un informe de error."
           ]
         },
@@ -737,6 +846,7 @@
             "- Los enlaces cuánticos necesitan los dos extremos cargados.",
             "- Lo que se encarga son objetos. Los fluidos y químicos solo se hacen como pasos en el camino hacia un objeto.",
             "- Los tanques nuevos de Mekanism empiezan con los lados cerrados: abre el lado que toca un bus con un **configurador**. Un bus de máquina en una máquina de Mekanism abre solo lo que necesita.",
+            "- El servidor y todos los jugadores necesitan la **misma versión** de Grim Storage Industries.",
             "Hecho por xTri6 para Nine Craft."
           ]
         }

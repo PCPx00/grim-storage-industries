@@ -23,6 +23,9 @@
     "grimstorage:export_bus",
     "grimstorage:machine_bus",
     "grimstorage:chest_link",
-    "grimstorage:redstone_emitter"
+    "grimstorage:redstone_emitter",
+    "grimstorage:wireless_import_bus",
+    "grimstorage:wireless_export_bus",
+    "grimstorage:wireless_machine_bus"
   ]
 }

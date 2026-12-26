@@ -19,7 +19,6 @@ import com.xtri6.grimstorage.block.NetworkMember;
 import com.xtri6.grimstorage.block.entity.AssemblerBlockEntity;
 import com.xtri6.grimstorage.block.entity.ControllerBlockEntity;
 import com.xtri6.grimstorage.block.entity.DriveBlockEntity;
-import com.xtri6.grimstorage.block.entity.ProcessingInterfaceBlockEntity;
 import com.xtri6.grimstorage.block.entity.QuantumLinkBlockEntity;
 import com.xtri6.grimstorage.block.entity.StockKeeperBlockEntity;
 import com.xtri6.grimstorage.block.entity.VoidFilterBlockEntity;
@@ -32,18 +31,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 /** Everything connected to one controller: its storage, its crafting patterns and its running jobs. */
 public final class StorageNetwork {
@@ -59,23 +51,21 @@ public final class StorageNetwork {
     private boolean truncated;
     private Component problem = Component.empty();
 
-    private final Set<GlobalPos> members = new HashSet<>();
+    final Set<GlobalPos> members = new HashSet<>();
     private final List<DriveBlockEntity> drives = new ArrayList<>();
     /** Chests (and any other inventory) linked into storage by Chest Links. */
-    private final List<com.xtri6.grimstorage.block.entity.ChestLinkBlockEntity> links = new ArrayList<>();
+    final List<com.xtri6.grimstorage.block.entity.ChestLinkBlockEntity> links = new ArrayList<>();
     private Map<ItemKey, Long> linkSnapshot = Map.of();
     private long linkRevision;
     private long linkEpoch = -1;
-    private final List<AssemblerBlockEntity> assemblers = new ArrayList<>();
-    private final List<MachineLink> processors = new ArrayList<>();
+    final List<AssemblerBlockEntity> assemblers = new ArrayList<>();
+    final List<MachineLink> processors = new ArrayList<>();
     private final List<StockKeeperBlockEntity> keepers = new ArrayList<>();
     private final List<VoidFilterBlockEntity> voids = new ArrayList<>();
-    private Map<ItemKey, List<Pattern>> patterns = Map.of();
-    /** Machine recipes by the fluid or chemical they make. */
-    private Map<BulkKey, List<Pattern>> bulkPatterns = Map.of();
+    final NetworkRecipes recipes = new NetworkRecipes();
 
-    private final List<CraftingJob> jobs = new ArrayList<>();
-    private final List<ItemStack> overflow = new ArrayList<>();
+    private final CraftingQueue queue = new CraftingQueue(this);
+    final List<ItemStack> overflow = new ArrayList<>();
     private long craftBudget;
     private long tickCount;
 
@@ -261,89 +251,34 @@ public final class StorageNetwork {
         for (GlobalPos p : members) {
             NetworkManager.index(p, this);
         }
-        rebuildPatterns();
+        recipes.rebuild(assemblers, processors);
         restoreSaved();
         cacheEpoch = -1;
         statsVersion = -1;
         builtEpoch = NetworkManager.epoch();
     }
 
-    private void rebuildPatterns() {
-        Map<ItemKey, List<Pattern>> map = new HashMap<>();
-        for (AssemblerBlockEntity a : assemblers) {
-            for (ItemStack card : a.cards()) {
-                for (Pattern p : Pattern.craftingVariants(a.getLevel(), card)) {
-                    map.computeIfAbsent(p.primary(), k -> new ArrayList<>()).add(p);
-                }
-            }
-        }
-        // Machine recipes: cards first, then what Machine Buses learned. The same recipe on several machines is one
-        // pattern backed by all of them, so big jobs are shared out.
-        List<Pattern> machine = new ArrayList<>();
-        for (MachineLink proc : processors) {
-            for (ItemStack card : proc.cards()) {
-                Pattern p = Pattern.processing(card, proc);
-                if (p != null) {
-                    addMachinePattern(machine, p);
-                }
-            }
-        }
-        for (MachineLink proc : processors) {
-            for (Pattern p : proc.learnedPatterns()) {
-                addMachinePattern(machine, p);
-            }
-        }
-        Set<ItemKey> explicit = new HashSet<>(map.keySet());
-        Map<BulkKey, List<Pattern>> bulk = new HashMap<>();
-        for (Pattern p : machine) {
-            for (ItemKey out : p.outputs().keySet()) {
-                map.computeIfAbsent(out, k -> new ArrayList<>()).add(p);
-                if (!p.learned()) {
-                    explicit.add(out);
-                }
-            }
-            for (BulkKey out : p.bulkOutputs().keySet()) {
-                bulk.computeIfAbsent(out, k -> new ArrayList<>()).add(p);
-            }
-        }
-        patterns = map;
-        bulkPatterns = bulk;
-        explicitCraftables = explicit;
-    }
-
-    private Set<ItemKey> explicitCraftables = Set.of();
-
-    private static void addMachinePattern(List<Pattern> list, Pattern p) {
-        for (Pattern q : list) {
-            if (q.sameRecipe(p)) {
-                q.addMachines(p);
-                return;
-            }
-        }
-        list.add(p);
-    }
-
     /** Things the network can make from Recipe Cards or Processing Cards (not only learned machine recipes). */
     public Set<ItemKey> explicitCraftables() {
-        return explicitCraftables;
+        return recipes.explicit();
     }
 
     public List<Pattern> patternsFor(ItemKey key) {
-        return patterns.getOrDefault(key, List.of());
+        return recipes.items().getOrDefault(key, List.of());
     }
 
     /** Machine recipes that make this fluid or chemical. */
     public List<Pattern> patternsFor(BulkKey key) {
-        return bulkPatterns.getOrDefault(key, List.of());
+        return recipes.bulk().getOrDefault(key, List.of());
     }
 
     /** Fluids and chemicals some machine on the network can make. */
     public Set<BulkKey> bulkCraftables() {
-        return bulkPatterns.keySet();
+        return recipes.bulk().keySet();
     }
 
     public Set<ItemKey> craftables() {
-        return patterns.keySet();
+        return recipes.items().keySet();
     }
 
     // ------------------------------------------------------------------ storage
@@ -725,17 +660,11 @@ public final class StorageNetwork {
     // ------------------------------------------------------------------ crafting
 
     public List<CraftingJob> jobs() {
-        return Collections.unmodifiableList(jobs);
+        return queue.jobs();
     }
 
     public long craftingAmount(ItemKey key) {
-        long n = 0;
-        for (CraftingJob j : jobs) {
-            if (j.target().equals(key)) {
-                n += j.amount();
-            }
-        }
-        return n;
+        return queue.craftingAmount(key);
     }
 
     public CraftingPlanner.Plan plan(ItemKey key, long amount) {
@@ -744,84 +673,32 @@ public final class StorageNetwork {
 
     /** Plans and starts a job; returns the plan so callers can report what is missing. */
     public CraftingPlanner.Plan request(ItemKey key, long amount, String source) {
-        CraftingPlanner.Plan plan = plan(key, amount);
-        if (plan.ok() && canStartJob(source)) {
-            CraftingJob job = new CraftingJob(key, amount, source, plan);
-            jobs.add(job);
-            sortJobs();
-        }
-        return plan;
+        return queue.request(key, amount, source);
     }
 
     public boolean canStartJob() {
-        return jobs.size() < com.xtri6.grimstorage.ServerConfig.maxJobs();
+        return queue.canStartJob();
     }
 
     /** Room on the network, and this player has not used up their share of it. */
     public boolean canStartJob(String player) {
-        return canStartJob() && jobsOf(player) < com.xtri6.grimstorage.ServerConfig.maxJobsPerPlayer();
+        return queue.canStartJob(player);
     }
 
     public int jobsOf(String player) {
-        int n = 0;
-        for (CraftingJob j : jobs) {
-            if (j.source().equals(player)) {
-                n++;
-            }
-        }
-        return n;
+        return queue.jobsOf(player);
     }
 
     public void cancel(UUID id) {
-        jobs.removeIf(j -> {
-            if (j.id().equals(id)) {
-                j.cancel();
-                return true;
-            }
-            return false;
-        });
+        queue.cancel(id);
     }
 
     /** What the jobs list in a terminal can do to a job. */
     public enum JobAction { CANCEL, PAUSE, UP, DOWN, TOP }
 
-    /**
-     * Pauses / resumes a job, or moves it in the queue. Jobs higher in the queue get the Soul Assemblers and the
-     * machines first; a job moved up gets a higher priority than the one it passes.
-     */
+    /** Pauses / resumes a job, or moves it in the queue. */
     public void jobAction(UUID id, JobAction action) {
-        int i = -1;
-        for (int n = 0; n < jobs.size(); n++) {
-            if (jobs.get(n).id().equals(id)) {
-                i = n;
-                break;
-            }
-        }
-        if (i < 0) {
-            return;
-        }
-        CraftingJob job = jobs.get(i);
-        switch (action) {
-            case CANCEL -> cancel(id);
-            case PAUSE -> job.setPaused(!job.paused());
-            case UP -> {
-                if (i > 0) {
-                    job.setPriority(Math.max(job.priority(), jobs.get(i - 1).priority() + 1));
-                }
-            }
-            case DOWN -> {
-                if (i + 1 < jobs.size()) {
-                    job.setPriority(Math.min(job.priority(), jobs.get(i + 1).priority() - 1));
-                }
-            }
-            case TOP -> job.setPriority(jobs.get(0).priority() + (i == 0 ? 0 : 1));
-        }
-        sortJobs();
-    }
-
-    /** Highest priority first; the same priority keeps the order they were asked for. */
-    private void sortJobs() {
-        jobs.sort(java.util.Comparator.comparingInt(CraftingJob::priority).reversed());
+        queue.jobAction(id, action);
     }
 
     boolean spendCraft() {
@@ -836,267 +713,19 @@ public final class StorageNetwork {
         craftBudget += CRAFT_COST;
     }
 
-    /** Runs one craft of a recipe card. Returns null on success, or why it could not run. */
-    @Nullable
-    Component tryCraft(Pattern pattern) {
-        for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
-            if (extract(in.getKey(), in.getValue(), true) < in.getValue()) {
-                return Component.translatable("gui.grimstorage.job.waiting", in.getKey().stack().getHoverName());
-            }
-        }
-        long made = pattern.outputCount(pattern.primary());
-        if (!overflow.isEmpty() || insert(pattern.primary(), made, true) < made) {
-            return Component.translatable("gui.grimstorage.job.full");
-        }
-        for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
-            extract(in.getKey(), in.getValue(), false);
-        }
-        RecipeHolder<CraftingRecipe> recipe = pattern.recipe();
-        CraftingInput input = pattern.craftingInput();
-        ItemStack result = recipe.value().assemble(input, server.registryAccess());
-        if (result.isEmpty()) {
-            result = pattern.primary().toStack((int) pattern.outputCount(pattern.primary()));
-        }
-        insertOrBuffer(result);
-        NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
-        for (ItemStack r : remaining) {
-            insertOrBuffer(r);
-        }
-        return null;
-    }
-
-    /** Most runs of a fluid-and-chemical-only recipe sent to one machine at once. */
-    private static final long MAX_BULK_RUNS = 4000;
-
-    /** What one try at sending a machine recipe did: how many runs went, or why none did. */
-    record Sent(long runs, @Nullable Component problem) {}
-
-    /**
-     * Sends a machine recipe to a machine: one run, or for a recipe that only takes fluids and chemicals (a Chemical
-     * Washer, a Crystallizer), as many of the {@code want} runs as the machine's tanks hold.
-     */
-    Sent trySendProcessing(Pattern pattern, long want) {
-        if (pattern.bulkOnlyInputs()) {
-            return sendBulk(pattern, want);
-        }
-        Component problem = trySendProcessing(pattern);
-        return problem == null ? new Sent(1, null) : new Sent(0, problem);
-    }
-
-    private Sent sendBulk(Pattern pattern, long want) {
-        long runs = Math.min(want, MAX_BULK_RUNS);
-        for (Map.Entry<BulkKey, Long> in : pattern.bulkInputs().entrySet()) {
-            long per = Math.max(1, in.getValue());
-            runs = Math.min(runs, countBulk(in.getKey()) / per);
-            if (runs <= 0) {
-                return new Sent(0, Component.translatable("gui.grimstorage.job.waiting", in.getKey().name()));
-            }
-        }
-        boolean any = false;
-        for (MachineLink link : pattern.machinesInTurn()) {
-            if (link.linkRemoved()) {
-                continue;
-            }
-            any = true;
-            long fit = runs;
-            for (Map.Entry<BulkKey, Long> in : pattern.bulkInputs().entrySet()) {
-                long per = Math.max(1, in.getValue());
-                fit = Math.min(fit, link.fillBulk(this, in.getKey(), per * fit, true) / per);
-                if (fit <= 0) {
-                    break;
-                }
-            }
-            if (fit <= 0) {
-                continue;
-            }
-            for (Map.Entry<BulkKey, Long> in : pattern.bulkInputs().entrySet()) {
-                link.fillBulk(this, in.getKey(), Math.max(1, in.getValue()) * fit, false);
-            }
-            pattern.usedMachine(link);
-            return new Sent(fit, null);
-        }
-        return new Sent(0, Component.translatable(any ? "gui.grimstorage.job.machine_busy" : "gui.grimstorage.job.no_machine"));
-    }
-
-    /** Sends one batch of a processing card into its machine. Returns null on success, or why it could not. */
-    @Nullable
-    Component trySendProcessing(Pattern pattern) {
-        for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
-            if (extract(in.getKey(), in.getValue(), true) < in.getValue()) {
-                return Component.translatable("gui.grimstorage.job.waiting", in.getKey().stack().getHoverName());
-            }
-        }
-        for (Map.Entry<BulkKey, Long> in : pattern.bulkInputs().entrySet()) {
-            if (countBulk(in.getKey()) <= 0) {
-                return Component.translatable("gui.grimstorage.job.waiting", in.getKey().name());
-            }
-        }
-        // the first machine (taking turns) that has room for every ingredient
-        MachineLink chosen = null;
-        IItemHandler machine = null;
-        boolean any = false;
-        for (MachineLink link : pattern.machinesInTurn()) {
-            if (link.linkRemoved()) {
-                continue;
-            }
-            IItemHandler h = link.machineInput();
-            if (h == null) {
-                continue;
-            }
-            any = true;
-            boolean fits = true;
-            for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
-                ItemStack test = in.getKey().toStack((int) Math.min(Integer.MAX_VALUE, in.getValue()));
-                if (!ItemHandlerHelper.insertItemStacked(h, test, true).isEmpty()) {
-                    fits = false;
-                    break;
-                }
-            }
-            if (fits) {
-                machine = h;
-                chosen = link;
-                pattern.usedMachine(link);
-                break;
-            }
-        }
-        if (machine == null) {
-            return Component.translatable(any ? "gui.grimstorage.job.machine_busy" : "gui.grimstorage.job.no_machine");
-        }
-        for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
-            long got = extract(in.getKey(), in.getValue(), false);
-            ItemStack rest = ItemHandlerHelper.insertItemStacked(machine, in.getKey().toStack((int) got), false);
-            insertOrBuffer(rest);
-        }
-        if (!pattern.bulkInputs().isEmpty()) {
-            chosen.onSent(pattern);
-        }
-        return null;
-    }
-
     /** Called by a Machine Bus when a machine hands back a fluid or chemical it made. */
     public void onProcessingOutput(BulkKey key, long amount) {
-        long left = amount;
-        for (CraftingJob job : jobs) {
-            if (left <= 0) {
-                break;
-            }
-            left -= job.claim(key, left);
-        }
+        queue.onProcessingOutput(key, amount);
     }
 
     /** Called by processing interfaces when a machine hands back an output. */
     public void onProcessingOutput(ItemKey key, long amount) {
-        long left = amount;
-        for (CraftingJob job : jobs) {
-            if (left <= 0) {
-                break;
-            }
-            left -= job.claim(key, left);
-        }
+        queue.onProcessingOutput(key, amount);
     }
-
-    // ------------------------------------------------------------------ debug report
 
     /** Everything about this network worth seeing when something doesn't work, as plain text lines. */
     public List<String> debugReport() {
-        List<String> out = new ArrayList<>();
-        BlockPos c = controller.getBlockPos();
-        out.add("Controller: " + controller.getLevel().dimension().location() + " " + c.getX() + " " + c.getY() + " " + c.getZ());
-        out.add("Working: " + isActive() + (problem.getString().isEmpty() ? "" : "  problem: " + problem.getString()));
-        out.add("Owner: " + (controller.owner() == null ? "nobody (open)" : controller.ownerName()) + "  open to all: " + controller.isOpen()
-                + "  trusted: " + controller.trusted().values());
-        // blocks by type
-        Map<String, Integer> blocks = new java.util.TreeMap<>();
-        for (GlobalPos p : members) {
-            ServerLevel l = server == null ? null : server.getLevel(p.dimension());
-            String id = l == null || !l.isLoaded(p.pos()) ? "(not loaded)"
-                    : net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(l.getBlockState(p.pos()).getBlock()).toString();
-            blocks.merge(id, 1, Integer::sum);
-        }
-        out.add("Blocks: " + members.size() + "  " + blocks);
-        long[] st = stats();
-        out.add("Items: " + st[0] + " / " + st[1] + " in " + st[2] + " cells (+" + st[3] + " in singularity cells), "
-                + contents().size() + " types");
-        for (BulkKind k : BulkKind.values()) {
-            long[] b = bulkStats(k);
-            if (b[1] > 0) {
-                out.add("  " + k.id() + ": " + b[0] + " / " + b[1] + "  " + bulkContents(k).size() + " types");
-            }
-        }
-        out.add("Waiting for room (overflow): " + overflow.stream().mapToInt(ItemStack::getCount).sum() + " items");
-        out.add("Soul Assemblers: " + assemblers.size() + "  (" + String.format(java.util.Locale.ROOT, "%.1f", craftsPerSecond()) + " crafts a second)");
-        out.add("Chest Links: " + links.size());
-        for (com.xtri6.grimstorage.block.entity.ChestLinkBlockEntity l : links) {
-            out.add("  " + l.getBlockPos().toShortString() + "  mode " + l.mode() + (l.fillFirst() ? "  fills first" : ""));
-        }
-        out.add("Machine links: " + processors.size());
-        for (MachineLink m : processors) {
-            String where = m instanceof BlockEntity be ? be.getBlockPos().toShortString() : "?";
-            Component name = m.machineName();
-            out.add("  " + where + "  " + m.getClass().getSimpleName() + " -> " + (name == null ? "nothing" : name.getString())
-                    + "  cards " + m.cards().size() + "  learned " + m.learnedCount());
-            // what each machine makes, so a report shows whether a recipe (say obsidian dust) was learned at all
-            int shown = 0;
-            for (Pattern p : m.learnedPatterns()) {
-                if (shown++ >= 120) {
-                    out.add("    ...");
-                    break;
-                }
-                out.add("    " + p.inputs().keySet().stream().map(k -> k.stack().getHoverName().getString()).toList()
-                        + " -> " + p.outputs().keySet().stream().map(k -> k.stack().getHoverName().getString()).toList()
-                        + (p.bulkOutputs().isEmpty() ? "" : " " + p.bulkOutputs().keySet()));
-            }
-        }
-        // dust and grit recipes in the world, by recipe type: shows which type a machine would need to read
-        out.add("Dust and grit recipes in this world (by recipe type, up to 4 samples each):");
-        try {
-            Map<String, List<String>> byType = new java.util.TreeMap<>();
-            Map<String, Integer> counts = new java.util.TreeMap<>();
-            for (RecipeHolder<?> h : controller.getLevel().getRecipeManager().getRecipes()) {
-                ItemStack r = h.value().getResultItem(controller.getLevel().registryAccess());
-                String name = r.getHoverName().getString();
-                if (r.isEmpty() || !(name.toLowerCase(java.util.Locale.ROOT).contains("dust") || name.toLowerCase(java.util.Locale.ROOT).contains("grit"))) {
-                    continue;
-                }
-                String type = BuiltInRegistries.RECIPE_TYPE.getKey(h.value().getType()) + "";
-                counts.merge(type, 1, Integer::sum);
-                List<String> samples = byType.computeIfAbsent(type, k -> new ArrayList<>());
-                if (samples.size() < 4) {
-                    samples.add(h.id() + " -> " + name);
-                }
-            }
-            for (Map.Entry<String, Integer> e : counts.entrySet()) {
-                out.add("  " + e.getKey() + ": " + e.getValue() + " recipes, e.g. " + byType.get(e.getKey()));
-            }
-        } catch (RuntimeException e) {
-            out.add("  (could not read: " + e + ")");
-        }
-        int itemPatterns = 0;
-        for (List<Pattern> l : patterns.values()) {
-            itemPatterns += l.size();
-        }
-        out.add("Craftable: " + patterns.size() + " items (" + itemPatterns + " ways), " + bulkPatterns.size() + " fluids/chemicals");
-        out.add("Jobs: " + jobs.size() + " (limit " + com.xtri6.grimstorage.ServerConfig.maxJobs() + ", "
-                + com.xtri6.grimstorage.ServerConfig.maxJobsPerPlayer() + " a player)");
-        for (CraftingJob j : jobs) {
-            out.add("  " + j.amount() + "x " + j.target() + "  for " + j.source() + "  priority " + j.priority() + (j.paused() ? "  PAUSED" : "")
-                    + "  " + Math.round(j.progress() * 100) + "%  status: " + j.status().getString());
-            for (CraftingJob.StepState s : j.steps()) {
-                Pattern p = s.pattern();
-                String what = p == null ? "(recipe not found since the restart)"
-                        : (p.kind() == Pattern.Kind.CRAFTING ? "craft " : "machine ") + p.inputs() + (p.bulkInputs().isEmpty() ? "" : " + " + bulkNames(p.bulkInputs()))
-                        + " -> " + (p.primaryKey() instanceof BulkKey b ? b.name().getString() : p.primaryKey().toString())
-                        + (p.swaps().isEmpty() ? "" : "  using " + p.swaps());
-                out.add("    " + s.finished() + "/" + s.total() + " done, " + s.inMachines() + " in machines: " + what);
-            }
-        }
-        return out;
-    }
-
-    private static String bulkNames(Map<BulkKey, Long> m) {
-        StringBuilder sb = new StringBuilder("{");
-        m.forEach((k, v) -> sb.append(sb.length() > 1 ? ", " : "").append(k.name().getString()).append('=').append(v));
-        return sb.append('}').toString();
+        return NetworkReport.of(this);
     }
 
     // ------------------------------------------------------------------ saving jobs with the world
@@ -1107,13 +736,7 @@ public final class StorageNetwork {
     /** Jobs and buffered items for the controller to save. */
     public net.minecraft.nbt.CompoundTag saveState(net.minecraft.core.HolderLookup.Provider registries) {
         net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
-        for (CraftingJob j : jobs) {
-            if (!j.cancelled()) {
-                list.add(j.save(registries));
-            }
-        }
-        tag.put("jobs", list);
+        tag.put("jobs", queue.save(registries));
         net.minecraft.nbt.ListTag buffered = new net.minecraft.nbt.ListTag();
         for (ItemStack s : overflow) {
             if (!s.isEmpty()) {
@@ -1134,25 +757,10 @@ public final class StorageNetwork {
         if (saved == null) {
             return;
         }
-        for (net.minecraft.nbt.Tag t : saved.getList("jobs", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
-            CraftingJob job = CraftingJob.load((net.minecraft.nbt.CompoundTag) t, server.registryAccess());
-            if (job != null) {
-                jobs.add(job);
-            }
-        }
         for (net.minecraft.nbt.Tag t : saved.getList("overflow", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
             ItemStack.parse(server.registryAccess(), t).ifPresent(overflow::add);
         }
-        sortJobs();
-        resolveJobs();
-    }
-
-    private void resolveJobs() {
-        for (CraftingJob j : jobs) {
-            if (j.unresolved()) {
-                j.resolve(this);
-            }
-        }
+        queue.load(saved.getList("jobs", net.minecraft.nbt.Tag.TAG_COMPOUND), server.registryAccess());
     }
 
     // ------------------------------------------------------------------ ticking
@@ -1191,30 +799,15 @@ public final class StorageNetwork {
 
         if (tickCount % 20 == 0) {
             // jobs loaded with the world find their recipes once the machines around them have loaded
-            resolveJobs();
+            queue.resolve();
         }
         // running jobs change all the time: keep the controller marked so they are saved with the world
-        if ((!jobs.isEmpty() || !overflow.isEmpty() || lastSavedJobs != jobs.size()) && tickCount % 40 == 0) {
-            lastSavedJobs = jobs.size();
+        if ((!jobs().isEmpty() || !overflow.isEmpty() || lastSavedJobs != jobs().size()) && tickCount % 40 == 0) {
+            lastSavedJobs = jobs().size();
             controller.setChanged();
         }
 
-        Iterator<CraftingJob> it = jobs.iterator();
-        while (it.hasNext()) {
-            CraftingJob job = it.next();
-            if (job.paused()) {
-                continue;
-            }
-            job.tick(this);
-            if (job.finished()) {
-                it.remove();
-                if (!job.cancelled()) {
-                    alert(job, true);
-                }
-            } else if (job.shouldWarnStuck()) {
-                alert(job, false);
-            }
-        }
+        queue.tick(this::alert);
 
         if (tickCount % 5 == 0) {
             for (MachineLink p : processors) {

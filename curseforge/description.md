@@ -43,7 +43,7 @@ Every machine is built on the same Grim Industries frame as Grim Soul Industries
 - **Server-ready:** networks belong to the player who built them; trust friends by name.
 - **JEI, EMI and REI:** the + button, drag and drop, and search sync work with all three.
 - **Import and Export Buses** that clip onto cable, with filters, and pipes from any mod can plug into them.
-- **A terminal you'll actually like:** an Everything tab that shows every item and resource in one list, search, `@mod` search, category tabs, a Craftable tab, a Crafting jobs tab that shows every step as it runs, Shift to keep everything in place while you take, search shared with JEI, a size that fits your screen (or Tall and Taller), a built-in crafting grid that refills itself, and dark mode by default.
+- **A terminal you'll actually like:** an Everything tab that shows every item and resource in one list, search, `@mod` search, category tabs, a Craftable tab, a Crafting jobs tab that shows every step as it runs, Shift to keep everything in place while you take, search shared with JEI, EMI or REI, a size that fits your screen (or Tall and Taller), a built-in crafting grid that refills itself, and dark mode by default.
 - **Soul Wrench:** cut or rejoin cable connections, take buses off cable, turn machines, and pick up your blocks.
 - **Wireless access** within 128 blocks, or anywhere in any dimension with the Singularity Terminal.
 - **Network numbers:** every network has its own 8-digit number, never shared with another network in the same world. The Network Wrench copies and shows it.
@@ -87,8 +87,8 @@ The **Grim Storage Guide** you get when you first join explains every block and 
 <img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-autocrafting.gif" alt="Autocrafting" width="1200">
 
 - **Recipe Cards:** click items into the grid to teach the network a recipe, then put the card in a **Soul Assembler**. Speed Upgrades double its speed, up to 16x.
-- **No items needed to write cards:** press JEI's **+** on any recipe and the card is written, crafting or any mod's machine. Drag items from JEI onto any card or filter slot. JEI's + in the terminal fills the crafting grid from storage, and the pencil button writes it onto a card.
-- **Machine Bus:** clip it onto a furnace, blast furnace or smoker, or a machine from **Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering, Powah, Modern Industrialization, Oritech or Actually Additions**, and it learns every recipe that machine can make, even ones that need a fluid or chemical. No cards at all. It keeps furnaces fuelled, machines powered and tanks filled from your network, takes back every output (extras like sawdust too), opens Mekanism machine sides by itself, and several machines share one big job. Pack makers can add any machine with a datapack file.
+- **No items needed to write cards:** press **+** on any recipe in JEI, EMI or REI and the card is written, crafting or any mod's machine. Drag items from their lists onto any card or filter slot. The + in the terminal fills the crafting grid from storage, and the pencil button writes it onto a card.
+- **Machine Bus:** clip it onto a furnace, blast furnace or smoker, or a machine from **Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering, Powah, Modern Industrialization, Oritech, Actually Additions, Iron Furnaces or Thermal**, and it learns every recipe that machine can make, even ones that need a fluid or chemical. No cards at all. It keeps furnaces fuelled, machines powered and tanks filled from your network, takes back every output (extras like sawdust too), opens Mekanism machine sides by itself, and several machines share one big job. Pack makers can add any machine with a datapack file.
 - **Chemical chains:** the Machine Bus also learns machines that take and make **fluids and chemicals** (Mekanism's Dissolution Chamber, Chemical Washer, Crystallizer, Oxidizer, Infuser, Separator, Centrifuge, Reaction Chamber and more) and pulls what they make back into your cells. Whole ore lines plan as one craft.
 - **Source machines:** a Machine Bus on an Ars Nouveau **Imbuement Chamber** gives it exactly the Source each recipe costs, straight from your Source cells. No jars.
 - **Processing Cards** in a **Machine Bus** or **Processing Interface** run machines from **any mod** as steps in a craft.
@@ -105,22 +105,23 @@ The **Grim Storage Guide** you get when you first join explains every block and 
 - Run Soul Cable up to a block and use the bus on it. The bus clips onto the end of the cable, facing the block.
 - **Filters:** 9 slots, "Only these" or "All but these", exact match or ignore NBT, and an on/off switch for each resource.
 - Placed the wrong one? One button in its screen switches a bus between Import and Export.
-- **Speed Upgrades:** up to 8 per bus. Each one adds the base speed again, so a fully upgraded bus is 9x as fast.
+- **Speed Upgrades:** up to 10 per bus. Each one adds the base speed again, so a fully upgraded bus is 11x as fast.
 - **Pipes from any mod** can push into an Import Bus or pull from an Export Bus. The **Network Interface** works with pipes and hoppers too.
 
 <img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-wireless.gif" alt="Wireless and quantum" width="1200">
 
+- **Wireless Import, Export and Machine Buses:** no cable needed. Bind one to your network with a Network Wrench and add a range card: 32, 128 or 512 blocks, or any distance and dimension.
 - **Wireless Terminal:** link it to your controller and use it anywhere within 128 blocks.
 - **Singularity Terminal:** any distance, any dimension.
 - **Quick dump:** press **G** while carrying a linked terminal to send your whole inventory into storage. Your hotbar and armor stay put.
-- **Quick keys:** press **Y** to open your wireless terminal from anywhere, and **R** over an item in the terminal to see its recipes in JEI or EMI.
+- **Quick keys:** press **Y** to open your wireless terminal from anywhere, and **R** over an item in the terminal to see its recipes in JEI, EMI or REI.
 - **Smarter search:** finds enchanted books by their enchantments, and forgives small typos ("medning" finds Mending).
 - **Quantum Link:** join two places into one network, even across dimensions.
 
 <img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-compat.gif" alt="Compatibility" width="1200">
 
 - **Requires:** NeoForge for Minecraft 1.21.1.
-- **Optional:** JEI, EMI or REI (recipe + button, drag and drop, shared search; Soul Infuser recipes get their own JEI page), Mekanism (chemical storage), Ars Nouveau (Source storage). Without them, nothing breaks. The extra cells are just hidden.
+- **Optional:** JEI, EMI or REI (recipe + button, drag and drop, shared search; Soul Infuser recipes get their own page in each), Mekanism (chemical storage), Ars Nouveau (Source storage). Without them, nothing breaks. The extra cells are just hidden.
 - **Any pipe mod** that uses standard NeoForge capabilities works with the buses and the Network Interface.
 - **Pack makers:** every recipe, loot table and ore feature is a datapack file, the guide text can be replaced with a resource pack, and the first-join book can be turned off in the config. Cell sizes, Machine Bus speed and Wireless Terminal range are all configurable too.
 - **Languages:** English, Chinese, Russian, Portuguese (Brazil), Spanish, German and French, for the whole mod and the guide book.

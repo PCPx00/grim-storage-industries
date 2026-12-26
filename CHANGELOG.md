@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.17.21
+- Fixed: Wireless Import, Export and Machine Buses dropped nothing when mined. They now drop with a pickaxe.
+- Fixed: Network Wrench messages, the wireless device limit and range card tooltips showed "{0}" instead of the number.
+- Guide: new pages on wireless buses, range cards and the Netherite Infused Diamond, and how to let a friend use
+  your network. Soulite Dust, craft alerts, EMI and REI are covered too.
+- Guide: corrected bus speed (10 Speed Upgrades for 11x), what each machine is for, and which tier unlocks what.
+- German, Spanish, French, Russian, Portuguese and Chinese now have every line of text and every guide page.
+- The mod's config screen shows readable names for every setting, in all seven languages.
+- Behind the scenes: the terminal screen and the storage network are split into smaller parts. Nothing works differently.
+
 ## 1.17.20
 - Terminal: only what changed is sent while it's open, instead of the whole item list each time. Much less network
   traffic on big storage systems and busy servers.

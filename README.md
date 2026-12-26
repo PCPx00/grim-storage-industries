@@ -50,21 +50,22 @@ Lost it? Craft one from a book and a Soulite Ingot.
 |---|---|
 | Network Controller | The heart of a network. Exactly one per network. Open it to see storage use and crafting jobs (and cancel them). |
 | Soul Drive | Holds 8 storage cells. Cells keep their contents when moved. |
-| Soul Terminal | An Everything tab shows items and every other resource in one list. Browse, search (`@mod` searches by mod; it also finds enchanted books by enchantment, and forgives small typos), filter with the side tabs (ores, ingots, tools, armor, food, mob drops, farming, building, misc, and Craftable for everything the network can make), take, store, order crafts, and craft by hand in the built-in 3x3 grid that refills itself from storage. Hold Shift and nothing moves, so you can shift-click the same spot again and again. A Crafting jobs tab shows every running craft step by step. Settings (the gear): share the search with JEI, type to search on open, keep the search, and size (Auto, Normal, Tall, Taller). |
+| Soul Terminal | An Everything tab shows items and every other resource in one list. Browse, search (`@mod` searches by mod; it also finds enchanted books by enchantment, and forgives small typos), filter with the side tabs (ores, ingots, tools, armor, food, mob drops, farming, building, misc, and Craftable for everything the network can make), take, store, order crafts, and craft by hand in the built-in 3x3 grid that refills itself from storage. Hold Shift and nothing moves, so you can shift-click the same spot again and again. A Crafting jobs tab shows every running craft step by step. Settings (the gear): share the search with JEI, EMI or REI, type to search on open, keep the search, craft alerts, and size (Auto, Normal, Tall, Taller). |
 | Soul Cable / Soulite Glass | Connect network blocks. Cable is 4 px thick and each of its sides can hold an Import or Export Bus. One cable carries everything (items, fluids, energy, XP, chemicals, Source) to every bus, interface and machine on the network. The glass is decorative and see-through. |
 | Soul Assembler | Holds 9 Recipe Cards and runs them. Up to 4 Speed Upgrades, each doubling its speed. |
 | Processing Interface | Faces any machine (any mod). Sends Processing Card inputs in and pulls the outputs back. |
 | Chest Link | Clips onto a chest, barrel or drawer and makes it part of storage: in and out, only in, or only out, and optionally filled before the cells. |
 | Redstone Emitter | Redstone signal when an item is at least or below an amount, or crafts the item up to that amount while powered. |
-| Machine Bus | Clips onto a machine like a bus and learns every recipe it can make, no cards needed: furnaces, smokers and blast furnaces, and machines from Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering, Powah, Modern Industrialization, Oritech and Actually Additions (others by name, or add them with a `grimstorage_machines` datapack file). Keeps furnaces fuelled, powered machines charged and tanks topped up with fluids and chemicals from the network, takes back every output (extras like sawdust too, and fluids and chemicals the machine makes), and opens Mekanism machine sides by itself. Machines that only take and make chemicals (Chemical Washer, Crystallizer, Infuser, Separator) work too, so whole Mekanism ore lines plan as one craft. Gives an Ars Nouveau Imbuement Chamber exactly the Source each recipe costs. Several on several furnaces share big jobs. Holds 9 Processing Cards for any other machine. |
+| Machine Bus | Clips onto a machine like a bus and learns every recipe it can make, no cards needed: furnaces, smokers and blast furnaces, and machines from Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering, Powah, Modern Industrialization, Oritech, Actually Additions, Iron Furnaces and Thermal (others by name, or add them with a `grimstorage_machines` datapack file). Keeps furnaces fuelled, powered machines charged and tanks topped up with fluids and chemicals from the network, takes back every output (extras like sawdust too, and fluids and chemicals the machine makes), and opens Mekanism machine sides by itself. Machines that only take and make chemicals (Chemical Washer, Crystallizer, Infuser, Separator) work too, so whole Mekanism ore lines plan as one craft. Gives an Ars Nouveau Imbuement Chamber exactly the Source each recipe costs. Several on several furnaces share big jobs. Holds 9 Processing Cards for any other machine. |
 | Stock Keeper | "Always keep N of this": up to 9 items it keeps crafted. |
 | Import Bus | Sticks onto the face of any block (chest, tank, furnace, generator, any modded machine) and pulls items, fluids, energy, XP, chemicals and Source from it into the network. Facing open air it picks up dropped items and XP orbs. 9-slot filter (whitelist/blacklist, exact or ignore-NBT) and an on/off switch per resource. |
 | Export Bus | The reverse: pushes from the network into the block it is on. Sends only the items you pick by default; switch on fluids, energy, XP, chemicals or Source to send those too. |
 | (both buses) | Pipes from any mod plug into a bus on any side: pipes push into an Import Bus, and pull out of an Export Bus (only what its filter and switches allow). Tested with Grim Pipe Industries omni pipes and hoppers. |
+| Wireless Import / Export / Machine Bus | Work like the wired ones with no cable. Copy your controller's network number with a Network Wrench, click the bus with it to bind it, and add a range card. |
 | Network Interface | Lets pipes, hoppers and other mods use the network. Items, fluids, energy, XP, chemicals and Source can all be pushed in. Items can only be pulled out if you pick them in its 9 slots; the other resources each have a Pull switch (off by default). |
 | Void Filter | When storage is full, the items you pick are destroyed instead of backing up. |
 | Quantum Link | Joins two networks across any distance or dimension. Pair two links with a Soul Tether. Both sides must be loaded. |
-| Soul Infuser | The mod's machine: Soulite Ingot + Soul Sand + Quartz makes Infused Soulite. Pipes insert from any side and pull the output. |
+| Soul Infuser | The mod's machine: Soulite Ingot + Soul Sand + Quartz makes Infused Soulite, and Diamond + Netherite Scrap makes a Netherite Infused Diamond. Joins the network by touch. Pipes insert from any side and pull the output. |
 
 ## Items
 
@@ -77,11 +78,15 @@ Lost it? Craft one from a book and a Soulite Ingot.
 | Experience Cells | 100k / 2M / 50M / 2B XP. Liquid XP from other mods (`c:experience`) converts at 20 mB per point. |
 | Source Cells | 10k / 100k / 1M / 10M Source (needs Ars Nouveau). |
 | Singularity Cell | Unlimited amount of one item. Use it with that item in your off hand to lock it. |
-| Recipe Card | Use it, click items into the 3x3 grid, and it saves the crafting recipe. No items needed with JEI: press + on any crafting recipe, or drag items from JEI onto the grid. The terminal's pencil button writes its crafting grid onto a card. Sneak-use to clear. |
-| Processing Card | Same, for machines: what goes in, what comes back. Right-click a slot to add one more. JEI's + on a recipe of any mod fills both sides in. |
+| Recipe Card | Use it, click items into the 3x3 grid, and it saves the crafting recipe. No items needed with JEI, EMI or REI: press + on any crafting recipe, or drag items from its list onto the grid. The terminal's pencil button writes its crafting grid onto a card. Sneak-use to clear. |
+| Processing Card | Same, for machines: what goes in, what comes back. Right-click a slot to add one more. The + button (JEI, EMI or REI) on a recipe of any mod fills both sides in. |
 | Wireless Terminal | Sneak-use on a controller to bind. 128 block range, same dimension. |
 | Singularity Terminal | Wireless terminal with unlimited range, any dimension. |
-| Speed Upgrade | Doubles a Soul Assembler's speed (up to 4), or adds a bus's base speed again (up to 8 per bus, for 9x). |
+| Speed Upgrade | Doubles a Soul Assembler's speed (up to 4), or adds a bus's base speed again (up to 10 per bus, for 11x). |
+| Network Wrench | Right-click a controller to copy its 8-digit network number, then a wireless bus to bind it. Sneak-right-click a bus to unbind it. |
+| Range Cards | How far a wireless bus reaches: Low 32, Medium 128, High 512 blocks, Infinite any distance and dimension (all in the config). |
+| Soulite Dust | With Mekanism: crush ingots, or enrich ore (1 makes 2) or raw Soulite (3 make 4). Smelts into ingots. |
+| Creative Energy Battery | Creative only: endless FE. |
 | Soul Wrench | Cut or rejoin cable connections, take buses off cable, turn machines to face the side you click, and sneak-click to pick up Grim Storage blocks. |
 
 **Look and feel:** every screen uses a translucent dark theme by default. Click the sun/moon button in a screen's
@@ -109,10 +114,10 @@ cancel them. Jobs higher up get the Soul Assemblers and machines first. Each pla
 
 | Tier | Gate | Unlocks |
 |---|---|---|
-| 1 | Soulite Ingot | Controller, Drive, Terminal, Cable, Glass, Interface, Import Bus, Export Bus, Copper Cell, Soul Infuser |
-| 2 | Soulite + Gold | Gold Cell, Recipe Cards, Soul Assembler, Void Filter |
-| 3 | Infused Soulite | Diamond Cell, Speed Upgrade, Stock Keeper, Wireless Terminal, Processing Card, Machine Bus |
-| 4 | Echo Soulite Alloy | Netherite Cell, Processing Interface, Quantum Link, Soul Tether |
+| 1 | Soulite Ingot | Controller, Drive, Terminal, Cable, Glass, Network Interface, Import Bus, Export Bus, Chest Link, Redstone Emitter, Void Filter, Recipe and Processing Cards, Copper Cell, Soul Infuser |
+| 2 | Soulite + Gold | Gold Cell, Soul Assembler |
+| 3 | Infused Soulite | Diamond Cell, Speed Upgrade, Stock Keeper, Machine Bus, Wireless Terminal, Network Wrench |
+| 4 | Echo Soulite | Netherite Cell, Processing Interface, Quantum Link, Soul Tether, wireless buses, Infinite Range Card |
 | 5 | Singularity Core | Singularity Cell, Singularity Terminal |
 
 ## Ores
@@ -189,9 +194,9 @@ its Pull switch for a resource to let pipes take it back out.
   ember seams and the enchant glint on Netherite, and brighter name colors per tier (plus a colored tier line in the tooltip).
 - Encoded Recipe and Processing Cards glint, blank ones do not.
 
-## JEI
+## JEI, EMI and REI
 
-With JEI installed, Soul Infuser recipes have their own page (click the arrow in the infuser, or look up Infused Soulite),
+With any of them installed, Soul Infuser recipes have their own page (look up Infused Soulite),
 and chemical or Source cells are hidden when Mekanism or Ars Nouveau is not installed.
 
 ## Known limits

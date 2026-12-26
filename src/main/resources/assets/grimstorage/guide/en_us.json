@@ -67,7 +67,10 @@
         },
         {
           "title": "Smelting",
-          "text": "Smelt or blast Raw Soulite into ingots. Nine ingots make a Block of Soulite, and nine nuggets make an ingot.",
+          "text": [
+            "Smelt or blast Raw Soulite into ingots. Nine ingots make a Block of Soulite, and nine nuggets make an ingot.",
+            "With **Mekanism**, crush Soulite Ingots into **Soulite Dust**, or enrich ore (1 ore makes 2 dust, 3 Raw Soulite make 4). Smelt or blast the dust into ingots."
+          ],
           "recipe": "grimstorage:soulite_ingot_from_raw_smelting"
         },
         {
@@ -83,9 +86,16 @@
           "title": "Infused Soulite",
           "text": [
             "Made in the Soul Infuser. It unlocks the third tier: Diamond cells, Speed Upgrades, the Stock Keeper and wireless terminals.",
-            "With **JEI** installed, look up Infused Soulite (or click the arrow in the Soul Infuser) to see every infusing recipe."
+            "With **JEI, EMI or REI** installed, look up Infused Soulite to see every infusing recipe."
           ],
           "recipe": "grimstorage:infused_soulite"
+        },
+        {
+          "title": "Netherite Infused Diamond",
+          "text": [
+            "Put a **Diamond** and a **Netherite Scrap** in the Soul Infuser. You need it for the **Infinite Range Card**, which lets wireless buses reach any distance."
+          ],
+          "recipe": "grimstorage:netherite_infused_diamond"
         },
         {
           "title": "Echo Soulite Alloy",
@@ -150,21 +160,19 @@
           "title": "Who can use it",
           "text": [
             "The player who places a **Network Controller** owns the network. Nobody else can open its blocks, use a wireless terminal on it, or break or add its blocks.",
-            "Open the controller and click the **key** to trust other players by name, or to open the network to everyone.",
+            "Open the controller and click the **key**. To let a friend in, type their name and press **Add** (they must have joined this world before). The **x** next to a name removes it again. You can also open the network to everyone.",
             "A network nobody owns (built before this, or placed by a machine) is open, and anyone can **claim** it there. Server operators can always get in."
           ]
         },
         {
           "title": "Network numbers",
           "text": [
-            "Every network gets its own **8-digit number**, never shared with another network in the same world.",
-            "- Right-click a **Network Controller** with a **Network Wrench** to copy its number.",
-            "- Right-click a wireless device with the wrench to **bind** it to that network. Crouch-right-click to unbind it.",
-            "Wireless devices join the network they are bound to."
+            "Every network gets its own **8-digit number**, never shared with another network in the same world. A **Network Wrench** remembers it for you.",
+            "- Right-click a **Network Controller** with the wrench to copy its number.",
+            "- Right-click a wireless bus with the wrench to **bind** it to that network. Sneak-right-click to unbind it.",
+            "A bound bus also needs a range card. See **Wireless buses** in the Wireless & Far chapter."
           ],
-          "items": [
-            "grimstorage:network_wrench"
-          ]
+          "recipe": "grimstorage:network_wrench"
         }
       ]
     },
@@ -204,7 +212,7 @@
             "The terminal has its own 3x3 crafting grid on the right. Put ingredients in and take the result.",
             "When a slot runs out, it **refills itself from storage**, so you can keep crafting. **Shift-click** the result to craft a full stack at once.",
             "The small **x** puts everything in the grid back into storage. Closing the terminal does the same.",
-            "With JEI, press **+** on a crafting recipe to fill the grid from storage. Missing ingredients show red. The **pencil** writes the grid's recipe on a Recipe Card you carry; the items stay put."
+            "With **JEI, EMI or REI**, press **+** on a crafting recipe to fill the grid from storage and your inventory. The **pencil** writes the grid's recipe on a Recipe Card you carry; the items stay put."
           ]
         },
         {
@@ -228,10 +236,11 @@
           "title": "Terminal settings",
           "text": [
             "Click the **gear** at the top of the terminal:",
-            "- **Sync search with JEI:** the terminal and JEI share one search.",
+            "- **Recipe viewer search:** the terminal and JEI, EMI or REI share one search.",
             "- **Type to search on open:** start typing as soon as it opens.",
             "- **Keep search when closed:** your search is still there next time.",
             "- **Size:** Auto fits your screen. Normal, Tall and Taller show 6, 9 or 12 rows.",
+            "- **Craft alerts:** the pop-up when a craft you ordered finishes or gets stuck.",
             "Hover an item and **press R** to see its recipes in JEI, EMI or REI. Search also finds enchantments and forgives small typos: \"medning\" finds Mending."
           ]
         },
@@ -398,11 +407,11 @@
           ]
         },
         {
-          "title": "Cards from JEI or EMI",
+          "title": "Cards from JEI, EMI or REI",
           "text": [
             "You don't need the items to write a card.",
             "- Open the card, then find the recipe in **JEI, EMI or REI** and press its **+** button. The card is written.",
-            "- Or **drag** items from JEI's list onto the card's slots. This works on every filter slot too.",
+            "- Or **drag** items from the recipe viewer's list onto the card's slots. This works on every filter slot too.",
             "- **Processing Cards** take the + button on a recipe of **any mod**: what goes in and what comes out are both filled in.",
             "- In the terminal, the **pencil** next to the crafting grid writes the grid's recipe on a Recipe Card you carry."
           ]
@@ -417,7 +426,7 @@
         },
         {
           "title": "Speed Upgrade",
-          "text": "Made with Infused Soulite, glowstone and redstone. Speeds up a Soul Assembler (doubling each time, up to 4) and Import and Export Buses (up to 8).",
+          "text": "Made with Infused Soulite, glowstone and redstone. Speeds up a Soul Assembler (doubling each time, up to 4) and Import and Export Buses (up to 10).",
           "recipe": "grimstorage:speed_upgrade"
         },
         {
@@ -441,18 +450,20 @@
         {
           "title": "Machines at a glance",
           "text": [
-            "Every machine in Grim Storage Industries, what it is for, and where its page is in this guide.",
-            "- **Network Controller:** the heart of a network. Every machine on it joins through here.",
-            "- **Soul Drive:** stores items in cells on the network.",
-            "- **Soul Terminal:** browse, search and craft from the network.",
-            "- **Soul Infuser:** infuses souls into items.",
-            "- **Soul Assembler:** crafts items for the network.",
-            "- **Stock Keeper:** keeps a set amount of an item in the network.",
-            "- **Redstone Emitter:** sends a redstone signal when the network needs something.",
-            "- **Processing Interface:** runs processing recipes for the network.",
-            "- **Network Interface:** connects a second network to this one.",
-            "- **Void Filter:** deletes items that match its filter.",
-            "- **Quantum Link:** a link to a shared network across distances."
+            "What each block is for. Each one has its own page in this guide.",
+            "- **Network Controller:** the heart of a network. Every network needs exactly one.",
+            "- **Soul Drive:** holds your storage cells.",
+            "- **Soul Terminal:** see, take, store and craft everything.",
+            "- **Soul Infuser:** makes Infused Soulite and Netherite Infused Diamonds.",
+            "- **Soul Assembler:** crafts Recipe Cards for the network.",
+            "- **Processing Interface** and **Machine Bus:** use furnaces and other mods' machines for crafting.",
+            "- **Import and Export Bus:** move things into and out of the network.",
+            "- **Network Interface:** lets pipes, hoppers and other mods use the network.",
+            "- **Chest Link:** makes a chest part of your storage.",
+            "- **Stock Keeper:** keeps a set amount of an item crafted.",
+            "- **Redstone Emitter:** gives a redstone signal from how much is stored, or crafts while powered.",
+            "- **Void Filter:** destroys the items you pick, only when storage is full.",
+            "- **Quantum Link:** joins two places into one network, at any distance."
           ],
           "items": [
             "grimstorage:network_controller",
@@ -460,10 +471,10 @@
             "grimstorage:soul_terminal",
             "grimstorage:soul_infuser",
             "grimstorage:soul_assembler",
-            "grimstorage:stock_keeper",
-            "grimstorage:redstone_emitter",
             "grimstorage:processing_interface",
             "grimstorage:network_interface",
+            "grimstorage:stock_keeper",
+            "grimstorage:redstone_emitter",
             "grimstorage:void_filter",
             "grimstorage:quantum_link"
           ]
@@ -514,7 +525,7 @@
         {
           "title": "Modded machines",
           "text": [
-            "The Machine Bus learns recipes from **Mekanism** (all its item machines and factories, the Purification Chamber and Osmium Compressor too), **Create** (Millstone), **Ender IO** (SAG Mill, Alloy Smelter), **Ars Nouveau** (Imbuement Chamber), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech** and **Actually Additions**.",
+            "The Machine Bus learns recipes from **Mekanism** (all its item machines and factories, the Purification Chamber and Osmium Compressor too), **Create** (Millstone), **Ender IO** (SAG Mill, Alloy Smelter), **Ars Nouveau** (Imbuement Chamber), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** and **Thermal**.",
             "Other mods' machines often work too when the machine's name matches its recipes (a crusher crushes).",
             "On Mekanism machines it opens the side it touches by itself. No Configurator needed.",
             "**Pack makers:** run `/grimstorage_export_machines` with JEI and every mod installed. It writes `grimstorage_export/grimstorage_machines.json`: every machine JEI shows a recipe on, and its recipe types. Put it in a datapack at `data/grimstorage/grimstorage_machines/`."
@@ -696,8 +707,8 @@
         {
           "title": "Speed Upgrades",
           "text": [
-            "Put **Speed Upgrades** in the slots on the right of a bus's screen, up to **8**.",
-            "Each one adds the bus's base speed again: **1 upgrade = 2x**, **8 upgrades = 9x**. A fully upgraded bus moves over **1,000 items** or **288 buckets** every tick.",
+            "Put **Speed Upgrades** in the **Speed** slot of a bus's screen. Up to **10** stack in that one slot.",
+            "Each one adds the bus's base speed again: **1 upgrade = 2x**, **10 upgrades = 11x**. A fully upgraded bus moves over **1,400 items** or **352 buckets** every tick.",
             "Upgrades stay with the bus, and drop when you take it off."
           ],
           "recipe": "grimstorage:speed_upgrade"
@@ -731,6 +742,41 @@
           "recipe": "grimstorage:singularity_terminal"
         },
         {
+          "title": "Wireless buses",
+          "text": [
+            "**Wireless Import, Export and Machine Buses** work like the wired ones, but need no cable. Cables don't connect to them.",
+            "- Right-click your **Network Controller** with a **Network Wrench**.",
+            "- Right-click the wireless bus with the same wrench to **bind** it.",
+            "- Open the bus and put a **range card** in its **Range** slot.",
+            "**Needs a range card** or **Out of range** on its screen tells you what is missing. The bus and the controller must both be loaded."
+          ],
+          "recipe": "grimstorage:wireless_import_bus",
+          "items": [
+            "grimstorage:wireless_import_bus",
+            "grimstorage:wireless_export_bus",
+            "grimstorage:wireless_machine_bus",
+            "grimstorage:network_wrench"
+          ]
+        },
+        {
+          "title": "Range cards",
+          "text": [
+            "A range card sets how far a wireless bus reaches from its controller.",
+            "- **Low:** 32 blocks",
+            "- **Medium:** 128 blocks",
+            "- **High:** 512 blocks",
+            "- **Infinite:** any distance, and other dimensions too",
+            "Low to High work in the controller's own dimension. Pack makers can change all of this in the config."
+          ],
+          "recipe": "grimstorage:wireless_range_low",
+          "items": [
+            "grimstorage:wireless_range_low",
+            "grimstorage:wireless_range_medium",
+            "grimstorage:wireless_range_high",
+            "grimstorage:wireless_range_infinite"
+          ]
+        },
+        {
           "title": "Quick dump",
           "text": [
             "Carrying a linked wireless terminal? Press **G** to send your whole main inventory into storage. Your hotbar and armor stay put.",
@@ -760,10 +806,10 @@
         {
           "title": "The five tiers",
           "text": [
-            "- **1. Soulite Ingot:** controller, drive, terminal, cable, glass, interface, Import and Export Bus, Copper cells, Soul Infuser.",
-            "- **2. Soulite and Gold:** Gold cells, Recipe Cards, Soul Assembler, Void Filter.",
-            "- **3. Infused Soulite:** Diamond cells, Speed Upgrade, Stock Keeper, Wireless Terminal, Processing Card.",
-            "- **4. Echo Soulite Alloy:** Netherite cells, Processing Interface, Quantum Link.",
+            "- **1. Soulite Ingot:** controller, drive, terminal, cable, glass, Network Interface, Import and Export Bus, Chest Link, Redstone Emitter, Void Filter, Recipe and Processing Cards, Copper cells, Soul Infuser.",
+            "- **2. Soulite and Gold:** Gold cells, Soul Assembler.",
+            "- **3. Infused Soulite:** Diamond cells, Speed Upgrade, Stock Keeper, Machine Bus, Wireless Terminal, Network Wrench.",
+            "- **4. Echo Soulite:** Netherite cells, Processing Interface, Quantum Link, wireless buses, Infinite Range Card.",
             "- **5. Singularity Core:** Singularity Cell, Singularity Terminal."
           ],
           "items": [
@@ -788,6 +834,8 @@
             "- **A craft never finishes:** open the controller to see what it is waiting for, and cancel it if needed.",
             "- **A bus says Nothing attached or Idle:** check it is on the right face, its resource switches are on, and (Export Bus) its filter has something in it.",
             "- **Wireless terminal will not open:** link it again, and stay in range.",
+            "- **A wireless bus will not connect:** bind it with a Network Wrench, add a range card that reaches the controller, and keep both ends loaded.",
+            "- **An item is stored but not listed:** another mod gave it data that can't be sent to players. It is safe in storage, and the server log names it.",
             "Still stuck? Look at your network and type `/grimstorage debug`. It saves a report you can attach to a bug report."
           ]
         },
@@ -798,6 +846,7 @@
             "- Quantum Links need both ends loaded.",
             "- You order items. Fluids and chemicals are only made as steps on the way to an item.",
             "- New Mekanism tanks start with their sides closed: open the side a bus touches with a **Configurator**. A Machine Bus on a Mekanism machine opens what it needs by itself.",
+            "- The server and every player need the **same version** of Grim Storage Industries.",
             "Made by xTri6 for Nine Craft."
           ]
         }

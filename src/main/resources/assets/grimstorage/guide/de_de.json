@@ -31,6 +31,13 @@
           ]
         },
         {
+          "title": "Fortschritte",
+          "text": [
+            "Grim Storage hat seinen eigenen Tab im Fortschritte-Bildschirm. Die normalen markieren dein erstes Laufwerk, den ersten Controller, Bus und so weiter.",
+            "**Legendäre** haben einen violetten Rahmen und markieren die großen Meilensteine. Einer davon bleibt verborgen, bis du ihn findest."
+          ]
+        },
+        {
           "title": "Buch verloren?",
           "text": "Stell aus einem beliebigen Buch und einem Soulitbarren ein neues her.",
           "recipe": "grimstorage:guide_book"
@@ -60,14 +67,18 @@
         },
         {
           "title": "Schmelzen",
-          "text": "Schmelze Rohsoulit im Ofen oder Schmelzofen zu Barren. Neun Barren ergeben einen Soulitblock, neun Klumpen einen Barren.",
+          "text": [
+            "Schmelze Rohsoulit im Ofen oder Schmelzofen zu Barren. Neun Barren ergeben einen Soulitblock, neun Klumpen einen Barren.",
+            "Mit **Mekanism** kannst du Soulitbarren zu **Soulitstaub** zerkleinern oder Erz anreichern (1 Erz ergibt 2 Staub, 3 Rohsoulit ergeben 4). Schmelze den Staub im Ofen oder Schmelzofen zu Barren."
+          ],
           "recipe": "grimstorage:soulite_ingot_from_raw_smelting"
         },
         {
           "title": "Der Seeleninfusor",
           "text": [
             "Deine erste Maschine. Leg einen **Soulitbarren**, **Seelensand** (oder Seelenerde) und **Netherquarz** in beliebige Plätze, um **durchdrungenes Soulit** herzustellen. Kein Brennstoff nötig.",
-            "Rohre und Trichter können ihn von jeder Seite beliefern und das Ergebnis herausholen."
+            "Rohre und Trichter können ihn von jeder Seite beliefern und das Ergebnis herausholen.",
+            "Stell ihn direkt an einen Netzwerkblock (Laufwerk, Terminal, Kabel oder Bus), und er gehört zu diesem Netzwerk."
           ],
           "recipe": "grimstorage:soul_infuser"
         },
@@ -75,9 +86,16 @@
           "title": "Durchdrungenes Soulit",
           "text": [
             "Wird im Seeleninfusor hergestellt. Schaltet die dritte Stufe frei: Diamantzellen, Geschwindigkeits-Upgrades, den Lagerhalter und drahtlose Terminals.",
-            "Mit **JEI** schlag durchdrungenes Soulit nach (oder klick den Pfeil im Seeleninfusor), um alle Infusionsrezepte zu sehen."
+            "Mit **JEI, EMI oder REI** schlag durchdrungenes Soulit nach, um alle Infusionsrezepte zu sehen."
           ],
           "recipe": "grimstorage:infused_soulite"
+        },
+        {
+          "title": "Netherit-infundierter Diamant",
+          "text": [
+            "Leg einen **Diamanten** und eine **Netheritplatte** in den Seeleninfusor. Du brauchst ihn für die **unendliche Reichweitenkarte**, mit der drahtlose Busse jede Entfernung erreichen."
+          ],
+          "recipe": "grimstorage:netherite_infused_diamond"
         },
         {
           "title": "Echo-Soulit-Legierung",
@@ -142,9 +160,19 @@
           "title": "Wer es benutzen darf",
           "text": [
             "Wer einen **Netzwerk-Controller** platziert, besitzt das Netzwerk. Niemand sonst kann seine Blöcke öffnen, ein drahtloses Terminal darauf nutzen oder Blöcke abbauen und hinzufügen.",
-            "Öffne den Controller und klicke den **Schlüssel**, um anderen Spielern per Namen zu vertrauen oder das Netzwerk für alle zu öffnen.",
+            "Öffne den Controller und klicke den **Schlüssel**. Um einen Freund hereinzulassen, gib seinen Namen ein und drück **Hinzufügen** (er muss schon einmal in dieser Welt gewesen sein). Das **x** neben einem Namen entfernt ihn wieder. Du kannst das Netzwerk auch für alle öffnen.",
             "Ein Netzwerk ohne Besitzer (vorher gebaut oder von einer Maschine platziert) ist offen, und jeder kann es dort **beanspruchen**. Server-Operatoren kommen immer hinein."
           ]
+        },
+        {
+          "title": "Netzwerknummern",
+          "text": [
+            "Jedes Netzwerk bekommt seine eigene **8-stellige Nummer**, die kein anderes Netzwerk derselben Welt hat. Ein **Netzwerkschlüssel** merkt sie sich für dich.",
+            "- Rechtsklick mit dem Schlüssel auf einen **Netzwerk-Controller** kopiert seine Nummer.",
+            "- Rechtsklick mit dem Schlüssel auf einen drahtlosen Bus **verbindet** ihn mit diesem Netzwerk. Schleichend rechtsklicken trennt ihn wieder.",
+            "Ein verbundener Bus braucht außerdem eine Reichweitenkarte. Siehe **Drahtlose Busse** im Kapitel über drahtlose Geräte."
+          ],
+          "recipe": "grimstorage:network_wrench"
         }
       ]
     },
@@ -184,7 +212,7 @@
             "Das Terminal hat rechts sein eigenes 3x3-Herstellungsraster. Leg Zutaten hinein und nimm das Ergebnis.",
             "Geht ein Platz leer, **füllt er sich aus dem Speicher nach**, du kannst also weiter herstellen. **Umschalt-Klick** auf das Ergebnis stellt gleich einen ganzen Stapel her.",
             "Das kleine **x** legt alles aus dem Raster zurück in den Speicher. Das Terminal zu schließen macht dasselbe.",
-            "Mit JEI drück **+** bei einem Herstellungsrezept, um das Raster aus dem Speicher zu füllen. Fehlende Zutaten sind rot. Der **Stift** schreibt das Rezept des Rasters auf eine Rezeptkarte, die du trägst; die Gegenstände bleiben liegen."
+            "Mit **JEI, EMI oder REI** drück **+** bei einem Herstellungsrezept, um das Raster aus dem Speicher und deinem Inventar zu füllen. Der **Stift** schreibt das Rezept des Rasters auf eine Rezeptkarte, die du trägst; die Gegenstände bleiben liegen."
           ]
         },
         {
@@ -208,10 +236,11 @@
           "title": "Terminal-Einstellungen",
           "text": [
             "Klicke das **Zahnrad** oben am Terminal:",
-            "- **Suche mit JEI abgleichen:** Terminal und JEI teilen sich eine Suche.",
+            "- **Rezeptanzeige-Suche:** Terminal und JEI, EMI oder REI teilen sich eine Suche.",
             "- **Beim Öffnen gleich suchen:** sofort lostippen, sobald es offen ist.",
             "- **Suche beim Schließen behalten:** deine Suche ist beim nächsten Mal noch da.",
             "- **Größe:** Auto passt sich deinem Bildschirm an. Normal, Hoch und Höher zeigen 6, 9 oder 12 Reihen.",
+            "- **Herstellungshinweise:** die Meldung, wenn ein bestellter Auftrag fertig ist oder festhängt.",
             "Fahre über einen Gegenstand und **drücke R**, um seine Rezepte in JEI, EMI oder REI zu sehen. Die Suche findet auch Verzauberungen und verzeiht kleine Tippfehler: „medning“ findet Mending."
           ]
         },
@@ -312,6 +341,7 @@
           "text": [
             "- **Flüssigkeits- und Chemiezellen:** 256, 4.096, 65.536 und etwa eine Million Eimer.",
             "- **Energiezellen:** 16M, 256M, 4B und 64B FE.",
+            "- **Kreativ-Energiebatterie** (nur im Kreativ-Tab): endlos FE, rein und raus. Sie hat kein Rezept und ist zum Testen da.",
             "- **Quellzellen:** 10k, 100k, 1M und 10M Quelle.",
             "- **Erfahrungszellen:** 100k, 2M, 50M und 2B XP.",
             "Sie haben dieselben Stufen Kupfer, Gold, Diamant und Netherit wie Gegenstandszellen."
@@ -377,11 +407,11 @@
           ]
         },
         {
-          "title": "Karten aus JEI oder EMI",
+          "title": "Karten aus JEI, EMI oder REI",
           "text": [
             "Um eine Karte zu beschreiben, brauchst du die Gegenstände nicht.",
             "- Öffne die Karte, such das Rezept in **JEI, EMI oder REI** und drück seinen **+**-Knopf. Die Karte ist beschrieben.",
-            "- Oder **zieh** Gegenstände aus der JEI-Liste auf die Plätze der Karte. Das klappt auch bei jedem Filterplatz.",
+            "- Oder **zieh** Gegenstände aus der Liste der Rezeptanzeige auf die Plätze der Karte. Das klappt auch bei jedem Filterplatz.",
             "- **Verarbeitungskarten** nehmen den +-Knopf bei einem Rezept **jedes Mods**: was hineingeht und was herauskommt, wird ausgefüllt.",
             "- Im Terminal schreibt der **Stift** neben dem Herstellungsraster dessen Rezept auf eine Rezeptkarte, die du trägst."
           ]
@@ -396,7 +426,7 @@
         },
         {
           "title": "Geschwindigkeits-Upgrade",
-          "text": "Aus durchdrungenem Soulit, Leuchtstein und Redstone. Beschleunigt einen Seelenmonteur (jeweils doppelt, bis zu 4) und Import- und Export-Busse (bis zu 8).",
+          "text": "Aus durchdrungenem Soulit, Leuchtsteinstaub und Redstone. Beschleunigt einen Seelenmonteur (jeweils doppelt, bis zu 4) und Import- und Export-Busse (bis zu 10).",
           "recipe": "grimstorage:speed_upgrade"
         },
         {
@@ -417,6 +447,38 @@
       "title": "Maschinen",
       "icon": "grimstorage:processing_interface",
       "pages": [
+        {
+          "title": "Maschinen auf einen Blick",
+          "text": [
+            "Wofür jeder Block da ist. Jeder hat seine eigene Seite in diesem Handbuch.",
+            "- **Netzwerk-Controller:** das Herz eines Netzwerks. Jedes Netzwerk braucht genau einen.",
+            "- **Seelenlaufwerk:** enthält deine Speicherzellen.",
+            "- **Seelenterminal:** alles sehen, nehmen, lagern und herstellen.",
+            "- **Seeleninfusor:** macht durchdrungenes Soulit und Netherit-infundierte Diamanten.",
+            "- **Seelenmonteur:** stellt Rezeptkarten für das Netzwerk her.",
+            "- **Verarbeitungs-Schnittstelle** und **Maschinenbus:** nutzen Öfen und Maschinen anderer Mods zur Herstellung.",
+            "- **Import- und Export-Bus:** bewegen Dinge ins Netzwerk und heraus.",
+            "- **Netzwerk-Schnittstelle:** lässt Rohre, Trichter und andere Mods das Netzwerk nutzen.",
+            "- **Kistenverbindung:** macht eine Kiste zu einem Teil deines Speichers.",
+            "- **Lagerhalter:** hält eine feste Menge eines Gegenstands vorrätig.",
+            "- **Redstone-Sender:** gibt ein Redstone-Signal je nach Lagermenge oder stellt her, solange er Strom hat.",
+            "- **Leerenfilter:** zerstört gewählte Gegenstände, aber nur wenn der Speicher voll ist.",
+            "- **Quantenverbindung:** verbindet zwei Orte zu einem Netzwerk, auf jede Entfernung."
+          ],
+          "items": [
+            "grimstorage:network_controller",
+            "grimstorage:soul_drive",
+            "grimstorage:soul_terminal",
+            "grimstorage:soul_infuser",
+            "grimstorage:soul_assembler",
+            "grimstorage:processing_interface",
+            "grimstorage:network_interface",
+            "grimstorage:stock_keeper",
+            "grimstorage:redstone_emitter",
+            "grimstorage:void_filter",
+            "grimstorage:quantum_link"
+          ]
+        },
         {
           "title": "Jede Maschine nutzen",
           "text": [
@@ -442,6 +504,15 @@
           "recipe": "grimstorage:machine_bus"
         },
         {
+          "title": "Drahtloser Maschinenbus",
+          "text": [
+            "Der **drahtlose Maschinenbus** kommt per Netzwerkschlüssel ins Netzwerk statt per Kabel. Er lernt Rezepte wie ein Maschinenbus mit Kabel.",
+            "Er braucht eine **Reichweitenkarte** in seinem Reichweitenplatz. Ohne sie erreicht er das Netzwerk nicht und lernt nichts. Sein Bildschirm zeigt **Braucht eine Reichweitenkarte**, bis du eine einsetzt, und **Kein Netzwerk**, bis er verbunden ist.",
+            "Steht dort **Mit seinem Netzwerk verbunden**, sind seine Rezepte im Netzwerk, genau wie bei einem Bus mit Kabel."
+          ],
+          "recipe": "grimstorage:wireless_machine_bus"
+        },
+        {
           "title": "Tricks mit dem Maschinenbus",
           "text": [
             "- **Hält Maschinen am Laufen:** Öfen bekommen Brennstoff und elektrische Maschinen Energie aus deinem Netzwerk.",
@@ -454,9 +525,10 @@
         {
           "title": "Maschinen aus Mods",
           "text": [
-            "Der Maschinenbus lernt Rezepte von **Mekanism** (alle Gegenstandsmaschinen und Fabriken, auch die Reinigungskammer und den Osmiumkompressor), **Create** (Mühlstein), **Ender IO** (SAG-Mühle, Legierungsofen), **Ars Nouveau** (Durchdringungskammer), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech** und **Actually Additions**.",
+            "Der Maschinenbus lernt Rezepte von **Mekanism** (alle Gegenstandsmaschinen und Fabriken, auch die Reinigungskammer und den Osmiumkompressor), **Create** (Mühlstein), **Ender IO** (SAG-Mühle, Legierungsofen), **Ars Nouveau** (Durchdringungskammer), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** und **Thermal**.",
             "Maschinen anderer Mods funktionieren oft auch, wenn der Name der Maschine zu ihren Rezepten passt (ein Brecher bricht).",
-            "An Mekanism-Maschinen öffnet er die Seite, die er berührt, selbst. Kein Konfigurator nötig."
+            "An Mekanism-Maschinen öffnet er die Seite, die er berührt, selbst. Kein Konfigurator nötig.",
+            "**Modpack-Ersteller:** führt `/grimstorage_export_machines` mit JEI und allen Mods aus. Es schreibt `grimstorage_export/grimstorage_machines.json`: jede Maschine, für die JEI ein Rezept zeigt, mit ihren Rezepttypen. Legt die Datei in ein Datenpaket unter `data/grimstorage/grimstorage_machines/`."
           ]
         },
         {
@@ -635,8 +707,8 @@
         {
           "title": "Geschwindigkeits-Upgrades",
           "text": [
-            "Steck **Geschwindigkeits-Upgrades** in die Plätze rechts im Bildschirm eines Busses, bis zu **8**.",
-            "Jedes fügt die Grundgeschwindigkeit des Busses noch einmal hinzu: **1 Upgrade = 2x**, **8 Upgrades = 9x**. Ein voll aufgerüsteter Bus bewegt über **1.000 Gegenstände** oder **288 Eimer** pro Tick.",
+            "Steck **Geschwindigkeits-Upgrades** in den **Tempo**-Platz im Bildschirm eines Busses. Bis zu **10** stapeln sich in diesem einen Platz.",
+            "Jedes fügt die Grundgeschwindigkeit des Busses noch einmal hinzu: **1 Upgrade = 2x**, **10 Upgrades = 11x**. Ein voll aufgerüsteter Bus bewegt über **1.400 Gegenstände** oder **352 Eimer** pro Tick.",
             "Upgrades bleiben im Bus und fallen heraus, wenn du ihn abnimmst."
           ],
           "recipe": "grimstorage:speed_upgrade"
@@ -670,6 +742,41 @@
           "recipe": "grimstorage:singularity_terminal"
         },
         {
+          "title": "Drahtlose Busse",
+          "text": [
+            "**Drahtlose Import-, Export- und Maschinenbusse** arbeiten wie die mit Kabel, brauchen aber keins. Kabel verbinden sich nicht mit ihnen.",
+            "- Rechtsklick mit einem **Netzwerkschlüssel** auf deinen **Netzwerk-Controller**.",
+            "- Rechtsklick mit demselben Schlüssel auf den drahtlosen Bus, um ihn zu **verbinden**.",
+            "- Öffne den Bus und leg eine **Reichweitenkarte** in seinen **Reichweitenplatz**.",
+            "**Braucht eine Reichweitenkarte** oder **Außer Reichweite** im Bildschirm sagt dir, was fehlt. Bus und Controller müssen beide geladen sein."
+          ],
+          "recipe": "grimstorage:wireless_import_bus",
+          "items": [
+            "grimstorage:wireless_import_bus",
+            "grimstorage:wireless_export_bus",
+            "grimstorage:wireless_machine_bus",
+            "grimstorage:network_wrench"
+          ]
+        },
+        {
+          "title": "Reichweitenkarten",
+          "text": [
+            "Eine Reichweitenkarte bestimmt, wie weit ein drahtloser Bus von seinem Controller entfernt sein darf.",
+            "- **Niedrig:** 32 Blöcke",
+            "- **Mittel:** 128 Blöcke",
+            "- **Hoch:** 512 Blöcke",
+            "- **Unendlich:** jede Entfernung, auch in andere Dimensionen",
+            "Niedrig bis Hoch wirken in der Dimension des Controllers. Modpack-Ersteller können all das in der Konfiguration ändern."
+          ],
+          "recipe": "grimstorage:wireless_range_low",
+          "items": [
+            "grimstorage:wireless_range_low",
+            "grimstorage:wireless_range_medium",
+            "grimstorage:wireless_range_high",
+            "grimstorage:wireless_range_infinite"
+          ]
+        },
+        {
           "title": "Schnell abladen",
           "text": [
             "Trägst du ein verbundenes drahtloses Terminal? Drück **G**, um dein ganzes Hauptinventar einzulagern. Schnellleiste und Rüstung bleiben, wo sie sind.",
@@ -699,10 +806,10 @@
         {
           "title": "Die fünf Stufen",
           "text": [
-            "- **1. Soulitbarren:** Controller, Laufwerk, Terminal, Kabel, Glas, Schnittstelle, Import- und Export-Bus, Kupferzellen, Seeleninfusor.",
-            "- **2. Soulit und Gold:** Goldzellen, Rezeptkarten, Seelenmonteur, Leerenfilter.",
-            "- **3. Durchdrungenes Soulit:** Diamantzellen, Geschwindigkeits-Upgrade, Lagerhalter, drahtloses Terminal, Verarbeitungskarte.",
-            "- **4. Echo-Soulit-Legierung:** Netheritzellen, Verarbeitungs-Schnittstelle, Quantenverbindung.",
+            "- **1. Soulitbarren:** Controller, Laufwerk, Terminal, Kabel, Glas, Netzwerk-Schnittstelle, Import- und Export-Bus, Kistenverbindung, Redstone-Sender, Leerenfilter, Rezept- und Verarbeitungskarten, Kupferzellen, Seeleninfusor.",
+            "- **2. Soulit und Gold:** Goldzellen, Seelenmonteur.",
+            "- **3. Durchdrungenes Soulit:** Diamantzellen, Geschwindigkeits-Upgrade, Lagerhalter, Maschinenbus, drahtloses Terminal, Netzwerkschlüssel.",
+            "- **4. Echo-Soulit:** Netheritzellen, Verarbeitungs-Schnittstelle, Quantenverbindung, drahtlose Busse, unendliche Reichweitenkarte.",
             "- **5. Singularitätskern:** Singularitätszelle, Singularitätsterminal."
           ],
           "items": [
@@ -727,6 +834,8 @@
             "- **Ein Auftrag wird nie fertig:** öffne den Controller, um zu sehen, worauf er wartet, und brich ihn bei Bedarf ab.",
             "- **Ein Bus sagt „Nichts angeschlossen“ oder „Untätig“:** prüfe, ob er an der richtigen Seite sitzt, seine Ressourcen-Schalter an sind und (Export-Bus) sein Filter etwas enthält.",
             "- **Das drahtlose Terminal öffnet sich nicht:** verbinde es neu und bleib in Reichweite.",
+            "- **Ein drahtloser Bus verbindet sich nicht:** verbinde ihn mit einem Netzwerkschlüssel, setz eine Reichweitenkarte ein, die bis zum Controller reicht, und halte beide Enden geladen.",
+            "- **Ein Gegenstand ist gelagert, steht aber nicht in der Liste:** ein anderer Mod hat ihm Daten gegeben, die nicht gesendet werden können. Er ist sicher im Speicher, und das Server-Log nennt ihn.",
             "Immer noch nicht? Schau auf dein Netzwerk und gib `/grimstorage debug` ein. Es speichert einen Bericht, den du an eine Fehlermeldung hängen kannst."
           ]
         },
@@ -737,6 +846,7 @@
             "- Quantenverbindungen brauchen beide Enden geladen.",
             "- Bestellt werden Gegenstände. Flüssigkeiten und Chemikalien entstehen nur als Schritte auf dem Weg zu einem Gegenstand.",
             "- Neue Mekanism-Tanks starten mit geschlossenen Seiten: öffne die Seite, die ein Bus berührt, mit einem **Konfigurator**. Ein Maschinenbus an einer Mekanism-Maschine öffnet selbst, was er braucht.",
+            "- Server und alle Spieler brauchen **dieselbe Version** von Grim Storage Industries.",
             "Gemacht von xTri6 für Nine Craft."
           ]
         }

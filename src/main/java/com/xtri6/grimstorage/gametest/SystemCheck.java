@@ -299,6 +299,49 @@ public final class SystemCheck {
                 return false;
             }
         }));
+        STEPS.add(new Step("every language has all the text and the whole guide", 0, () -> {
+            List<String> bad = new ArrayList<>();
+            var english = json("lang/en_us");
+            var guide = com.xtri6.grimstorage.guide.GuideData.parse(json("guide/en_us"));
+            for (String lang : List.of("en_us", "de_de", "es_es", "fr_fr", "pt_br", "ru_ru", "zh_cn")) {
+                var text = json("lang/" + lang);
+                for (String key : english.keySet()) {
+                    if (!text.has(key)) {
+                        bad.add(lang + " lacks " + key);
+                    } else if (placeholders(text.get(key).getAsString()) != placeholders(english.get(key).getAsString())
+                            || text.get(key).getAsString().contains("{0}")) {
+                        bad.add(lang + " placeholders in " + key);
+                    }
+                }
+                var other = com.xtri6.grimstorage.guide.GuideData.parse(json("guide/" + lang));
+                for (int c = 0; c < guide.size(); c++) {
+                    var want = guide.get(c).pages();
+                    var got = c < other.size() ? other.get(c).pages() : List.<com.xtri6.grimstorage.guide.GuideData.Page>of();
+                    for (int i = 0; i < want.size(); i++) {
+                        if (got.size() != want.size() || !want.get(i).items().equals(got.get(i).items())
+                                || !java.util.Objects.equals(want.get(i).recipe(), got.get(i).recipe())
+                                || want.get(i).text().split("\n").length != got.get(i).text().split("\n").length) {
+                            bad.add(lang + " guide: " + guide.get(c).id() + " / " + want.get(i).title());
+                        }
+                    }
+                }
+            }
+            info("languages: {} lines each, problems {}", english.size(), bad);
+            return bad.isEmpty();
+        }));
+        STEPS.add(new Step("every block drops when mined with the right pickaxe", 0, () -> {
+            List<String> bad = new ArrayList<>();
+            ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
+            for (var block : BuiltInRegistries.BLOCK) {
+                var id = BuiltInRegistries.BLOCK.getKey(block);
+                var state = block.defaultBlockState();
+                if (id.getNamespace().equals(GrimStorage.MODID) && state.requiresCorrectToolForDrops() && !pick.isCorrectToolForDrops(state)) {
+                    bad.add(id.getPath());
+                }
+            }
+            info("pickaxe: blocks that would drop nothing {}", bad);
+            return bad.isEmpty();
+        }));
         STEPS.add(new Step("guide book is given once on first join", 0, () -> {
             FakePlayer fp = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "guide_tester"));
             boolean first = com.xtri6.grimstorage.item.GuideBookItem.giveIfFirstJoin(fp);
@@ -2247,6 +2290,18 @@ public final class SystemCheck {
     }
 
     /** A machine with a Machine Bus on it, fed from cable {@code cable}: the bus sits on top, the machine north of it. */
+    private static com.google.gson.JsonObject json(String path) {
+        try (var in = GrimStorage.class.getResourceAsStream("/assets/grimstorage/" + path + ".json")) {
+            return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+        }
+    }
+
+    private static long placeholders(String text) {
+        return java.util.regex.Pattern.compile("%(\\d+\\$)?s").matcher(text).results().count();
+    }
+
     /** Encodes and decodes a terminal update as the network would. Returns packets, total bytes, biggest packet. */
     private static int[] sendTerminal(com.xtri6.grimstorage.menu.TerminalSync.Sender from, com.xtri6.grimstorage.menu.TerminalSync.Receiver to,
                                       List<TerminalMenu.Entry> entries, List<TerminalMenu.BulkEntry> bulk) {

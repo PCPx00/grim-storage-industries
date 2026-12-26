@@ -67,7 +67,10 @@
         },
         {
           "title": "Fundição",
-          "text": "Funda a Soulita Bruta na fornalha ou no alto-forno para fazer lingotes. Nove lingotes fazem um Bloco de Soulita, e nove pepitas fazem um lingote.",
+          "text": [
+            "Funda a Soulita Bruta na fornalha ou no alto-forno para fazer lingotes. Nove lingotes fazem um Bloco de Soulita, e nove pepitas fazem um lingote.",
+            "Com o **Mekanism**, triture Lingotes de Soulita em **Pó de Soulita**, ou enriqueça o minério (1 minério rende 2 pós, 3 Soulitas Brutas rendem 4). Funda o pó na fornalha ou no alto-forno para fazer lingotes."
+          ],
           "recipe": "grimstorage:soulite_ingot_from_raw_smelting"
         },
         {
@@ -83,9 +86,16 @@
           "title": "Soulita Infundida",
           "text": [
             "Feita no Infusor das Almas. Libera o terceiro nível: células de Diamante, Melhorias de Velocidade, o Guardião de Estoque e terminais sem fio.",
-            "Com o **JEI** instalado, procure Soulita Infundida (ou clique na seta do Infusor das Almas) para ver todas as receitas de infusão."
+            "Com **JEI, EMI ou REI** instalado, procure Soulita Infundida para ver todas as receitas de infusão."
           ],
           "recipe": "grimstorage:infused_soulite"
+        },
+        {
+          "title": "Diamante Infundido de Netherita",
+          "text": [
+            "Coloque um **Diamante** e um **Fragmento de Netherita** no Infusor das Almas. Ele é usado no **Cartão de Alcance Infinito**, que leva os barramentos sem fio a qualquer distância."
+          ],
+          "recipe": "grimstorage:netherite_infused_diamond"
         },
         {
           "title": "Liga de Soulita Ecoante",
@@ -150,21 +160,19 @@
           "title": "Quem pode usar",
           "text": [
             "O jogador que coloca um **Controlador de Rede** é o dono da rede. Ninguém mais pode abrir os blocos dela, usar um terminal sem fio nela ou quebrar e colocar blocos dela.",
-            "Abra o controlador e clique na **chave** para confiar em outros jogadores pelo nome, ou para abrir a rede para todos.",
+            "Abra o controlador e clique na **chave**. Para liberar um amigo, digite o nome dele e aperte **Adicionar** (ele precisa já ter entrado neste mundo). O **x** ao lado de um nome o remove. Você também pode abrir a rede para todos.",
             "Uma rede sem dono (construída antes disto, ou colocada por uma máquina) é aberta, e qualquer um pode **reivindicá-la** ali. Operadores do servidor sempre podem entrar."
           ]
         },
         {
           "title": "Números de rede",
           "text": [
-            "Cada rede tem seu próprio **número de 8 dígitos**, que não é compartilhado com outra rede do mesmo mundo.",
-            "- Clique com o botão direito num **Controlador de Rede** com a **Chave de rede** para copiar o número.",
-            "- Clique com o botão direito num dispositivo sem fio com a chave para **vincular** à rede. Agachado, clique com o botão direito para desvincular.",
-            "Dispositivos sem fio entram na rede à qual estão vinculados."
+            "Cada rede tem seu próprio **número de 8 dígitos**, que nenhuma outra rede do mesmo mundo repete. Uma **Chave de rede** guarda o número para você.",
+            "- Clique com o botão direito em um **Controlador de Rede** com a chave para copiar o número dele.",
+            "- Clique com o botão direito em um barramento sem fio com a chave para **vinculá-lo** a essa rede. Agache e clique com o botão direito para desvincular.",
+            "Um barramento vinculado também precisa de um cartão de alcance. Veja **Barramentos sem fio** no capítulo Sem Fio e Longe."
           ],
-          "items": [
-            "grimstorage:network_wrench"
-          ]
+          "recipe": "grimstorage:network_wrench"
         }
       ]
     },
@@ -204,7 +212,7 @@
             "O terminal tem sua própria grade 3x3 à direita. Coloque os ingredientes e pegue o resultado.",
             "Quando um slot acaba, ele **se reabastece do armazenamento**, então você pode continuar fabricando. **Shift-clique** no resultado para fazer uma pilha inteira de uma vez.",
             "O pequeno **x** devolve tudo da grade para o armazenamento. Fechar o terminal faz o mesmo.",
-            "Com o JEI, aperte **+** em uma receita de fabricação para preencher a grade com o armazenamento. Ingredientes que faltam aparecem em vermelho. O **lápis** grava a receita da grade em um Cartão de Receita que você carrega; os itens ficam onde estão."
+            "Com **JEI, EMI ou REI**, aperte **+** em uma receita de fabricação para preencher a grade com o armazenamento e seu inventário. O **lápis** grava a receita da grade em um Cartão de Receita que você carrega; os itens ficam onde estão."
           ]
         },
         {
@@ -228,10 +236,11 @@
           "title": "Configurações do terminal",
           "text": [
             "Clique na **engrenagem** no topo do terminal:",
-            "- **Sincronizar a busca com o JEI:** o terminal e o JEI compartilham uma busca.",
+            "- **Busca do visualizador de receitas:** o terminal e o JEI, EMI ou REI compartilham uma busca.",
             "- **Digitar para buscar ao abrir:** comece a digitar assim que abrir.",
             "- **Manter a busca ao fechar:** sua busca continua lá na próxima vez.",
             "- **Tamanho:** Auto se ajusta à tela. Normal, Alto e Mais alto mostram 6, 9 ou 12 linhas.",
+            "- **Alertas de fabricação:** o aviso quando algo que você encomendou termina ou trava.",
             "Passe o mouse sobre um item e **pressione R** para ver suas receitas no JEI, EMI ou REI. A busca também encontra encantamentos e perdoa pequenos erros de digitação: \"medning\" encontra Mending."
           ]
         },
@@ -398,11 +407,11 @@
           ]
         },
         {
-          "title": "Cartões pelo JEI ou EMI",
+          "title": "Cartões pelo JEI, EMI ou REI",
           "text": [
             "Você não precisa ter os itens para gravar um cartão.",
             "- Abra o cartão, ache a receita no **JEI, EMI ou REI** e aperte o botão **+** dela. O cartão está gravado.",
-            "- Ou **arraste** itens da lista do JEI para os slots do cartão. Isso funciona em todo slot de filtro também.",
+            "- Ou **arraste** itens da lista do visualizador de receitas para os slots do cartão. Isso funciona em todo slot de filtro também.",
             "- **Cartões de Processamento** aceitam o botão + na receita de **qualquer mod**: o que entra e o que sai são preenchidos.",
             "- No terminal, o **lápis** ao lado da grade grava a receita da grade em um Cartão de Receita que você carrega."
           ]
@@ -417,7 +426,7 @@
         },
         {
           "title": "Melhoria de Velocidade",
-          "text": "Feita com Soulita Infundida, pedra luminosa e redstone. Acelera um Montador das Almas (dobrando a cada uma, até 4) e os Barramentos de Importação e Exportação (até 8).",
+          "text": "Feita com Soulita Infundida, pó de pedra luminosa e redstone. Acelera um Montador das Almas (dobrando a cada uma, até 4) e os Barramentos de Importação e Exportação (até 10).",
           "recipe": "grimstorage:speed_upgrade"
         },
         {
@@ -439,20 +448,22 @@
       "icon": "grimstorage:processing_interface",
       "pages": [
         {
-          "title": "Máquinas de relance",
+          "title": "Máquinas em resumo",
           "text": [
-            "Cada máquina do Grim Storage Industries, para que serve e onde fica a sua página neste guia.",
-            "- **Controlador de Rede:** o centro de uma rede. Cada máquina dela entra por aqui.",
-            "- **Drive das Almas:** guarda itens em células da rede.",
-            "- **Terminal das Almas:** navega, busca e cria itens a partir da rede.",
-            "- **Infusor das Almas:** infunde almas em itens.",
-            "- **Montador das Almas:** cria itens para a rede.",
-            "- **Guardião de Estoque:** mantém uma quantidade definida de um item na rede.",
-            "- **Emissor de Redstone:** envia um sinal de redstone quando a rede precisa de algo.",
-            "- **Interface de Processamento:** executa receitas de processamento para a rede.",
-            "- **Interface de Rede:** conecta uma segunda rede a esta.",
-            "- **Filtro do Vazio:** apaga itens que correspondem ao seu filtro.",
-            "- **Elo Quântico:** um link para uma rede compartilhada à distância."
+            "Para que serve cada bloco. Cada um tem sua própria página neste guia.",
+            "- **Controlador de Rede:** o coração de uma rede. Toda rede precisa de exatamente um.",
+            "- **Drive das Almas:** guarda suas células de armazenamento.",
+            "- **Terminal das Almas:** ver, pegar, guardar e fabricar tudo.",
+            "- **Infusor das Almas:** faz Soulita Infundida e Diamantes Infundidos de Netherita.",
+            "- **Montador das Almas:** fabrica os Cartões de Receita para a rede.",
+            "- **Interface de Processamento** e **Barramento de Máquina:** usam fornalhas e máquinas de outros mods para fabricar.",
+            "- **Barramentos de Importação e Exportação:** levam coisas para dentro e para fora da rede.",
+            "- **Interface de Rede:** deixa canos, funis e outros mods usarem a rede.",
+            "- **Elo de Baú:** torna um baú parte do seu armazenamento.",
+            "- **Guardião de Estoque:** mantém fabricada uma quantidade fixa de um item.",
+            "- **Emissor de Redstone:** dá um sinal de redstone conforme o que está guardado, ou fabrica enquanto recebe sinal.",
+            "- **Filtro do Vazio:** destrói os itens que você escolher, só quando o armazenamento está cheio.",
+            "- **Elo Quântico:** une dois lugares em uma só rede, a qualquer distância."
           ],
           "items": [
             "grimstorage:network_controller",
@@ -460,10 +471,10 @@
             "grimstorage:soul_terminal",
             "grimstorage:soul_infuser",
             "grimstorage:soul_assembler",
-            "grimstorage:stock_keeper",
-            "grimstorage:redstone_emitter",
             "grimstorage:processing_interface",
             "grimstorage:network_interface",
+            "grimstorage:stock_keeper",
+            "grimstorage:redstone_emitter",
             "grimstorage:void_filter",
             "grimstorage:quantum_link"
           ]
@@ -514,7 +525,7 @@
         {
           "title": "Máquinas de mods",
           "text": [
-            "O Barramento de Máquina aprende receitas do **Mekanism** (todas as máquinas de itens e fábricas, incluindo a Câmara de Purificação e o Compressor de Ósmio), **Create** (Moinho), **Ender IO** (Moinho SAG, Fornalha de Ligas), **Ars Nouveau** (Câmara de Imbuição), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech** e **Actually Additions**.",
+            "O Barramento de Máquina aprende receitas do **Mekanism** (todas as máquinas de itens e fábricas, incluindo a Câmara de Purificação e o Compressor de Ósmio), **Create** (Moinho), **Ender IO** (Moinho SAG, Fornalha de Ligas), **Ars Nouveau** (Câmara de Imbuição), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** e **Thermal**.",
             "Máquinas de outros mods costumam funcionar também quando o nome da máquina combina com as receitas dela (um triturador tritura).",
             "Nas máquinas do Mekanism ele abre sozinho o lado em que encosta. Não precisa de Configurador.",
             "**Criadores de pacotes:** rode `/grimstorage_export_machines` com JEI e todos os mods instalados. Ele grava `grimstorage_export/grimstorage_machines.json`: cada máquina em que o JEI mostra uma receita, e os tipos de receita dela. Coloque em um datapack em `data/grimstorage/grimstorage_machines/`."
@@ -696,8 +707,8 @@
         {
           "title": "Melhorias de Velocidade",
           "text": [
-            "Coloque **Melhorias de Velocidade** nos slots à direita da tela do barramento, até **8**.",
-            "Cada uma soma de novo a velocidade base do barramento: **1 melhoria = 2x**, **8 melhorias = 9x**. Um barramento totalmente melhorado move mais de **1.000 itens** ou **288 baldes** a cada tick.",
+            "Coloque **Melhorias de Velocidade** no slot de **Velocidade** da tela do barramento. Até **10** empilham nesse único slot.",
+            "Cada uma soma de novo a velocidade base do barramento: **1 melhoria = 2x**, **10 melhorias = 11x**. Um barramento totalmente melhorado move mais de **1.400 itens** ou **352 baldes** a cada tick.",
             "As melhorias ficam no barramento e caem quando você o tira."
           ],
           "recipe": "grimstorage:speed_upgrade"
@@ -731,6 +742,41 @@
           "recipe": "grimstorage:singularity_terminal"
         },
         {
+          "title": "Barramentos sem fio",
+          "text": [
+            "Os **Barramentos Sem Fio de Importação, Exportação e Máquina** funcionam como os comuns, mas sem cabo. Cabos não se conectam a eles.",
+            "- Clique com o botão direito no seu **Controlador de Rede** com uma **Chave de rede**.",
+            "- Clique com o botão direito no barramento sem fio com a mesma chave para **vinculá-lo**.",
+            "- Abra o barramento e coloque um **cartão de alcance** no slot de **Alcance**.",
+            "**Precisa de um cartão de alcance** ou **Fora de alcance** na tela diz o que falta. O barramento e o controlador precisam estar carregados."
+          ],
+          "recipe": "grimstorage:wireless_import_bus",
+          "items": [
+            "grimstorage:wireless_import_bus",
+            "grimstorage:wireless_export_bus",
+            "grimstorage:wireless_machine_bus",
+            "grimstorage:network_wrench"
+          ]
+        },
+        {
+          "title": "Cartões de alcance",
+          "text": [
+            "Um cartão de alcance define até onde um barramento sem fio chega a partir do controlador.",
+            "- **Baixo:** 32 blocos",
+            "- **Médio:** 128 blocos",
+            "- **Alto:** 512 blocos",
+            "- **Infinito:** qualquer distância, e outras dimensões também",
+            "De Baixo a Alto, funcionam na dimensão do controlador. Criadores de modpacks podem mudar tudo isso na configuração."
+          ],
+          "recipe": "grimstorage:wireless_range_low",
+          "items": [
+            "grimstorage:wireless_range_low",
+            "grimstorage:wireless_range_medium",
+            "grimstorage:wireless_range_high",
+            "grimstorage:wireless_range_infinite"
+          ]
+        },
+        {
           "title": "Despejo rápido",
           "text": [
             "Carregando um terminal sem fio vinculado? Aperte **G** para mandar todo o seu inventário principal para o armazenamento. A barra de atalhos e a armadura ficam onde estão.",
@@ -760,10 +806,10 @@
         {
           "title": "Os cinco níveis",
           "text": [
-            "- **1. Lingote de Soulita:** controlador, drive, terminal, cabo, vidro, interface, Barramentos de Importação e Exportação, células de Cobre, Infusor das Almas.",
-            "- **2. Soulita e Ouro:** células de Ouro, Cartões de Receita, Montador das Almas, Filtro do Vazio.",
-            "- **3. Soulita Infundida:** células de Diamante, Melhoria de Velocidade, Guardião de Estoque, Terminal Sem Fio, Cartão de Processamento.",
-            "- **4. Liga de Soulita Ecoante:** células de Netherita, Interface de Processamento, Elo Quântico.",
+            "- **1. Lingote de Soulita:** controlador, drive, terminal, cabo, vidro, Interface de Rede, Barramentos de Importação e Exportação, Elo de Baú, Emissor de Redstone, Filtro do Vazio, Cartões de Receita e de Processamento, células de Cobre, Infusor das Almas.",
+            "- **2. Soulita e Ouro:** células de Ouro, Montador das Almas.",
+            "- **3. Soulita Infundida:** células de Diamante, Melhoria de Velocidade, Guardião de Estoque, Barramento de Máquina, Terminal Sem Fio, Chave de rede.",
+            "- **4. Soulita Ecoante:** células de Netherita, Interface de Processamento, Elo Quântico, barramentos sem fio, Cartão de Alcance Infinito.",
             "- **5. Núcleo de Singularidade:** Célula de Singularidade, Terminal de Singularidade."
           ],
           "items": [
@@ -788,6 +834,8 @@
             "- **Uma fabricação nunca termina:** abra o controlador para ver o que ela está esperando e cancele se precisar.",
             "- **Um barramento diz Nada conectado ou Parado:** confira se ele está na face certa, se os botões de recursos estão ligados e (Barramento de Exportação) se o filtro tem algo.",
             "- **O terminal sem fio não abre:** vincule de novo e fique dentro do alcance.",
+            "- **Um barramento sem fio não conecta:** vincule-o com uma Chave de rede, coloque um cartão de alcance que chegue ao controlador e mantenha as duas pontas carregadas.",
+            "- **Um item está guardado mas não aparece na lista:** outro mod colocou nele dados que não podem ser enviados aos jogadores. Ele está seguro no armazenamento, e o log do servidor diz qual é.",
             "Ainda travado? Olhe para a sua rede e digite `/grimstorage debug`. Ele salva um relatório que você pode anexar a um relato de bug."
           ]
         },
@@ -798,6 +846,7 @@
             "- Elos Quânticos precisam das duas pontas carregadas.",
             "- Você encomenda itens. Fluidos e químicos só são feitos como etapas no caminho até um item.",
             "- Tanques novos do Mekanism começam com os lados fechados: abra o lado em que o barramento encosta com um **Configurador**. Um Barramento de Máquina em uma máquina do Mekanism abre sozinho o que precisa.",
+            "- O servidor e todos os jogadores precisam da **mesma versão** do Grim Storage Industries.",
             "Feito por xTri6 para o Nine Craft."
           ]
         }

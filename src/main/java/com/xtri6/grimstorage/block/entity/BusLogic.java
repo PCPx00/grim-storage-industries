@@ -182,7 +182,6 @@ public final class BusLogic implements PipePort {
         return host instanceof WirelessDevice;
     }
 
-    /** Budget multiplier: 1 with no upgrades, up to 9 with all 8. */
     /** How many times the base amount it moves: Speed Upgrades, times the pack's bus speed setting (never under 1). */
     public int speed() {
         return Math.max(1, (int) Math.round((1 + upgradeCount()) * com.xtri6.grimstorage.BalanceConfig.busSpeed()));

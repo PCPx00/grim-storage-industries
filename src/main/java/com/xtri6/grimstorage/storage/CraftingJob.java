@@ -204,7 +204,7 @@ public final class CraftingJob {
             }
             if (p.kind() == Pattern.Kind.CRAFTING) {
                 while (step.remaining > 0 && network.spendCraft()) {
-                    Component problem = network.tryCraft(p);
+                    Component problem = RecipeRunner.craft(network, p);
                     if (problem != null) {
                         network.refundCraft();
                         if (waiting == null) {
@@ -220,7 +220,7 @@ public final class CraftingJob {
             } else {
                 int sends = 0;
                 while (step.remaining > 0 && sends < 4) {
-                    StorageNetwork.Sent sent = network.trySendProcessing(p, step.remaining);
+                    RecipeRunner.Sent sent = RecipeRunner.send(network, p, step.remaining);
                     if (sent.runs() <= 0) {
                         if (waiting == null) {
                             waiting = sent.problem();
