@@ -79,8 +79,13 @@ public class MachineBusScreen extends GrimScreen<BlockMenus.MachineBus> {
             hint(g, Component.translatable("gui.grimstorage.machine_bus.label.range"), 8, 96);
             // says why a wireless bus is not feeding its network: not bound, or no range card to reach it
             int status = menu.wirelessStatus();
-            Component text = Component.translatable(status == 1 ? "gui.grimstorage.bus.status.no_network"
-                    : status == 2 ? "gui.grimstorage.bus.status.no_range_card" : "gui.grimstorage.machine_bus.status.connected");
+            Component text = Component.translatable(switch (status) {
+                case 1 -> "gui.grimstorage.bus.status.no_network";
+                case 2 -> "gui.grimstorage.bus.status.no_range_card";
+                case 3 -> "gui.grimstorage.bus.status.out_of_range";
+                case 4 -> "gui.grimstorage.bus.status.no_power";
+                default -> "gui.grimstorage.machine_bus.status.connected";
+            });
             int color = status == 0 ? t.ok() : status == 2 ? t.warn() : t.danger();
             g.fill(8, 16, 11, 19, color);
             g.pose().pushPose();

@@ -766,7 +766,8 @@
             "- **Médio:** 128 blocos",
             "- **Alto:** 512 blocos",
             "- **Infinito:** qualquer distância, e outras dimensões também",
-            "De Baixo a Alto, funcionam na dimensão do controlador. Criadores de modpacks podem mudar tudo isso na configuração."
+            "De Baixo a Alto, funcionam na dimensão do controlador. Criadores de modpacks podem mudar tudo isso na configuração.",
+            "Barramentos sem fio não precisam de energia, a menos que o modpack ative isso. Nesse caso, cada um gasta energia das **células de energia** da rede, e a descrição do cartão de alcance mostra quanto. Quando ela acaba, eles mostram **Precisa de energia** e esperam."
           ],
           "recipe": "grimstorage:wireless_range_low",
           "items": [

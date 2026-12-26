@@ -64,5 +64,9 @@ public class RangeCardItem extends Item {
         } else {
             tooltip.add(Component.translatable("tooltip.grimstorage.range_card", tier.range()).withStyle(ChatFormatting.AQUA));
         }
+        int energy = BalanceConfig.wirelessBusEnergy();
+        if (energy > 0) {
+            tooltip.add(Component.translatable("tooltip.grimstorage.wireless_energy", energy).withStyle(ChatFormatting.GRAY));
+        }
     }
 }

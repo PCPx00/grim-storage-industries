@@ -84,7 +84,7 @@ Lost it? Craft one from a book and a Soulite Ingot.
 | Singularity Terminal | Wireless terminal with unlimited range, any dimension. |
 | Speed Upgrade | Doubles a Soul Assembler's speed (up to 4), or adds a bus's base speed again (up to 10 per bus, for 11x). |
 | Network Wrench | Right-click a controller to copy its 8-digit network number, then a wireless bus to bind it. Sneak-right-click a bus to unbind it. |
-| Range Cards | How far a wireless bus reaches: Low 32, Medium 128, High 512 blocks, Infinite any distance and dimension (all in the config). |
+| Range Cards | How far a wireless bus reaches: Low 32, Medium 128, High 512 blocks, Infinite any distance and dimension (all in the config). Wireless buses use no power by default; packs can charge FE per bus per tick with `wirelessBusEnergyPerTick`. |
 | Soulite Dust | With Mekanism: crush ingots, or enrich ore (1 makes 2) or raw Soulite (3 make 4). Smelts into ingots. |
 | Creative Energy Battery | Creative only: endless FE. |
 | Soul Wrench | Cut or rejoin cable connections, take buses off cable, turn machines to face the side you click, and sneak-click to pick up Grim Storage blocks. |

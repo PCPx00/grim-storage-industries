@@ -766,7 +766,8 @@
             "- **Mittel:** 128 Blöcke",
             "- **Hoch:** 512 Blöcke",
             "- **Unendlich:** jede Entfernung, auch in andere Dimensionen",
-            "Niedrig bis Hoch wirken in der Dimension des Controllers. Modpack-Ersteller können all das in der Konfiguration ändern."
+            "Niedrig bis Hoch wirken in der Dimension des Controllers. Modpack-Ersteller können all das in der Konfiguration ändern.",
+            "Drahtlose Busse brauchen keinen Strom, außer das Modpack schaltet das ein. Dann verbraucht jeder Bus Energie aus den **Energiezellen** des Netzwerks; der Tooltip der Reichweitenkarte zeigt, wie viel. Ist sie leer, zeigen sie **Braucht Strom** und warten."
           ],
           "recipe": "grimstorage:wireless_range_low",
           "items": [

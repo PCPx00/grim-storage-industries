@@ -480,11 +480,14 @@
   "grimstorage.configuration.infiniteWirelessCard": "Карта бесконечного радиуса",
   "grimstorage.configuration.wirelessBindLimit": "Беспроводных устройств на сеть",
   "grimstorage.configuration.wirelessCrossDimension": "Беспроводная связь между измерениями",
-  "grimstorage.configuration.wirelessEnergyPerTick": "Беспроводная энергия за тик",
+  "grimstorage.configuration.wirelessBusEnergyPerTick": "Энергия беспроводных шин за тик",
   "grimstorage.configuration.itemCellCapacities": "Объём ячеек предметов",
   "grimstorage.configuration.fluidCellCapacities": "Объём ячеек жидкостей",
   "grimstorage.configuration.chemicalCellCapacities": "Объём химических ячеек",
   "grimstorage.configuration.energyCellCapacities": "Объём ячеек энергии",
   "grimstorage.configuration.sourceCellCapacities": "Объём ячеек Источника",
-  "grimstorage.configuration.experienceCellCapacities": "Объём ячеек опыта"
+  "grimstorage.configuration.experienceCellCapacities": "Объём ячеек опыта",
+  "gui.grimstorage.bus.status.no_power": "Нужна энергия",
+  "gui.grimstorage.job.no_power": "Беспроводным шинам нужна энергия (FE)",
+  "tooltip.grimstorage.wireless_energy": "Тратит %s FE за тик на каждой беспроводной шине"
 }

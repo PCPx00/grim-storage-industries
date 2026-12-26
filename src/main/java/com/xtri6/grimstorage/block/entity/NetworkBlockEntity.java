@@ -54,9 +54,25 @@ public abstract class NetworkBlockEntity extends BlockEntity {
         }
     }
 
+    /** The network this block works for: null if it is on none, or is a wireless bus without power. */
     @Nullable
     public StorageNetwork network() {
+        return outOfPower() ? null : joinedNetwork();
+    }
+
+    /** The network this block is part of, working or not. */
+    @Nullable
+    protected StorageNetwork joinedNetwork() {
         return level instanceof ServerLevel ? NetworkManager.get(level, worldPosition) : null;
+    }
+
+    /** A wireless bus whose network can't pay for it (only when the pack makes wireless buses use energy). */
+    public boolean outOfPower() {
+        if (!(this instanceof WirelessDevice)) {
+            return false;
+        }
+        StorageNetwork net = joinedNetwork();
+        return net != null && !net.wirelessPowered();
     }
 
     /** An item handler that saves the block entity when it changes and can reshape the network. */

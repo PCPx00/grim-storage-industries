@@ -49,6 +49,8 @@ final class NetworkReport {
         for (com.xtri6.grimstorage.block.entity.ChestLinkBlockEntity l : net.links) {
             out.add("  " + l.getBlockPos().toShortString() + "  mode " + l.mode() + (l.fillFirst() ? "  fills first" : ""));
         }
+        out.add("Wireless buses: " + net.wirelessBuses() + ", " + com.xtri6.grimstorage.BalanceConfig.wirelessBusEnergy() + " FE a tick each"
+                + (net.wirelessPowered() ? "" : "  NOT ENOUGH POWER"));
         out.add("Machine links: " + net.processors.size());
         for (MachineLink m : net.processors) {
             String where = m instanceof BlockEntity be ? be.getBlockPos().toShortString() : "?";

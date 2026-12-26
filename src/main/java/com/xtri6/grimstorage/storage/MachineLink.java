@@ -29,6 +29,11 @@ public interface MachineLink {
 
     boolean linkRemoved();
 
+    /** On the network but not working for now (a wireless bus without power). */
+    default boolean linkPaused() {
+        return false;
+    }
+
     /** How many recipes it learned from its machine last time (for debug reports). */
     default int learnedCount() {
         return 0;

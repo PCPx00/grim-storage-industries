@@ -480,11 +480,14 @@
   "grimstorage.configuration.infiniteWirelessCard": "无限距离卡",
   "grimstorage.configuration.wirelessBindLimit": "每个网络的无线设备数",
   "grimstorage.configuration.wirelessCrossDimension": "跨维度无线",
-  "grimstorage.configuration.wirelessEnergyPerTick": "每刻无线能耗",
+  "grimstorage.configuration.wirelessBusEnergyPerTick": "无线总线每刻能耗",
   "grimstorage.configuration.itemCellCapacities": "物品元件容量",
   "grimstorage.configuration.fluidCellCapacities": "流体元件容量",
   "grimstorage.configuration.chemicalCellCapacities": "化学品元件容量",
   "grimstorage.configuration.energyCellCapacities": "能量元件容量",
   "grimstorage.configuration.sourceCellCapacities": "魔源元件容量",
-  "grimstorage.configuration.experienceCellCapacities": "经验元件容量"
+  "grimstorage.configuration.experienceCellCapacities": "经验元件容量",
+  "gui.grimstorage.bus.status.no_power": "需要能量",
+  "gui.grimstorage.job.no_power": "无线总线需要能量（FE）",
+  "tooltip.grimstorage.wireless_energy": "每个无线总线每刻消耗 %s FE"
 }

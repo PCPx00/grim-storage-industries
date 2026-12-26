@@ -74,8 +74,13 @@ final class RecipeRunner {
             }
         }
         boolean any = false;
+        boolean paused = false;
         for (MachineLink link : pattern.machinesInTurn()) {
             if (link.linkRemoved()) {
+                continue;
+            }
+            if (link.linkPaused()) {
+                paused = true;
                 continue;
             }
             any = true;
@@ -96,7 +101,8 @@ final class RecipeRunner {
             pattern.usedMachine(link);
             return new Sent(fit, null);
         }
-        return new Sent(0, Component.translatable(any ? "gui.grimstorage.job.machine_busy" : "gui.grimstorage.job.no_machine"));
+        return new Sent(0, Component.translatable(any ? "gui.grimstorage.job.machine_busy" : paused ? "gui.grimstorage.job.no_power"
+                : "gui.grimstorage.job.no_machine"));
     }
 
     /** Sends one batch of a processing card into its machine. Returns null on success, or why it could not. */
@@ -116,8 +122,13 @@ final class RecipeRunner {
         MachineLink chosen = null;
         IItemHandler machine = null;
         boolean any = false;
+        boolean paused = false;
         for (MachineLink link : pattern.machinesInTurn()) {
             if (link.linkRemoved()) {
+                continue;
+            }
+            if (link.linkPaused()) {
+                paused = true;
                 continue;
             }
             IItemHandler h = link.machineInput();
@@ -141,7 +152,8 @@ final class RecipeRunner {
             }
         }
         if (machine == null) {
-            return Component.translatable(any ? "gui.grimstorage.job.machine_busy" : "gui.grimstorage.job.no_machine");
+            return Component.translatable(any ? "gui.grimstorage.job.machine_busy" : paused ? "gui.grimstorage.job.no_power"
+                : "gui.grimstorage.job.no_machine");
         }
         for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
             long got = net.extract(in.getKey(), in.getValue(), false);

@@ -480,11 +480,14 @@
   "grimstorage.configuration.infiniteWirelessCard": "Cartão de Alcance Infinito",
   "grimstorage.configuration.wirelessBindLimit": "Dispositivos sem fio por rede",
   "grimstorage.configuration.wirelessCrossDimension": "Sem fio entre dimensões",
-  "grimstorage.configuration.wirelessEnergyPerTick": "Energia sem fio por tick",
+  "grimstorage.configuration.wirelessBusEnergyPerTick": "Energia por tick dos barramentos sem fio",
   "grimstorage.configuration.itemCellCapacities": "Tamanho das células de itens",
   "grimstorage.configuration.fluidCellCapacities": "Tamanho das células de fluido",
   "grimstorage.configuration.chemicalCellCapacities": "Tamanho das células químicas",
   "grimstorage.configuration.energyCellCapacities": "Tamanho das células de energia",
   "grimstorage.configuration.sourceCellCapacities": "Tamanho das células de Fonte",
-  "grimstorage.configuration.experienceCellCapacities": "Tamanho das células de experiência"
+  "grimstorage.configuration.experienceCellCapacities": "Tamanho das células de experiência",
+  "gui.grimstorage.bus.status.no_power": "Precisa de energia",
+  "gui.grimstorage.job.no_power": "Os barramentos sem fio precisam de energia (FE)",
+  "tooltip.grimstorage.wireless_energy": "Usa %s FE por tick em cada barramento sem fio"
 }

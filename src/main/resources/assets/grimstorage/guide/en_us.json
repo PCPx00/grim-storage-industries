@@ -766,7 +766,8 @@
             "- **Medium:** 128 blocks",
             "- **High:** 512 blocks",
             "- **Infinite:** any distance, and other dimensions too",
-            "Low to High work in the controller's own dimension. Pack makers can change all of this in the config."
+            "Low to High work in the controller's own dimension. Pack makers can change all of this in the config.",
+            "Wireless buses need no power unless the pack turns that on. If it does, each bus uses energy from the network's **energy cells**, and the range card's tooltip shows how much. When it runs out, they say **Needs power** and wait."
           ],
           "recipe": "grimstorage:wireless_range_low",
           "items": [

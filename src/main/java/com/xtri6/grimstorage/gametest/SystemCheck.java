@@ -1767,6 +1767,38 @@ public final class SystemCheck {
                     bus.learnedCount(), cable, p.ok(), p.missing(), n.patternsFor(key(Items.IRON_INGOT)).size());
             return bus.learnedCount() > 0 && p.ok() && bus.learnedCount() == cable;
         }));
+        STEPS.add(new Step("wireless power: free by default, and with a cost buses stop without energy and start again with it", 0, () -> {
+            var cost = com.xtri6.grimstorage.BalanceConfig.WIRELESS_BUS_ENERGY;
+            BlockPos w = new BlockPos(64, 230, 64);
+            StorageNetwork n = NetworkManager.get(level, w);
+            if (n == null) {
+                return false;
+            }
+            var bus = (com.xtri6.grimstorage.block.entity.WirelessMachineBusBlockEntity) level.getBlockEntity(w.north(2));
+            BulkKey fe = BulkKey.flat(BulkKind.ENERGY);
+            DriveBlockEntity d = (DriveBlockEntity) level.getBlockEntity(w.west());
+            boolean free = cost.get() == 0 && n.countBulk(fe) == 0 && bus.network() == n && bus.wirelessStatus() == 0;
+            try {
+                cost.set(20);
+                n.tick(level);
+                boolean stopped = bus.network() == null && bus.linkPaused() && bus.wirelessStatus() == 4;
+                d.cells().setStackInSlot(7, new ItemStack(Registration.BULK_CELLS.get(BulkKind.ENERGY).get(CellTier.COPPER).get()));
+                n.rebuild(level);
+                n.insertBulk(fe, 50, false);
+                n.tick(level);
+                n.tick(level);
+                boolean runs = bus.network() == n && bus.wirelessStatus() == 0 && n.countBulk(fe) == 10;
+                n.tick(level);
+                // 10 FE left can't pay for a tick: it stops, and the 10 are not taken
+                boolean stoppedAgain = bus.linkPaused() && n.countBulk(fe) == 10;
+                info("wireless power: free={} stopped={} runs={} stopped again={}", free, stopped, runs, stoppedAgain);
+                return free && stopped && runs && stoppedAgain;
+            } finally {
+                cost.set(0);
+                n.extractBulk(fe, 10, false);
+                n.tick(level);
+            }
+        }));
         STEPS.add(new Step("machine bus with a card only takes that card's outputs", 20, () -> {
             IItemHandler chest = level.getCapability(Capabilities.ItemHandler.BLOCK, MB.north(2), null);
             if (chest.getStackInSlot(0).isEmpty() && chest.getStackInSlot(1).isEmpty()) {

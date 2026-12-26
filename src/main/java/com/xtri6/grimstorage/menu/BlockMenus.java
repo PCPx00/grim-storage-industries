@@ -201,7 +201,7 @@ public final class BlockMenus {
             return data.get(1);
         }
 
-        /** 0 connected, 1 no network, 2 needs a range card. Only wireless machine buses report anything else than 0. */
+        /** 0 connected, 1 no network, 2 needs a range card, 3 out of range, 4 needs power. Only wireless machine buses report anything else than 0. */
         public int wirelessStatus() {
             return data.get(2);
         }

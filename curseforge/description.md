@@ -123,7 +123,7 @@ The **Grim Storage Guide** you get when you first join explains every block and 
 - **Requires:** NeoForge for Minecraft 1.21.1.
 - **Optional:** JEI, EMI or REI (recipe + button, drag and drop, shared search; Soul Infuser recipes get their own page in each), Mekanism (chemical storage), Ars Nouveau (Source storage). Without them, nothing breaks. The extra cells are just hidden.
 - **Any pipe mod** that uses standard NeoForge capabilities works with the buses and the Network Interface.
-- **Pack makers:** every recipe, loot table and ore feature is a datapack file, the guide text can be replaced with a resource pack, and the first-join book can be turned off in the config. Cell sizes, Machine Bus speed and Wireless Terminal range are all configurable too.
+- **Pack makers:** every recipe, loot table and ore feature is a datapack file, the guide text can be replaced with a resource pack, and the first-join book can be turned off in the config. Cell sizes, Machine Bus speed and Wireless Terminal range are all configurable too, and wireless buses can be made to cost energy (free by default).
 - **Languages:** English, Chinese, Russian, Portuguese (Brazil), Spanish, German and French, for the whole mod and the guide book.
 - **Machine export for pack makers:** `/grimstorage_export_machines` (client, JEI required) writes every machine JEI shows a recipe on to a Machine Bus datapack file, so modded machines are covered without per-mod rules.
 

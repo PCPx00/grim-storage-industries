@@ -74,9 +74,12 @@ public final class BalanceConfig {
             .comment("Whether a wireless device can bind to a network in another dimension (only the infinite card reaches that far).")
             .define("wirelessCrossDimension", true);
 
-    public static final ModConfigSpec.IntValue WIRELESS_ENERGY_PER_TICK = BUILDER
-            .comment("Energy each wireless device uses per tick, on top of its network's own use.")
-            .defineInRange("wirelessEnergyPerTick", 16, 0, 1_000_000);
+    // Not called wirelessEnergyPerTick: that older setting did nothing but defaulted to 16, so worlds that saved it would
+    // suddenly need power.
+    public static final ModConfigSpec.IntValue WIRELESS_BUS_ENERGY = BUILDER
+            .comment("FE each wireless bus (Import, Export and Machine) uses every tick, taken from its network's energy cells.",
+                    "0 means wireless buses need no power. If the network can't pay for all of them, they stop until it can.")
+            .defineInRange("wirelessBusEnergyPerTick", 0, 0, 1_000_000);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -141,7 +144,7 @@ public final class BalanceConfig {
         return !SPEC.isLoaded() || WIRELESS_CROSS_DIMENSION.get();
     }
 
-    public static int wirelessEnergyPerTick() {
-        return SPEC.isLoaded() ? WIRELESS_ENERGY_PER_TICK.get() : 16;
+    public static int wirelessBusEnergy() {
+        return SPEC.isLoaded() ? WIRELESS_BUS_ENERGY.get() : 0;
     }
 }

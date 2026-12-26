@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.17.22
+- Wireless Import, Export and Machine Buses can now cost energy, for packs that want it. **Free by default.** Set
+  `wirelessBusEnergyPerTick` in `config/grimstorage-server.toml` to the FE each bus uses every tick. It comes from
+  the network's energy cells; without enough, the buses say "Needs power" and wait.
+- The old `wirelessEnergyPerTick` setting never did anything and is gone, so existing worlds don't start needing power.
+- When a pack charges for them, range card tooltips show the cost.
+- Wireless Machine Bus: says "Out of range" when its controller is too far, instead of "Connected to its network".
+
 ## 1.17.21
 - Fixed: Wireless Import, Export and Machine Buses dropped nothing when mined. They now drop with a pickaxe.
 - Fixed: Network Wrench messages, the wireless device limit and range card tooltips showed "{0}" instead of the number.

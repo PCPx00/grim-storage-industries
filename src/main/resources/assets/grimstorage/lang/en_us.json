@@ -480,11 +480,14 @@
   "grimstorage.configuration.infiniteWirelessCard": "Infinite Range Card",
   "grimstorage.configuration.wirelessBindLimit": "Wireless devices per network",
   "grimstorage.configuration.wirelessCrossDimension": "Wireless across dimensions",
-  "grimstorage.configuration.wirelessEnergyPerTick": "Wireless energy per tick",
+  "grimstorage.configuration.wirelessBusEnergyPerTick": "Wireless bus energy per tick",
   "grimstorage.configuration.itemCellCapacities": "Item cell sizes",
   "grimstorage.configuration.fluidCellCapacities": "Fluid cell sizes",
   "grimstorage.configuration.chemicalCellCapacities": "Chemical cell sizes",
   "grimstorage.configuration.energyCellCapacities": "Energy cell sizes",
   "grimstorage.configuration.sourceCellCapacities": "Source cell sizes",
-  "grimstorage.configuration.experienceCellCapacities": "Experience cell sizes"
+  "grimstorage.configuration.experienceCellCapacities": "Experience cell sizes",
+  "gui.grimstorage.bus.status.no_power": "Needs power",
+  "gui.grimstorage.job.no_power": "Wireless buses need power (FE)",
+  "tooltip.grimstorage.wireless_energy": "Uses %s FE a tick on each wireless bus"
 }

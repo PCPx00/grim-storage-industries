@@ -43,12 +43,20 @@ public class WirelessMachineBusBlockEntity extends MachineBusBlockEntity impleme
         return range;
     }
 
-    /** 0 connected, 1 not bound to a network, 2 bound but has no range card, so it never joins the network. */
+    /** 0 connected, 1 not bound to a network, 2 bound but has no range card, 3 out of reach, 4 its network is out of power. */
     public int wirelessStatus() {
         if (bound == null) {
             return 1;
         }
-        return rangeHandler().getStackInSlot(0).isEmpty() ? 2 : 0;
+        if (rangeHandler().getStackInSlot(0).isEmpty()) {
+            return 2;
+        }
+        return joinedNetwork() == null ? 3 : outOfPower() ? 4 : 0;
+    }
+
+    @Override
+    public boolean linkPaused() {
+        return outOfPower();
     }
 
     @Override

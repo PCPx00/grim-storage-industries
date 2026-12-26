@@ -766,7 +766,8 @@
             "- **Media:** 128 bloques",
             "- **Alta:** 512 bloques",
             "- **Infinito:** cualquier distancia, y también otras dimensiones",
-            "De baja a alta funcionan en la dimensión del controlador. Quien hace el modpack puede cambiar todo esto en la configuración."
+            "De baja a alta funcionan en la dimensión del controlador. Quien hace el modpack puede cambiar todo esto en la configuración.",
+            "Los buses inalámbricos no necesitan energía salvo que el modpack lo active. En ese caso, cada bus gasta energía de las **celdas de energía** de la red, y la descripción de la tarjeta de alcance dice cuánta. Cuando se acaba, muestran **Necesita energía** y esperan."
           ],
           "recipe": "grimstorage:wireless_range_low",
           "items": [

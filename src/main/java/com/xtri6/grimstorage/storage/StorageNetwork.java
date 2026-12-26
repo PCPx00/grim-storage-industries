@@ -67,6 +67,9 @@ public final class StorageNetwork {
     private final CraftingQueue queue = new CraftingQueue(this);
     final List<ItemStack> overflow = new ArrayList<>();
     private long craftBudget;
+    /** Wireless buses on this network, and whether it paid for them this tick. */
+    private int wirelessBuses;
+    private boolean wirelessPowered = true;
     private long tickCount;
 
     private Map<ItemKey, Long> cache = Map.of();
@@ -164,6 +167,7 @@ public final class StorageNetwork {
         keepers.clear();
         voids.clear();
         links.clear();
+        wirelessBuses = 0;
 
         int controllers = 0;
         record Node(ServerLevel level, BlockPos pos) {}
@@ -208,6 +212,9 @@ public final class StorageNetwork {
             }
             members.add(GlobalPos.of(level.dimension(), pos));
             BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof com.xtri6.grimstorage.block.entity.WirelessDevice) {
+                wirelessBuses++;
+            }
             if (be instanceof ControllerBlockEntity) {
                 controllers++;
             } else if (be instanceof DriveBlockEntity d) {
@@ -701,6 +708,25 @@ public final class StorageNetwork {
         queue.jobAction(id, action);
     }
 
+    /** Whether wireless buses have the power they need. Always true when the pack doesn't charge for them. */
+    public boolean wirelessPowered() {
+        return wirelessPowered;
+    }
+
+    int wirelessBuses() {
+        return wirelessBuses;
+    }
+
+    /** Pays for this tick's wireless buses from the energy cells: all of them, or none. */
+    private void payWireless() {
+        long cost = (long) wirelessBuses * com.xtri6.grimstorage.BalanceConfig.wirelessBusEnergy();
+        BulkKey energy = BulkKey.flat(BulkKind.ENERGY);
+        wirelessPowered = cost <= 0 || extractBulk(energy, cost, true) >= cost;
+        if (cost > 0 && wirelessPowered) {
+            extractBulk(energy, cost, false);
+        }
+    }
+
     boolean spendCraft() {
         if (craftBudget >= CRAFT_COST) {
             craftBudget -= CRAFT_COST;
@@ -770,6 +796,7 @@ public final class StorageNetwork {
             return;
         }
         tickCount++;
+        payWireless();
         if (!links.isEmpty() && (tickCount % 10 == 0 || builtEpoch != linkEpoch)) {
             linkEpoch = builtEpoch;
             refreshLinks();
@@ -811,7 +838,7 @@ public final class StorageNetwork {
 
         if (tickCount % 5 == 0) {
             for (MachineLink p : processors) {
-                if (!p.linkRemoved()) {
+                if (!p.linkRemoved() && !p.linkPaused()) {
                     p.pullOutputs(this);
                 }
             }

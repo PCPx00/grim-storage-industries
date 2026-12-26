@@ -766,7 +766,8 @@
             "- **Moyenne :** 128 blocs",
             "- **Haute :** 512 blocs",
             "- **Infinie :** n'importe quelle distance, et aussi les autres dimensions",
-            "De basse à haute, elles marchent dans la dimension du contrôleur. Les créateurs de modpacks peuvent changer tout cela dans la configuration."
+            "De basse à haute, elles marchent dans la dimension du contrôleur. Les créateurs de modpacks peuvent changer tout cela dans la configuration.",
+            "Les bus sans fil n'ont pas besoin d'énergie, sauf si le modpack l'active. Dans ce cas, chaque bus utilise l'énergie des **cellules d'énergie** du réseau, et l'infobulle de la carte de portée indique combien. Quand il n'y en a plus, ils affichent **Manque d'énergie** et attendent."
           ],
           "recipe": "grimstorage:wireless_range_low",
           "items": [
