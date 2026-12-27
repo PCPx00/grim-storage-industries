@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Taille des cellules d'expérience",
   "gui.grimstorage.bus.status.no_power": "Manque d'énergie",
   "gui.grimstorage.job.no_power": "Les bus sans fil manquent d'énergie (FE)",
-  "tooltip.grimstorage.wireless_energy": "Utilise %s FE par tick sur chaque bus sans fil"
+  "tooltip.grimstorage.wireless_energy": "Utilise %s FE par tick sur chaque bus sans fil",
+  "gui.grimstorage.ghost.missing": "Manque dans le stockage",
+  "gui.grimstorage.ghost.craft": "Cliquez pour le fabriquer. La grille se remplit quand il est prêt.",
+  "gui.grimstorage.ghost.recipe": "Appuyez sur R pour voir comment le faire",
+  "gui.grimstorage.ghost.craft_all": "Fabriquer ce qui manque (%s)"
 }

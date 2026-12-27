@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.17.23
+- Recipe fill (the + in JEI, EMI or REI): ingredients you don't have now show faded in the terminal's crafting grid
+  instead of leaving it empty. Blue ones the network can craft, red ones it can't.
+- Click a blue one to craft it, or press the new hammer button to craft everything that is missing. The grid fills itself
+  in as the items arrive in storage.
+- Press R on a missing item to see its recipe.
+- The terminal's side tabs have a new matching icon set that follows the dark and light theme. They are centered and no
+  longer cut off at the edge.
+- Servers and players both need this version.
+
 ## 1.17.22
 - Wireless Import, Export and Machine Buses can now cost energy, for packs that want it. **Free by default.** Set
   `wirelessBusEnergyPerTick` in `config/grimstorage-server.toml` to the FE each bus uses every tick. It comes from

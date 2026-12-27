@@ -206,7 +206,8 @@ public final class JeiTransfers {
                 options.add(opts);
             }
             if (doTransfer) {
-                PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, options));
+                menu.clientWanted = options;
+                PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, false, options));
             }
             return missing.isEmpty() ? null : new Missing(missing);
         }

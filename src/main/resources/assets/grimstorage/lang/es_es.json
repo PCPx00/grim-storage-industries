@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Tamaño de las celdas de experiencia",
   "gui.grimstorage.bus.status.no_power": "Necesita energía",
   "gui.grimstorage.job.no_power": "Los buses inalámbricos necesitan energía (FE)",
-  "tooltip.grimstorage.wireless_energy": "Usa %s FE por tick en cada bus inalámbrico"
+  "tooltip.grimstorage.wireless_energy": "Usa %s FE por tick en cada bus inalámbrico",
+  "gui.grimstorage.ghost.missing": "Falta en el almacenamiento",
+  "gui.grimstorage.ghost.craft": "Haz clic para fabricarlo. La cuadrícula se llena cuando esté listo.",
+  "gui.grimstorage.ghost.recipe": "Pulsa R para ver cómo se hace",
+  "gui.grimstorage.ghost.craft_all": "Fabricar lo que falta (%s)"
 }

@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Объём ячеек опыта",
   "gui.grimstorage.bus.status.no_power": "Нужна энергия",
   "gui.grimstorage.job.no_power": "Беспроводным шинам нужна энергия (FE)",
-  "tooltip.grimstorage.wireless_energy": "Тратит %s FE за тик на каждой беспроводной шине"
+  "tooltip.grimstorage.wireless_energy": "Тратит %s FE за тик на каждой беспроводной шине",
+  "gui.grimstorage.ghost.missing": "Нет в хранилище",
+  "gui.grimstorage.ghost.craft": "Нажмите, чтобы создать. Сетка заполнится, когда предмет будет готов.",
+  "gui.grimstorage.ghost.recipe": "Нажмите R, чтобы увидеть рецепт",
+  "gui.grimstorage.ghost.craft_all": "Создать недостающее (%s)"
 }

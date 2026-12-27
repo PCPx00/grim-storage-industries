@@ -44,7 +44,7 @@ public final class Payloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("2");
+        PayloadRegistrar r = event.registrar("3");
         r.playToClient(TerminalContents.TYPE, TerminalContents.CODEC, Payloads::onTerminalContents);
         r.playToClient(TerminalPart.TYPE, TerminalPart.CODEC, Payloads::onTerminalPart);
         r.playToClient(ControllerStatus.TYPE, ControllerStatus.CODEC, Payloads::onControllerStatus);
@@ -565,10 +565,10 @@ public final class Payloads {
     }
 
     /** JEI's + button on the terminal: fill the crafting grid; each slot lists the items that would do. */
-    public record FillGrid(int containerId, List<List<ItemStack>> options) implements CustomPacketPayload {
+    public record FillGrid(int containerId, boolean topUp, List<List<ItemStack>> options) implements CustomPacketPayload {
         public static final Type<FillGrid> TYPE = id("fill_grid");
         public static final StreamCodec<RegistryFriendlyByteBuf, FillGrid> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, FillGrid::containerId,
+                ByteBufCodecs.VAR_INT, FillGrid::containerId, ByteBufCodecs.BOOL, FillGrid::topUp,
                 ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(64)).apply(ByteBufCodecs.list(9)), FillGrid::options, FillGrid::new);
 
         @Override
@@ -597,7 +597,7 @@ public final class Payloads {
 
     private static void onFillGrid(FillGrid p, IPayloadContext ctx) {
         if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
-            m.fillGrid(sp, p.options());
+            m.fillGrid(sp, p.options(), p.topUp());
         }
     }
 

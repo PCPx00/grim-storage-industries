@@ -217,9 +217,9 @@ final class TerminalCraftPopup {
         g.pose().popPose();
     }
 
-    void open(TerminalMenu.Entry e) {
+    void open(TerminalMenu.Entry e, int count) {
         item = e;
-        amount.setValue("1");
+        amount.setValue(String.valueOf(count));
         menu.clientPreview = null;
         sentAmount = -1;
         previewScroll = 0;
@@ -248,6 +248,7 @@ final class TerminalCraftPopup {
             n = 0;
         }
         if (n > 0) {
+            screen.ghosts.ordered(item.key());
             PacketDistributor.sendToServer(new Payloads.TerminalCraft(menu.containerId, item.key().stack(), n));
         }
         close();

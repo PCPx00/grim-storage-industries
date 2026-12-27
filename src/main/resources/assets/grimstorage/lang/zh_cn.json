@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "经验元件容量",
   "gui.grimstorage.bus.status.no_power": "需要能量",
   "gui.grimstorage.job.no_power": "无线总线需要能量（FE）",
-  "tooltip.grimstorage.wireless_energy": "每个无线总线每刻消耗 %s FE"
+  "tooltip.grimstorage.wireless_energy": "每个无线总线每刻消耗 %s FE",
+  "gui.grimstorage.ghost.missing": "存储中缺少",
+  "gui.grimstorage.ghost.craft": "点击即可合成。完成后合成格会自动补上。",
+  "gui.grimstorage.ghost.recipe": "按 R 查看制作方法",
+  "gui.grimstorage.ghost.craft_all": "合成缺少的物品（%s）"
 }

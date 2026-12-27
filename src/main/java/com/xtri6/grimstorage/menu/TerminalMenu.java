@@ -105,6 +105,9 @@ public class TerminalMenu extends GrimMenu {
     /** The last craft preview the server sent. */
     @Nullable
     public Payloads.Preview clientPreview;
+    /** The recipe last filled in from a recipe viewer: what each grid slot takes. Null when there is none. */
+    @Nullable
+    public List<List<ItemStack>> clientWanted;
     private int sinceJobs;
     private boolean sentJobs;
 
@@ -213,9 +216,19 @@ public class TerminalMenu extends GrimMenu {
      * nothing available stay empty.
      */
     public void fillGrid(ServerPlayer sp, List<List<ItemStack>> options) {
-        clearGrid(sp);
+        fillGrid(sp, options, false);
+    }
+
+    /** With {@code topUp}, leaves the grid as it is and only fills empty slots, from the network alone. */
+    public void fillGrid(ServerPlayer sp, List<List<ItemStack>> options, boolean topUp) {
+        if (!topUp) {
+            clearGrid(sp);
+        }
         StorageNetwork net = net();
         for (int i = 0; i < Math.min(9, options.size()); i++) {
+            if (!craftGrid.getItem(i).isEmpty()) {
+                continue;
+            }
             for (ItemStack want : options.get(i)) {
                 ItemKey key = ItemKey.of(want);
                 if (key == null) {
@@ -225,7 +238,7 @@ public class TerminalMenu extends GrimMenu {
                     craftGrid.setItem(i, key.toStack(1));
                     break;
                 }
-                int slot = findInInventory(sp, want);
+                int slot = topUp ? -1 : findInInventory(sp, want);
                 if (slot >= 0) {
                     craftGrid.setItem(i, sp.getInventory().removeItem(slot, 1));
                     break;

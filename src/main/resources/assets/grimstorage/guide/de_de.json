@@ -212,7 +212,8 @@
             "Das Terminal hat rechts sein eigenes 3x3-Herstellungsraster. Leg Zutaten hinein und nimm das Ergebnis.",
             "Geht ein Platz leer, **füllt er sich aus dem Speicher nach**, du kannst also weiter herstellen. **Umschalt-Klick** auf das Ergebnis stellt gleich einen ganzen Stapel her.",
             "Das kleine **x** legt alles aus dem Raster zurück in den Speicher. Das Terminal zu schließen macht dasselbe.",
-            "Mit **JEI, EMI oder REI** drück **+** bei einem Herstellungsrezept, um das Raster aus dem Speicher und deinem Inventar zu füllen. Der **Stift** schreibt das Rezept des Rasters auf eine Rezeptkarte, die du trägst; die Gegenstände bleiben liegen."
+            "Mit **JEI, EMI oder REI** drück **+** bei einem Herstellungsrezept, um das Raster aus dem Speicher und deinem Inventar zu füllen. Der **Stift** schreibt das Rezept des Rasters auf eine Rezeptkarte, die du trägst; die Gegenstände bleiben liegen.",
+            "Fehlt etwas, erscheint es **verblasst** in seinem Platz. **Blaue** kann das Netzwerk herstellen: klick eines an oder drück den **Hammer** für alle, und das Raster füllt sich von selbst, sobald sie fertig sind. **Rote** kann es nicht herstellen; drück **R** darauf für das Rezept."
           ]
         },
         {

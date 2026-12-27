@@ -15,6 +15,8 @@ import com.xtri6.grimstorage.storage.BulkKind;
 import com.xtri6.grimstorage.storage.StorageNetwork;
 import com.xtri6.grimstorage.util.Fmt;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -23,6 +25,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -96,12 +99,15 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
 
     private final TerminalJobs jobList;
     private TerminalCraftPopup craft;
+    final TerminalGhosts ghosts;
+    private GrimButton craftMissing;
     private TerminalSettings settings;
 
     public TerminalScreen(TerminalMenu menu, Inventory inv, Component title) {
         super(menu, inv, title, W, H);
         this.inventoryLabelY = 129;
         this.jobList = new TerminalJobs(this);
+        this.ghosts = new TerminalGhosts(this);
     }
 
     @Override
@@ -157,7 +163,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         });
         addRenderableWidget(sortButton);
         GrimButton clear = new GrimButton(leftPos + RIGHT_X + 60, topPos + 17, 11, 10, Component.literal("x"),
-                b -> PacketDistributor.sendToServer(new Payloads.ClearGrid(menu.containerId)));
+                b -> {
+                    ghosts.clear();
+                    PacketDistributor.sendToServer(new Payloads.ClearGrid(menu.containerId));
+                });
         clear.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.craft.clear")));
         addRenderableWidget(clear);
         GrimButton write = new GrimButton(leftPos + RIGHT_X + 47, topPos + 17, 11, 10, Component.literal("\u270e"),
@@ -165,11 +174,31 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         write.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.write_card")));
         addRenderableWidget(write);
 
+        craftMissing = new GrimButton(leftPos + TerminalMenu.RESULT_X + 23, topPos + TerminalMenu.RESULT_Y, 16, 16, Component.literal("\u2692"),
+                b -> {
+                    ghosts.craftAll();
+                    updateCraftMissing();
+                }, true);
+        addRenderableWidget(craftMissing);
+        updateCraftMissing();
+
         if (craft == null) {
             craft = new TerminalCraftPopup(this);
         }
         refresh();
     }
+
+    /** The hammer next to the result: only there while the grid misses something the network can make. */
+    private void updateCraftMissing() {
+        int n = ghosts.craftableCount();
+        if (n > 0 && !craftMissing.visible || n != missingShown) {
+            craftMissing.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.ghost.craft_all", n)));
+        }
+        missingShown = n;
+        craftMissing.visible = n > 0;
+    }
+
+    private int missingShown = -1;
 
     static boolean syncing() {
         return ClientConfig.jeiSync() && RecipeViewerSearch.available();
@@ -346,6 +375,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     protected void containerTick() {
         super.containerTick();
         craft.tick();
+        ghosts.tick();
+        updateCraftMissing();
         boolean shift = hasShiftDown();
         String typed = search.getValue();
         if (syncing() && typed.equals(seenSearch)) {
@@ -432,14 +463,27 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         if (selected) {
             g.fill(x + 1, y + 2, x + 2, y + TAB_H - 2, t.accent());
         }
-        g.renderItem(c.icon(), x + 4, y + 1);
         boolean empty = c != ItemCategories.Category.ALL && list.categoryCounts[c.ordinal()] == 0;
-        if (empty && !selected) {
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 250);
-            g.fill(x + 4, y + 1, x + 20, y + 17, Theme.withAlpha(t.panelBottom(), 0xA0));
-            g.pose().popPose();
-        }
+        boolean lit = selected || hover;
+        float alpha = empty && !selected ? 0.35f : 1f;
+        int ix = x + (selected ? 3 : 2);
+        // two layers, tinted to the theme: the shape, and its colored part
+        tabIcon(g, c, 0, lit ? t.text() : mix(t.textDim(), t.text(), 0.25f), alpha, ix, y + 1);
+        tabIcon(g, c, 16, lit || !t.dark() ? t.accent() : mix(t.accentDim(), t.accent(), 0.5f), alpha, ix, y + 1);
+    }
+
+    private static final ResourceLocation TAB_ICONS = ResourceLocation.fromNamespaceAndPath(com.xtri6.grimstorage.GrimStorage.MODID,
+            "textures/gui/terminal_tabs.png");
+
+    private static void tabIcon(GuiGraphics g, ItemCategories.Category c, int v, int color, float alpha, int x, int y) {
+        RenderSystem.enableBlend();
+        g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha);
+        g.blit(TAB_ICONS, x, y, c.ordinal() * 16, v, 16, 16, 176, 32);
+        g.setColor(1f, 1f, 1f, 1f);
+    }
+
+    private static int mix(int a, int b, float f) {
+        return net.minecraft.util.FastColor.ARGB32.lerp(f, a, b);
     }
 
     @Override
@@ -488,6 +532,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 }
             }
         }
+        ghosts.draw(g, t);
         Ui.field(g, t, leftPos + 97, topPos + 4, 82, 12, search.isFocused());
         int max = maxScroll();
         Ui.scrollbar(g, t, leftPos + BAR_X, topPos + GY - 1, 10, rows * 18, max == 0 ? 0 : scroll / (float) max, max > 0,
@@ -630,7 +675,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             settings.render(g, t, mouseX, mouseY, partialTick);
             return;
         }
-        hoverEntry = hovered;
+        TerminalMenu.Entry ghost = craft.isOpen() ? null : ghosts.at(mouseX, mouseY);
+        hoverEntry = ghost != null ? ghost : hovered;
         ItemCategories.Category tab = !craft.isOpen() ? tabAt(mouseX, mouseY) : null;
         int top = !craft.isOpen() ? topAt(mouseX, mouseY) : -1;
         if (craft.isOpen()) {
@@ -649,6 +695,16 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 default -> "gui.grimstorage.bulk.hint_pool";
             };
             lines.add(Component.translatable(hint).withStyle(ChatFormatting.DARK_AQUA));
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (ghost != null && menu.getCarried().isEmpty()) {
+            List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(minecraft, ghost.key().stack()));
+            lines.add(Component.translatable("gui.grimstorage.ghost.missing").withStyle(ChatFormatting.RED));
+            if (ghost.craftable()) {
+                lines.add(Component.translatable("gui.grimstorage.ghost.craft").withStyle(ChatFormatting.AQUA));
+            }
+            if (ViewerShow.available()) {
+                lines.add(Component.translatable("gui.grimstorage.ghost.recipe").withStyle(ChatFormatting.DARK_GRAY));
+            }
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
         } else if (jobTip != null) {
             g.renderComponentTooltip(font, jobTip, mouseX, mouseY);
@@ -723,7 +779,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
 
     private void openCraft(TerminalMenu.Entry e) {
         search.setFocused(false);
-        craft.open(e);
+        craft.open(e, 1);
     }
 
     private void send(@Nullable TerminalMenu.Entry e, int action) {
@@ -742,6 +798,13 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             craft.mouseClicked(mx, my, button);
             return true;
         }
+        TerminalMenu.Entry ghost = ghosts.at(mx, my);
+        if (ghost != null && ghost.craftable() && menu.getCarried().isEmpty()) {
+            search.setFocused(false);
+            craft.open(ghost, ghosts.needed(ghost));
+            return true;
+        }
+        ghosts.clicked(mx, my);
         int top = topAt(mx, my);
         if (top >= 0) {
             if (top == jobsTab()) {

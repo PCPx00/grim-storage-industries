@@ -137,7 +137,8 @@ public final class ViewerActions {
         if (grid == null) {
             return false;
         }
-        PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, grid));
+        menu.clientWanted = grid;
+        PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, false, grid));
         return true;
     }
 

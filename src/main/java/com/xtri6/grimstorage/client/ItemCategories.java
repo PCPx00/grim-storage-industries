@@ -5,8 +5,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
-import com.xtri6.grimstorage.Registration;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,33 +37,27 @@ import net.neoforged.neoforge.common.Tags;
  */
 public final class ItemCategories {
     public enum Category {
-        ALL("all", Items.CHEST),
-        ORES("ores", Items.IRON_ORE),
-        INGOTS("ingots", Items.IRON_INGOT),
-        TOOLS("tools", Items.IRON_SWORD),
-        ARMOR("armor", Items.IRON_CHESTPLATE),
-        FOOD("food", Items.BREAD),
-        MOB_DROPS("mob_drops", Items.BONE),
-        FARMING("farming", Items.WHEAT),
-        BUILDING("building", Items.BRICKS),
-        MISC("misc", Items.COMPASS),
+        ALL("all"),
+        ORES("ores"),
+        INGOTS("ingots"),
+        TOOLS("tools"),
+        ARMOR("armor"),
+        FOOD("food"),
+        MOB_DROPS("mob_drops"),
+        FARMING("farming"),
+        BUILDING("building"),
+        MISC("misc"),
         /** Everything the network knows how to make, stored or not. */
-        CRAFTABLE("craftable", Items.CRAFTING_TABLE);
+        CRAFTABLE("craftable");
 
         private final String id;
-        private final Item icon;
 
-        Category(String id, Item icon) {
+        Category(String id) {
             this.id = id;
-            this.icon = icon;
         }
 
         public String langKey() {
             return "gui.grimstorage.tab." + id;
-        }
-
-        public ItemStack icon() {
-            return this == ORES ? new ItemStack(Registration.SOULITE_ORE.get()) : new ItemStack(icon);
         }
     }
 

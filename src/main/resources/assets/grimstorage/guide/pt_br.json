@@ -212,7 +212,8 @@
             "O terminal tem sua própria grade 3x3 à direita. Coloque os ingredientes e pegue o resultado.",
             "Quando um slot acaba, ele **se reabastece do armazenamento**, então você pode continuar fabricando. **Shift-clique** no resultado para fazer uma pilha inteira de uma vez.",
             "O pequeno **x** devolve tudo da grade para o armazenamento. Fechar o terminal faz o mesmo.",
-            "Com **JEI, EMI ou REI**, aperte **+** em uma receita de fabricação para preencher a grade com o armazenamento e seu inventário. O **lápis** grava a receita da grade em um Cartão de Receita que você carrega; os itens ficam onde estão."
+            "Com **JEI, EMI ou REI**, aperte **+** em uma receita de fabricação para preencher a grade com o armazenamento e seu inventário. O **lápis** grava a receita da grade em um Cartão de Receita que você carrega; os itens ficam onde estão.",
+            "Se faltar algo, o item aparece **apagado** no slot dele. Os **azuis** a rede sabe fabricar: clique em um, ou aperte o **martelo** para fabricar todos, e a grade se completa sozinha quando ficarem prontos. Os **vermelhos** ela não sabe fabricar; aperte **R** em um deles para ver a receita."
           ]
         },
         {

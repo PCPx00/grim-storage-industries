@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Größe der Erfahrungszellen",
   "gui.grimstorage.bus.status.no_power": "Braucht Strom",
   "gui.grimstorage.job.no_power": "Drahtlose Busse brauchen Strom (FE)",
-  "tooltip.grimstorage.wireless_energy": "Verbraucht %s FE pro Tick an jedem drahtlosen Bus"
+  "tooltip.grimstorage.wireless_energy": "Verbraucht %s FE pro Tick an jedem drahtlosen Bus",
+  "gui.grimstorage.ghost.missing": "Fehlt im Speicher",
+  "gui.grimstorage.ghost.craft": "Klicke, um es herzustellen. Das Raster füllt sich, sobald es fertig ist.",
+  "gui.grimstorage.ghost.recipe": "Drück R, um das Rezept zu sehen",
+  "gui.grimstorage.ghost.craft_all": "Fehlendes herstellen (%s)"
 }

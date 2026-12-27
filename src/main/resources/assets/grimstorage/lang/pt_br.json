@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Tamanho das células de experiência",
   "gui.grimstorage.bus.status.no_power": "Precisa de energia",
   "gui.grimstorage.job.no_power": "Os barramentos sem fio precisam de energia (FE)",
-  "tooltip.grimstorage.wireless_energy": "Usa %s FE por tick em cada barramento sem fio"
+  "tooltip.grimstorage.wireless_energy": "Usa %s FE por tick em cada barramento sem fio",
+  "gui.grimstorage.ghost.missing": "Falta no armazenamento",
+  "gui.grimstorage.ghost.craft": "Clique para fabricar. A grade se completa quando ficar pronto.",
+  "gui.grimstorage.ghost.recipe": "Aperte R para ver como fazer",
+  "gui.grimstorage.ghost.craft_all": "Fabricar o que falta (%s)"
 }

@@ -489,5 +489,9 @@
   "grimstorage.configuration.experienceCellCapacities": "Experience cell sizes",
   "gui.grimstorage.bus.status.no_power": "Needs power",
   "gui.grimstorage.job.no_power": "Wireless buses need power (FE)",
-  "tooltip.grimstorage.wireless_energy": "Uses %s FE a tick on each wireless bus"
+  "tooltip.grimstorage.wireless_energy": "Uses %s FE a tick on each wireless bus",
+  "gui.grimstorage.ghost.missing": "Missing from storage",
+  "gui.grimstorage.ghost.craft": "Click to craft it. The grid fills in when it's ready.",
+  "gui.grimstorage.ghost.recipe": "Press R to see how to make it",
+  "gui.grimstorage.ghost.craft_all": "Craft what is missing (%s)"
 }

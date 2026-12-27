@@ -1497,6 +1497,37 @@ public final class SystemCheck {
             return data != null && data.inputs().get(0).is(Items.RAW_GOLD) && data.inputs().get(0).getCount() == 3
                     && data.outputs().get(0).is(Items.GOLD_INGOT) && data.outputs().get(0).getCount() == 4;
         }));
+        STEPS.add(new Step("recipe fill with something missing: the grid fills in when it arrives, and keeps the rest", 0, () -> {
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            fp.getInventory().clearContent();
+            StorageNetwork n = net();
+            n.insert(key(Items.OAK_PLANKS), 2, false);
+            long had = n.extract(key(Items.HEART_OF_THE_SEA), 64, false);
+            TerminalMenu menu = new TerminalMenu(990, fp.getInventory(), () -> NetworkManager.get(level, at(5, 0, 0)), p -> true);
+            List<List<ItemStack>> opts = new ArrayList<>();
+            for (int i = 0; i < 9; i++) {
+                opts.add(i == 0 ? List.of(new ItemStack(Items.OAK_PLANKS)) : i == 1 ? List.of(new ItemStack(Items.HEART_OF_THE_SEA)) : List.of());
+            }
+            menu.fillGrid(fp, opts);
+            boolean partial = menu.getSlot(menu.gridStart).getItem().is(Items.OAK_PLANKS) && menu.getSlot(menu.gridStart + 1).getItem().isEmpty();
+            // the player holding one is not a reason to take it
+            fp.getInventory().add(new ItemStack(Items.HEART_OF_THE_SEA));
+            menu.fillGrid(fp, opts, true);
+            boolean leftAlone = menu.getSlot(menu.gridStart + 1).getItem().isEmpty();
+            n.insert(key(Items.HEART_OF_THE_SEA), 1, false);
+            long planks = count(Items.OAK_PLANKS);
+            menu.fillGrid(fp, opts, true);
+            boolean filled = menu.getSlot(menu.gridStart + 1).getItem().is(Items.HEART_OF_THE_SEA)
+                    && menu.getSlot(menu.gridStart).getItem().getCount() == 1 && count(Items.OAK_PLANKS) == planks;
+            menu.clearGrid(fp);
+            fp.getInventory().clearContent();
+            n.extract(key(Items.HEART_OF_THE_SEA), 64, false);
+            if (had > 0) {
+                n.insert(key(Items.HEART_OF_THE_SEA), had, false);
+            }
+            info("missing fill: partial={} inventory left alone={} filled in later={}", partial, leftAlone, filled);
+            return partial && leftAlone && filled;
+        }));
         STEPS.add(new Step("JEI + on the terminal fills the crafting grid from the network, then a card is written from it", 0, () -> {
             FakePlayer fp = FakePlayerFactory.getMinecraft(level);
             fp.getInventory().clearContent();
