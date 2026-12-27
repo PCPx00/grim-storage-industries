@@ -54,6 +54,7 @@ public final class MachineSurvey {
             classes.computeIfAbsent(t, k -> new TreeMap<>()).merge((r != null && r.usable() ? "+" : "-") + h.value().getClass().getName(), 1, Integer::sum);
         }
         readable.forEach((t, n) -> out.append("TYPE\t").append(t).append('\t').append(n[1]).append('/').append(n[0]).append('\t').append(classes.get(t)).append('\n'));
+        write(server, out);
         BlockPos pos = new BlockPos(8, 200, 8);
         level.setChunkForced(0, 0, true);
         for (Block b : BuiltInRegistries.BLOCK) {
@@ -89,12 +90,16 @@ public final class MachineSurvey {
             }
         }
         level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        write(server, out);
+        GrimStorage.LOGGER.info("[MachineSurvey] RESULT: done");
+        server.halt(false);
+    }
+
+    private static void write(MinecraftServer server, StringBuilder out) {
         try {
             java.nio.file.Files.writeString(server.getServerDirectory().resolve("survey.txt"), out);
         } catch (java.io.IOException e) {
             GrimStorage.LOGGER.error("[MachineSurvey] could not write", e);
         }
-        GrimStorage.LOGGER.info("[MachineSurvey] RESULT: done");
-        server.halt(false);
     }
 }
