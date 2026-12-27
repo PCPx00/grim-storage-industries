@@ -19,7 +19,7 @@ public final class MekanismSides {
 
     public static void open(Level level, BlockPos pos, Direction touched) {
         BlockEntity be = level.getBlockEntity(pos);
-        if (be == null || !be.getClass().getName().startsWith("mekanism.")) {
+        if (be == null || !isMekanism(be.getClass())) {
             return;
         }
         try {
@@ -48,6 +48,16 @@ public final class MekanismSides {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             GrimStorage.LOGGER.debug("Machine Bus could not open the side of {}", be, e);
         }
+    }
+
+    /** Mekanism's own machines, and add-ons' machines built on them. */
+    private static boolean isMekanism(Class<?> cls) {
+        for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+            if (c.getName().startsWith("mekanism.")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Puts one tank type on a side that is still off, unless some side already has it. */

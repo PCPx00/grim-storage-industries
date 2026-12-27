@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "industrialforegoing:dissolution_chamber"
+      ],
+      "recipe_types": [
+        "industrialforegoing:dissolution_chamber"
+      ],
+      "one_per_slot": true
+    },
+    {
+      "machines": [
+        "industrialforegoing:resourceful_furnace"
+      ],
+      "recipe_types": [
+        "minecraft:smelting"
+      ]
+    },
+    {
+      "machines": [
+        "industrialforegoing:fluid_extractor",
+        "industrialforegoing:mob_crusher",
+        "industrialforegoing:mycelial_furnace"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

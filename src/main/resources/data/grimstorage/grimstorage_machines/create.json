@@ -7,6 +7,58 @@
       "recipe_types": [
         "create:milling"
       ]
+    },
+    {
+      "machines": [
+        "create:basin"
+      ],
+      "recipe_types": [
+        "create:mixing"
+      ],
+      "with": {
+        "above": 2,
+        "block": "create:mechanical_mixer"
+      }
+    },
+    {
+      "machines": [
+        "create:basin"
+      ],
+      "recipe_types": [
+        "create:compacting"
+      ],
+      "with": {
+        "above": 2,
+        "block": "create:mechanical_press"
+      }
+    },
+    {
+      "machines": [
+        "create:depot"
+      ],
+      "recipe_types": [
+        "create:pressing"
+      ],
+      "with": {
+        "above": 2,
+        "block": "create:mechanical_press"
+      }
+    },
+    {
+      "machines": [
+        "createaddition:rolling_mill"
+      ],
+      "recipe_types": [
+        "createaddition:rolling"
+      ]
+    },
+    {
+      "machines": [
+        "create:mechanical_press",
+        "create:deployer",
+        "create:mechanical_crafter"
+      ],
+      "recipe_types": []
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "evilcraft:blood_infuser"
+      ],
+      "recipe_types": [
+        "evilcraft:blood_infuser"
+      ]
+    },
+    {
+      "machines": [
+        "evilcraft:environmental_accumulator",
+        "evilcraft:sanguinary_environmental_accumulator",
+        "evilcraft:spirit_furnace"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

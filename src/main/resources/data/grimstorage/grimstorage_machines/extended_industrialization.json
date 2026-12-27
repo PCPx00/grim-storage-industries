@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "extended_industrialization:bronze_bending_machine",
+        "extended_industrialization:steel_bending_machine",
+        "extended_industrialization:electric_bending_machine"
+      ],
+      "recipe_types": [
+        "extended_industrialization:bending_machine"
+      ]
+    },
+    {
+      "machines": [
+        "extended_industrialization:bronze_alloy_smelter",
+        "extended_industrialization:steel_alloy_smelter",
+        "extended_industrialization:electric_alloy_smelter"
+      ],
+      "recipe_types": [
+        "extended_industrialization:alloy_smelter"
+      ]
+    },
+    {
+      "machines": [
+        "extended_industrialization:bronze_canning_machine",
+        "extended_industrialization:steel_canning_machine",
+        "extended_industrialization:electric_canning_machine"
+      ],
+      "recipe_types": [
+        "extended_industrialization:canning_machine"
+      ]
+    },
+    {
+      "machines": [
+        "extended_industrialization:bronze_composter",
+        "extended_industrialization:steel_composter",
+        "extended_industrialization:electric_composter"
+      ],
+      "recipe_types": [
+        "extended_industrialization:composter"
+      ]
+    }
+  ]
+}

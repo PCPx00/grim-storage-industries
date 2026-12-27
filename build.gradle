@@ -101,6 +101,17 @@ neoForge {
             gameDirectory = project.file('run-systemcheck')
             programArgument '--nogui'
             systemProperty 'grimstorage.systemcheck', 'true'
+            jvmArgument '-Xmx3600m'
+        }
+
+        // Dev-only: lists every machine and recipe type of the mods in libs-dev, and what a Machine Bus learns from them.
+        machineSurvey {
+            server()
+            gameDirectory = project.file('run-survey')
+            programArgument '--nogui'
+            systemProperty project.hasProperty('trial') ? 'grimstorage.trials' : 'grimstorage.survey', 'true'
+            systemProperty 'grimstorage.trial', project.findProperty('trial') ?: ''
+            jvmArgument '-Xmx3600m'
         }
 
         // Dev-only: opens every screen in a real client on the system-check world and saves screenshots.

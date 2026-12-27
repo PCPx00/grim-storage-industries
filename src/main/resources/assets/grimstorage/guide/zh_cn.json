@@ -203,7 +203,16 @@
           "text": [
             "在搜索框里输入来筛选。以 `@` 开头按模组搜索，例如 `@mekanism`。右键搜索框清空。",
             "旁边的按钮切换排序：按数量、名称、模组或**最近添加**。**Alt+点击**物品把它**置顶**。",
-            "**左边的标签页**按类型筛选：矿石、锭、武器与工具、盔甲、食物、生物掉落物、农业、建筑方块和杂项。最后一个**可合成**只显示网络能合成的东西。"
+            "**左边的标签页**按类型筛选：矿石、锭、武器与工具、盔甲、食物、生物掉落物、农业、建筑方块和杂项。最后一个**可合成**只显示网络能合成的东西。在那里可以选择一台机器，只看它的配方。"
+          ]
+        },
+        {
+          "title": "机器",
+          "text": [
+            "打开**可合成**标签页，然后按右边的按钮（**所有机器**），或再点一次标签页。你会看到网络中**所有机器的列表**，以及每台能制作多少种物品。",
+            "**点击一台机器**，只看它能制作的东西，并像平时一样下单。列表最上面的**所有机器**会重新显示全部。",
+            "在按钮上**滚动滚轮**可以逐台切换机器。**右键**点击它回到全部。",
+            "制作内容相同的同种机器会合并成一行（**×4**）。把鼠标移上去可以看到它们的位置。列表打开时，搜索框会按名字查找机器。"
           ]
         },
         {
@@ -526,7 +535,8 @@
         {
           "title": "模组机器",
           "text": [
-            "机器总线可以学习 **Mekanism**（所有物品机器和工厂，包括净化仓和锇压缩机）、**Create**（石磨）、**Ender IO**（SAG 磨粉机、合金炉）、**Ars Nouveau**（灌注室）、**Immersive Engineering**、**Powah**、**Modern Industrialization**、**Oritech**、**Actually Additions**、**Iron Furnaces** 和 **Thermal** 的配方。",
+            "机器总线可以学习这些模组机器的配方：**Mekanism**（以及 **More Machine** 等附属）、**Create**（石磨、配搅拌器或压机的工作盆、配压机的置物台，以及辊轧机附属）、**Ender IO**、**Applied Energistics 2** 和 **ExtendedAE**、**Industrial Foregoing**、**Modern Industrialization** 和 **Extended Industrialization**、**Oritech**、**Powah**、**Integrated Dynamics**、**EvilCraft**、**Ars Nouveau**、**Mystical Agriculture**、**Productive Bees**、**Farmer's Delight**（厨锅）、**Actually Additions**、**Iron Furnaces** 和 **Immersive Engineering**。原版**酿造台**也可以：在存储中备好水瓶。",
+            "像手动使用时一样把机器准备好。**压印模板、模具和种下的种子**会留在机器里：放入一个，总线就会提供它的配方。热量、动力、压力和激光需要你自己准备，Modern Industrialization 的机器需要自己的电缆。",
             "当机器的名字和它的配方对得上时（粉碎机就粉碎），其他模组的机器通常也能用。",
             "在 Mekanism 机器上，它会自己打开它碰到的那一面。不需要配置器。",
             "**整合包制作者：**在装有 JEI 和所有模组的客户端上运行 `/grimstorage_export_machines`。它会生成 `grimstorage_export/grimstorage_machines.json`，包含 JEI 显示了配方的每台机器及其配方类型。把它放进数据包的 `data/grimstorage/grimstorage_machines/` 目录。"

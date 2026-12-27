@@ -1497,6 +1497,64 @@ public final class SystemCheck {
             return data != null && data.inputs().get(0).is(Items.RAW_GOLD) && data.inputs().get(0).getCount() == 3
                     && data.outputs().get(0).is(Items.GOLD_INGOT) && data.outputs().get(0).getCount() == 4;
         }));
+        STEPS.add(new Step("machine list: every machine shows once with what it makes, and the terminal gets it", 0, () -> {
+            StorageNetwork n = net();
+            List<com.xtri6.grimstorage.storage.MachineKind> kinds = n.machines();
+            java.util.Set<ItemKey> all = new java.util.HashSet<>();
+            kinds.forEach(k -> all.addAll(k.items()));
+            com.xtri6.grimstorage.menu.TerminalSync.Sender out = new com.xtri6.grimstorage.menu.TerminalSync.Sender();
+            com.xtri6.grimstorage.menu.TerminalSync.Receiver in = new com.xtri6.grimstorage.menu.TerminalSync.Receiver();
+            TerminalMenu menu = new TerminalMenu(991, FakePlayerFactory.getMinecraft(level).getInventory(), () -> n, p -> true);
+            List<TerminalMenu.Entry> entries = new ArrayList<>();
+            n.craftables().forEach(k -> entries.add(new TerminalMenu.Entry(k, n.count(k), true, false)));
+            out.update(991, entries, List.of(), level.registryAccess()).forEach(in::accept);
+            in.commit(menu);
+            var parts = out.machines(991, kinds);
+            net.minecraft.network.RegistryFriendlyByteBuf buf = new net.minecraft.network.RegistryFriendlyByteBuf(
+                    io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+            for (var p : parts) {
+                com.xtri6.grimstorage.net.Payloads.TerminalMachines.CODEC.encode(buf, p);
+                in.accept(menu, com.xtri6.grimstorage.net.Payloads.TerminalMachines.CODEC.decode(buf));
+            }
+            boolean same = menu.clientMachines.size() == kinds.size();
+            for (int i = 0; same && i < kinds.size(); i++) {
+                same = menu.clientMachines.get(i).items().equals(kinds.get(i).items()) && menu.clientMachines.get(i).count() == kinds.get(i).count();
+            }
+            boolean quiet = out.machines(991, kinds).isEmpty();
+            info("machines={} all craftables covered={} client has the same={} nothing resent={}",
+                    kinds.stream().map(k -> k.name().getString() + " x" + k.count() + " makes " + k.items().size()).toList(), all.equals(n.craftables()), same, quiet);
+            return !kinds.isEmpty() && all.equals(n.craftables()) && same && quiet;
+        }));
+        final BlockPos brew = at(0, 12, 0);
+        STEPS.add(new Step("brewing stand: build one with a machine bus", 0, () -> {
+            level.setBlockAndUpdate(brew, Registration.CONTROLLER.get().defaultBlockState());
+            level.setBlockAndUpdate(brew.west(), Registration.DRIVE.get().defaultBlockState());
+            ((DriveBlockEntity) level.getBlockEntity(brew.west())).cells().setStackInSlot(0, new ItemStack(Registration.CELLS.get(CellTier.GOLD).get()));
+            level.setBlockAndUpdate(brew.east(2), net.minecraft.world.level.block.Blocks.BREWING_STAND.defaultBlockState());
+            level.setBlockAndUpdate(brew.east(), Registration.MACHINE_BUS.get().defaultBlockState().setValue(FacingDeviceBlock.All.FACING, Direction.EAST));
+            NetworkManager.markDirty();
+            return true;
+        }));
+        ItemStack water = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER);
+        ItemKey swift = ItemKey.of(net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
+        STEPS.add(new Step("brewing stand: order 6 swiftness potions from water bottles", 40, () -> {
+            StorageNetwork n = NetworkManager.get(level, brew);
+            n.insert(ItemKey.of(water), 6, false);
+            n.insert(key(Items.NETHER_WART), 2, false);
+            n.insert(key(Items.SUGAR), 2, false);
+            n.insert(key(Items.BLAZE_POWDER), 2, false);
+            CraftingPlanner.Plan plan = n.request(swift, 6, "test");
+            info("brewing plan ok={} missing={} machines={}", plan.ok(), plan.missing(), n.machines().size());
+            return plan.ok();
+        }));
+        STEPS.add(new Step("brewing stand: the 6 potions come back, brewed in two steps", 2400, () -> {
+            StorageNetwork n = NetworkManager.get(level, brew);
+            boolean ok = n.count(swift) == 6 && n.jobs().isEmpty();
+            if (ok) {
+                level.setBlockAndUpdate(brew, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            return ok;
+        }));
         STEPS.add(new Step("recipe fill with something missing: the grid fills in when it arrives, and keeps the rest", 0, () -> {
             FakePlayer fp = FakePlayerFactory.getMinecraft(level);
             fp.getInventory().clearContent();

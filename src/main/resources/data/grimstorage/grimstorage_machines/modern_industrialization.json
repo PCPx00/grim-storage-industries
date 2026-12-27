@@ -29,6 +29,114 @@
       "recipe_types": [
         "minecraft:smelting"
       ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:bronze_cutting_machine",
+        "modern_industrialization:steel_cutting_machine",
+        "modern_industrialization:electric_cutting_machine"
+      ],
+      "recipe_types": [
+        "modern_industrialization:cutting_machine"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:bronze_mixer",
+        "modern_industrialization:steel_mixer",
+        "modern_industrialization:electric_mixer"
+      ],
+      "recipe_types": [
+        "modern_industrialization:mixer"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:bronze_packer",
+        "modern_industrialization:steel_packer",
+        "modern_industrialization:electric_packer"
+      ],
+      "recipe_types": [
+        "modern_industrialization:packer"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:bronze_unpacker",
+        "modern_industrialization:steel_unpacker",
+        "modern_industrialization:electric_unpacker"
+      ],
+      "recipe_types": [
+        "modern_industrialization:unpacker"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:bronze_wiremill",
+        "modern_industrialization:steel_wiremill",
+        "modern_industrialization:electric_wiremill"
+      ],
+      "recipe_types": [
+        "modern_industrialization:wiremill"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:assembler"
+      ],
+      "recipe_types": [
+        "modern_industrialization:assembler"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:centrifuge"
+      ],
+      "recipe_types": [
+        "modern_industrialization:centrifuge"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:chemical_reactor"
+      ],
+      "recipe_types": [
+        "modern_industrialization:chemical_reactor"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:distillery"
+      ],
+      "recipe_types": [
+        "modern_industrialization:distillery"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:electrolyzer"
+      ],
+      "recipe_types": [
+        "modern_industrialization:electrolyzer"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:polarizer"
+      ],
+      "recipe_types": [
+        "modern_industrialization:polarizer"
+      ]
+    },
+    {
+      "machines": [
+        "modern_industrialization:steam_blast_furnace",
+        "modern_industrialization:electric_blast_furnace",
+        "modern_industrialization:steam_quarry",
+        "modern_industrialization:electric_quarry",
+        "modern_industrialization:oil_drilling_rig"
+      ],
+      "recipe_types": []
     }
   ]
 }

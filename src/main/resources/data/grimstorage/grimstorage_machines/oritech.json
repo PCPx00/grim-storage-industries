@@ -10,7 +10,8 @@
     },
     {
       "machines": [
-        "oritech:grinder_block"
+        "oritech:grinder_block",
+        "oritech:fragment_forge_block"
       ],
       "recipe_types": [
         "oritech:grinder"
@@ -22,6 +23,50 @@
       ],
       "recipe_types": [
         "oritech:assembler"
+      ],
+      "one_per_slot": true
+    },
+    {
+      "machines": [
+        "oritech:foundry_block"
+      ],
+      "recipe_types": [
+        "oritech:foundry"
+      ],
+      "one_per_slot": true
+    },
+    {
+      "machines": [
+        "oritech:centrifuge_block"
+      ],
+      "recipe_types": [
+        "oritech:centrifuge"
+      ]
+    },
+    {
+      "machines": [
+        "oritech:cooler_block"
+      ],
+      "recipe_types": [
+        "oritech:cooler"
+      ]
+    },
+    {
+      "machines": [
+        "oritech:atomic_forge_block"
+      ],
+      "recipe_types": [
+        "oritech:atomic_forge"
+      ],
+      "one_per_slot": true
+    },
+    {
+      "machines": [
+        "oritech:refinery_block",
+        "oritech:tainted_refinery_block"
+      ],
+      "recipe_types": [
+        "oritech:refinery"
       ]
     },
     {
@@ -31,6 +76,17 @@
       "recipe_types": [
         "minecraft:smelting"
       ]
+    },
+    {
+      "machines": [
+        "oritech:bio_generator_block",
+        "oritech:lava_generator_block",
+        "oritech:fuel_generator_block",
+        "oritech:steam_engine_block",
+        "oritech:deep_drill_block",
+        "oritech:reactor_controller"
+      ],
+      "recipe_types": []
     }
   ]
 }

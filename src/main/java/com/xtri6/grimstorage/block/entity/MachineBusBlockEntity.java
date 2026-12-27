@@ -153,9 +153,26 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             IItemHandler all = machineAll();
             return all == null ? null : new OneSlot(all, FURNACE_INPUT);
         }
+        if (level.getBlockEntity(target()) instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity) {
+            IItemHandler all = machineAll();
+            return all == null ? null : new BrewingInput(all);
+        }
+        if (BLOOD_INFUSER.equals(blockId())) {
+            // its other sides lead to the bucket and result slots, which take anything
+            return level.getCapability(Capabilities.ItemHandler.BLOCK, target(), Direction.UP);
+        }
         List<IItemHandler> sides = sideHandlers();
         if (sides.isEmpty()) {
             return null;
+        }
+        if (COOKING_POT.equals(blockId())) {
+            // ingredients go in from the top, bowls and bottles from the side
+            IItemHandler top = level.getCapability(Capabilities.ItemHandler.BLOCK, target(), Direction.UP);
+            IItemHandler side = level.getCapability(Capabilities.ItemHandler.BLOCK, target(), Direction.NORTH);
+            return top == null || side == null ? null : new CookingPotInput(top, side, containers);
+        }
+        if (onePerSlot) {
+            return new OnePerSlot(sides.size() == 1 ? sides.get(0) : new EitherInput(sides));
         }
         // machines with side settings (Mekanism and friends) often don't take items on every face: try the
         // face we touch first, then the machine's other sides, so it works whatever its sides are set to
@@ -281,8 +298,13 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             p.alternatives().values().forEach(itemIns::addAll);
             itemOuts.addAll(p.outputs().keySet());
         }
+        resultsOnly = new HashSet<>(itemOuts);
+        resultsOnly.removeAll(itemIns);
         itemIns.removeAll(itemOuts);
+        allIngredients = java.util.Set.copyOf(itemIns);
+        itemIns.addAll(keptItems);
         ingredientsOnly = itemIns;
+        setup = setup();
         return learned;
     }
 
@@ -291,6 +313,171 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
      * says (a one-slot machine like the Imbuement Chamber reports its full slot as not taking items).
      */
     private java.util.Set<ItemKey> ingredientsOnly = java.util.Set.of();
+
+    /** Items this machine only ever makes: always taken out, even from an output slot that says it takes items. */
+    private java.util.Set<ItemKey> resultsOnly = java.util.Set.of();
+    /** The same without the parts that stay in the machine (presses and molds). */
+    private java.util.Set<ItemKey> allIngredients = java.util.Set.of();
+    /** Presses, molds and catalysts some recipe of this machine needs in place. */
+    private java.util.Set<ItemKey> keptItems = java.util.Set.of();
+    /** Cooking Pot: bowls and bottles its meals are served in. */
+    private java.util.Set<ItemKey> containers = java.util.Set.of();
+    private boolean onePerSlot;
+    /** What decides which recipes the machine can run right now (see {@link #setup()}), when it last learned them. */
+    private int setup;
+    private int setupChecks;
+
+    private static final net.minecraft.resources.ResourceLocation COOKING_POT =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("farmersdelight", "cooking_pot");
+    private static final net.minecraft.resources.ResourceLocation BLOOD_INFUSER =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("evilcraft", "blood_infuser");
+    private static final net.minecraft.resources.ResourceLocation BASIN =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "basin");
+
+    private net.minecraft.resources.ResourceLocation blockId() {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(target()).getBlock());
+    }
+
+    /** Things that change what a machine can make without the machine itself changing: a press swapped, a mixer added above. */
+    private int setup() {
+        if (level == null || !learn || furnace() != null) {
+            return 0;
+        }
+        BlockState st = level.getBlockState(target());
+        int types = com.xtri6.grimstorage.storage.MachineRecipes.INSTANCE.typesFor(st, level, target()).hashCode();
+        Set<ItemKey> there = new HashSet<>();
+        if (!keptItems.isEmpty()) {
+            for (IItemHandler h : sideHandlers()) {
+                for (int i = 0; i < h.getSlots(); i++) {
+                    ItemKey k = ItemKey.of(h.getStackInSlot(i));
+                    if (k != null && keptItems.contains(k)) {
+                        there.add(k);
+                    }
+                }
+            }
+        }
+        return java.util.Objects.hash(types, there, reachable(), BASIN.equals(blockId()) ? basinHeat() : 0);
+    }
+
+    /** The machine takes items, fluids or chemicals here. A multiblock that isn't built, or its wrong block, doesn't. */
+    private boolean reachable() {
+        if (!sideHandlers().isEmpty()) {
+            return true;
+        }
+        for (Direction d : Direction.values()) {
+            if (level.getCapability(Capabilities.FluidHandler.BLOCK, target(), d) != null) {
+                return true;
+            }
+        }
+        return MEKANISM && blockId().getNamespace().startsWith("mek");
+    }
+
+    /** Create: 0 with no Blaze Burner under the basin, 1 when it heats, 2 when it superheats. */
+    private int basinHeat() {
+        BlockState below = level.getBlockState(target().below());
+        for (var p : below.getProperties()) {
+            if (p.getName().equals("blaze")) {
+                String heat = below.getValue(p).toString().toLowerCase(java.util.Locale.ROOT);
+                return heat.equals("seething") ? 2 : heat.equals("kindled") || heat.equals("fading") ? 1 : 0;
+            }
+        }
+        return 0;
+    }
+
+    /** Whether the machine can run this recipe as it stands: heat for a basin, a machine tier high enough. */
+    private boolean canRun(net.minecraft.world.item.crafting.Recipe<?> recipe, int heat, long maxEu, boolean prints) {
+        Object needs = com.xtri6.grimstorage.storage.RecipeReader.property(recipe, "getRequiredHeat");
+        if (needs != null) {
+            int want = switch (needs.toString().toLowerCase(java.util.Locale.ROOT)) {
+                case "none" -> 0;
+                case "heated" -> 1;
+                default -> 2;
+            };
+            if (want > heat) {
+                return false;
+            }
+        }
+        // AE2: with a press in the Inscriber it only prints; without one it only does the rest
+        Object process = com.xtri6.grimstorage.storage.RecipeReader.property(recipe, "getProcessType");
+        if (process != null && pressed && !prints) {
+            return false;
+        }
+        // EvilCraft: higher tiers need a Promise in the Blood Infuser
+        if (com.xtri6.grimstorage.storage.RecipeReader.property(recipe, "getInputTier") instanceof java.util.Optional<?> o
+                && o.orElse(null) instanceof Integer tier && tier > promiseTier()) {
+            return false;
+        }
+        return maxEu <= 0 || !(com.xtri6.grimstorage.storage.RecipeReader.property(recipe, "eu") instanceof Number eu) || eu.longValue() <= maxEu;
+    }
+
+    /** An AE2 Inscriber has a press in it. */
+    private boolean pressed;
+
+    private int promiseTier() {
+        if (com.xtri6.grimstorage.storage.RecipeReader.property(level.getBlockEntity(target()), "getUpgradeLevels") instanceof java.util.Map<?, ?> levels) {
+            int best = 0;
+            for (java.util.Map.Entry<?, ?> e : levels.entrySet()) {
+                if (String.valueOf(com.xtri6.grimstorage.storage.RecipeReader.property(e.getKey(), "getId")).contains("tier") && e.getValue() instanceof Integer n && n > 0
+                        && com.xtri6.grimstorage.storage.RecipeReader.property(e.getKey(), "getTier") instanceof Integer tier) {
+                    best = Math.max(best, tier);
+                }
+            }
+            return best;
+        }
+        return 0;
+    }
+
+    /** Whether the machine's tanks are big enough for the recipe's fluids. */
+    private boolean holds(com.xtri6.grimstorage.storage.RecipeReader.Read read) {
+        for (java.util.Map.Entry<com.xtri6.grimstorage.storage.BulkKey, Long> e : read.bulk().entrySet()) {
+            if (e.getKey().kind() != com.xtri6.grimstorage.storage.BulkKind.FLUID) {
+                continue;
+            }
+            long most = -1;
+            for (Direction d : Direction.values()) {
+                var h = level.getCapability(Capabilities.FluidHandler.BLOCK, target(), d);
+                for (int i = 0; h != null && i < h.getTanks(); i++) {
+                    most = Math.max(most, h.getTankCapacity(i));
+                }
+            }
+            if (most > 0 && most < e.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Modern Industrialization: the most energy a tick a recipe may use in this machine (bronze and steel ones can't run them all). */
+    private long maxEu() {
+        Object crafter = com.xtri6.grimstorage.storage.RecipeReader.property(level.getBlockEntity(target()), "getCrafterComponent");
+        Object behavior = com.xtri6.grimstorage.storage.RecipeReader.property(crafter, "getBehavior");
+        return com.xtri6.grimstorage.storage.RecipeReader.property(behavior, "getMaxRecipeEu") instanceof Number n ? n.longValue() : 0;
+    }
+
+    @Override
+    public boolean accepts(Pattern pattern) {
+        if (level == null || !pattern.learned() || furnace() != null
+                || level.getBlockEntity(target()) instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity
+                || !onePerSlot && pattern.inputs().size() < 2
+                || MEKANISM && blockId().getNamespace().startsWith("mek")) {
+            return true;
+        }
+        for (IItemHandler h : sideHandlers()) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemKey k = ItemKey.of(h.getStackInSlot(i));
+                if (k != null && !keptItems.contains(k) && (onePerSlot ? allIngredients.contains(k) || pattern.inputs().containsKey(k)
+                        : allIngredients.contains(k) && !pattern.inputs().containsKey(k))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack machineIcon() {
+        return level == null ? ItemStack.EMPTY : new ItemStack(level.getBlockState(target()).getBlock());
+    }
 
     /** Fluids and chemicals this machine makes and never takes: pulled out of it into the network. */
     private java.util.Set<com.xtri6.grimstorage.storage.BulkKey> bulkResults = java.util.Set.of();
@@ -309,6 +496,8 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
      * (an Imbuement Chamber takes millions), so they get exactly what each recipe costs and no more.
      */
     private long sourceOwed;
+    /** Fluids still to give the machine for recipes already sent. */
+    private final java.util.Map<com.xtri6.grimstorage.storage.BulkKey, Long> fluidOwed = new java.util.LinkedHashMap<>();
 
     @Override
     public void onSent(Pattern pattern) {
@@ -316,6 +505,10 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             for (java.util.Map.Entry<com.xtri6.grimstorage.storage.BulkKey, Long> e : pattern.bulkInputs().entrySet()) {
                 if (e.getKey().kind() == com.xtri6.grimstorage.storage.BulkKind.SOURCE) {
                     sourceOwed += e.getValue();
+                } else if (e.getKey().kind() == com.xtri6.grimstorage.storage.BulkKind.FLUID && !blockId().getNamespace().startsWith("mek")) {
+                    // exactly what the recipe takes: fluid left in the tank can stop the machine's other recipes
+                    fluidOwed.merge(e.getKey(), e.getValue(), Long::sum);
+                    setChanged();
                 } else {
                     feeding.put(e.getKey(), level.getGameTime());
                 }
@@ -339,6 +532,11 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                 }
             }
         }
+        if (!fluidOwed.isEmpty()) {
+            fluidOwed.replaceAll((k, owed) -> owed - feedFluid(network, k, Math.min(owed, FEED_PER_CHECK)));
+            fluidOwed.values().removeIf(v -> v <= 0);
+            setChanged();
+        }
         if (feeding.isEmpty()) {
             return;
         }
@@ -346,7 +544,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         feeding.values().removeIf(t -> now - t > FEED_FOR);
         for (com.xtri6.grimstorage.storage.BulkKey k : feeding.keySet()) {
             if (k.kind() == com.xtri6.grimstorage.storage.BulkKind.FLUID) {
-                feedFluid(network, k);
+                feedFluid(network, k, FEED_PER_CHECK);
             } else if (k.kind() == com.xtri6.grimstorage.storage.BulkKind.CHEMICAL) {
                 for (Direction d : sidesFaceFirst()) {
                     com.xtri6.grimstorage.compat.Compat.BulkLink link = bulkLink(sl, k.kind(), d);
@@ -488,15 +686,16 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         }
     }
 
-    private void feedFluid(StorageNetwork network, com.xtri6.grimstorage.storage.BulkKey k) {
+    /** Moves up to {@code most} of a fluid from the network into the machine; returns how much went in. */
+    private long feedFluid(StorageNetwork network, com.xtri6.grimstorage.storage.BulkKey k, long most) {
         for (Direction d : sidesFaceFirst()) {
             net.neoforged.neoforge.fluids.capability.IFluidHandler h = level.getCapability(Capabilities.FluidHandler.BLOCK, target(), d);
             if (h == null) {
                 continue;
             }
-            long have = network.extractBulk(k, FEED_PER_CHECK, true);
+            long have = network.extractBulk(k, most, true);
             if (have <= 0) {
-                return;
+                return 0;
             }
             int fits = h.fill(k.fluid((int) have), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
             if (fits <= 0) {
@@ -507,8 +706,9 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             if (took < got) {
                 network.insertBulk(k, got - took, false);
             }
-            return;
+            return took;
         }
+        return 0;
     }
 
     private List<Direction> sidesFaceFirst() {
@@ -549,7 +749,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             return st.isAir() ? List.of() : learnFromRecipes(st);
         }
         List<Pattern> out = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
+        Set<Object> seen = new HashSet<>();
         @SuppressWarnings({"unchecked", "rawtypes"})
         List<RecipeHolder<? extends AbstractCookingRecipe>> recipes = (List) level.getRecipeManager().getAllRecipesFor((RecipeType) type);
         for (RecipeHolder<? extends AbstractCookingRecipe> holder : recipes) {
@@ -562,7 +762,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             Ingredient ing = r.getIngredients().get(0);
             for (ItemStack in : ing.getItems()) {
                 ItemKey inKey = ItemKey.of(in);
-                if (inKey != null && seen.add(inKey + ">" + outKey)) {
+                if (inKey != null && seen.add(inKey)) {
                     out.add(Pattern.learned(inKey, 1, outKey, result.getCount(), this));
                 }
             }
@@ -580,11 +780,39 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
 
     private List<Pattern> learnFromRecipes(BlockState st) {
         unreadable = 0;
+        keptItems = java.util.Set.of();
+        containers = java.util.Set.of();
+        onePerSlot = com.xtri6.grimstorage.storage.MachineRecipes.INSTANCE.onePerSlot(st);
+        if (level.getBlockEntity(target()) instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity) {
+            return learnBrewing();
+        }
+        if (!reachable()) {
+            return List.of();
+        }
         List<Pattern> out = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        for (RecipeType<?> type : com.xtri6.grimstorage.storage.MachineRecipes.INSTANCE.typesFor(st)) {
+        Set<Object> seen = new HashSet<>();
+        Set<ItemKey> kept = new HashSet<>();
+        Set<ItemKey> served = new HashSet<>();
+        boolean pot = COOKING_POT.equals(blockId());
+        int heat = basinHeat();
+        long maxEu = maxEu();
+        Set<ItemKey> inside = new HashSet<>();
+        for (IItemHandler h : sideHandlers()) {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemKey k = ItemKey.of(h.getStackInSlot(i));
+                if (k != null) {
+                    inside.add(k);
+                }
+            }
+        }
+        keptItems = kept;
+        pressed = inside.stream().anyMatch(k -> k.item().toString().contains("processor_press") || k.item().toString().contains("silicon_press")
+                || k.item().toString().contains("name_press"));
+        containers = served;
+        for (RecipeType<?> type : com.xtri6.grimstorage.storage.MachineRecipes.INSTANCE.typesFor(st, level, target())) {
             @SuppressWarnings({"unchecked", "rawtypes"})
             List<RecipeHolder<?>> recipes = (List) level.getRecipeManager().getAllRecipesFor((RecipeType) type);
+            Set<Object> taken = new HashSet<>();
             for (RecipeHolder<?> holder : recipes) {
                 com.xtri6.grimstorage.storage.RecipeReader.Read first =
                         com.xtri6.grimstorage.storage.RecipeReader.read(holder.value(), level.registryAccess());
@@ -592,8 +820,25 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                     unreadable++;
                     continue;
                 }
+                if (!first.kept().isEmpty()) {
+                    // needs a press or mold in the machine: offered while the right one is there
+                    first.kept().forEach(k -> kept.addAll(k.options()));
+                    if (!first.kept().stream().allMatch(k -> k.options().stream().anyMatch(inside::contains))) {
+                        continue;
+                    }
+                }
+                if (!canRun(holder.value(), heat, maxEu, !first.kept().isEmpty()) || !holds(first)) {
+                    continue;
+                }
+                if (pot && com.xtri6.grimstorage.storage.RecipeReader.property(holder.value(), "getOutputContainer") instanceof ItemStack c && !c.isEmpty()) {
+                    served.add(ItemKey.of(c));
+                }
                 // Mekanism: a chemical the machine turns items into (redstone dust into redstone infuse) can also be
                 // given as those items. That way comes first, so a missing ingredient shows as the item you'd add.
+                first = reachableOnly(first, taken);
+                if (first == null) {
+                    continue;
+                }
                 List<com.xtri6.grimstorage.storage.RecipeReader.Read> reads = new ArrayList<>(2);
                 if (MEKANISM) {
                     com.xtri6.grimstorage.storage.RecipeReader.Read items = com.xtri6.grimstorage.compat.MekanismRecipeReader.withItems(first, level);
@@ -609,7 +854,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                     }
                     if (read.inputs().isEmpty()) {
                         // only fluids and chemicals go in (a Chemical Washer): one pattern
-                        if (seen.add(read.bulk() + ">" + outs + read.bulkOut())) {
+                        if (seen.add(List.of(read.bulk(), outs, read.bulkOut()))) {
                             out.add(Pattern.learned(java.util.Map.of(), outs, read.bulk(), read.bulkOut(), this));
                         }
                         if (out.size() >= MAX_LEARNED) {
@@ -637,7 +882,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                             alts.computeIfAbsent(pick, k -> new ArrayList<>()).addAll(opts.subList(1, opts.size()));
                         }
                     }
-                    if (!usable || !seen.add(in + ">" + outs + read.bulkOut() + read.bulk().keySet())) {
+                    if (!usable || !seen.add(List.of(in, outs, read.bulkOut(), read.bulk().keySet()))) {
                         continue;
                     }
                     out.add(Pattern.learned(in, outs, read.bulk(), read.bulkOut(), this).withAlternatives(alts));
@@ -648,6 +893,89 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             }
         }
         return out;
+    }
+
+    /**
+     * When two mods add a recipe for the same single item, the machine always makes the first one. Leaves out what an
+     * earlier recipe already takes, so the network never waits for a result that can't come. Null if nothing is left.
+     */
+    @Nullable
+    private static com.xtri6.grimstorage.storage.RecipeReader.Read reachableOnly(com.xtri6.grimstorage.storage.RecipeReader.Read read, Set<Object> taken) {
+        if (read.inputs().size() != 1 || !read.bulk().isEmpty() || !read.kept().isEmpty()) {
+            return read;
+        }
+        com.xtri6.grimstorage.storage.RecipeReader.Input in = read.inputs().get(0);
+        List<ItemKey> left = new ArrayList<>();
+        for (ItemKey k : in.options()) {
+            if (taken.add(java.util.Map.entry(k, in.count()))) {
+                left.add(k);
+            }
+        }
+        if (left.size() == in.options().size()) {
+            return read;
+        }
+        return left.isEmpty() ? null : new com.xtri6.grimstorage.storage.RecipeReader.Read(
+                List.of(new com.xtri6.grimstorage.storage.RecipeReader.Input(left, in.count())), read.output(), read.outCount(), read.bulk(), read.bulkOut(), read.kept());
+    }
+
+    /**
+     * A Brewing Stand: three bottles and an ingredient at a time, every potion the game and its mods can brew. The
+     * bottles start as Water Bottles; longer brews are planned one step after another.
+     */
+    private List<Pattern> learnBrewing() {
+        List<Pattern> out = new ArrayList<>();
+        net.minecraft.world.item.alchemy.PotionBrewing brewing = level.potionBrewing();
+        List<ItemStack> ingredients = new ArrayList<>();
+        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack s = new ItemStack(item);
+            if (!s.isEmpty() && brewing.isIngredient(s)) {
+                ingredients.add(s);
+            }
+        }
+        for (net.minecraft.world.item.Item bottle : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            for (var potion : (Iterable<net.minecraft.core.Holder.Reference<net.minecraft.world.item.alchemy.Potion>>)
+                    net.minecraft.core.registries.BuiltInRegistries.POTION.holders()::iterator) {
+                ItemStack from = net.minecraft.world.item.alchemy.PotionContents.createItemStack(bottle, potion);
+                for (ItemStack ingredient : ingredients) {
+                    if (!brewing.hasMix(from, ingredient)) {
+                        continue;
+                    }
+                    ItemStack to = brewing.mix(ingredient, from.copy());
+                    if (to.isEmpty() || ItemStack.isSameItemSameComponents(from, to)) {
+                        continue;
+                    }
+                    java.util.Map<ItemKey, Long> in = new java.util.LinkedHashMap<>();
+                    in.put(ItemKey.of(from), 3L);
+                    in.merge(ItemKey.of(ingredient), 1L, Long::sum);
+                    out.add(Pattern.learned(in, java.util.Map.of(ItemKey.of(to), 3L), java.util.Map.of(), java.util.Map.of(), this));
+                    if (out.size() >= MAX_LEARNED) {
+                        return out;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Takes finished potions out of a Brewing Stand (its ingredient is gone once a brew is done), and keeps it in blaze powder. */
+    private void tendBrewing(StorageNetwork network, IItemHandler stand) {
+        if (stand.getSlots() < 5) {
+            return;
+        }
+        if (learn && stand.getStackInSlot(3).isEmpty()) {
+            Set<ItemKey> made = new HashSet<>();
+            learned.forEach(p -> made.addAll(p.outputs().keySet()));
+            for (int i = 0; i < 3; i++) {
+                pull(network, stand, i, made);
+            }
+        }
+        if (fuel && stand.getStackInSlot(4).isEmpty()) {
+            ItemKey powder = ItemKey.of(new ItemStack(Items.BLAZE_POWDER));
+            if (network.extract(powder, 1, true) == 1 && stand.insertItem(4, powder.toStack(1), true).isEmpty()) {
+                network.extract(powder, 1, false);
+                stand.insertItem(4, powder.toStack(1), false);
+            }
+        }
     }
 
     /** Which recipes a furnace-like block cooks, read from the block entity itself so modded furnaces work too. */
@@ -686,6 +1014,9 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         if (MEKANISM && level != null && (++sideChecks & 7) == 0) {
             com.xtri6.grimstorage.compat.MekanismSides.open(level, target(), facing().getOpposite());
         }
+        if ((++setupChecks & 7) == 0 && setup() != setup) {
+            NetworkManager.markDirty();
+        }
         IItemHandler machine = machineAll();
         if (machine == null) {
             if (fuel) {
@@ -701,8 +1032,13 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             }
             return;
         }
+        if (level.getBlockEntity(target()) instanceof net.minecraft.world.level.block.entity.BrewingStandBlockEntity) {
+            tendBrewing(network, machine);
+            return;
+        }
         if (fuel) {
             power(network);
+            refuelOther(network, machine);
         }
         feed(network);
         if (learn) {
@@ -710,7 +1046,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         }
         if (learn && !learned.isEmpty()) {
             for (IItemHandler side : sideHandlers()) {
-                pullFinished(network, side, ingredientsOnly);
+                pullFinished(network, side, ingredientsOnly, resultsOnly);
             }
         }
         Set<ItemKey> wanted = new HashSet<>();
@@ -740,10 +1076,15 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
      * (sawdust, slag, a chance output) so nothing clogs it. Slots that still take items are its inputs and are left
      * alone, even when they hold something another recipe makes.
      */
-    private static void pullFinished(StorageNetwork network, IItemHandler machine, java.util.Set<ItemKey> ingredientsOnly) {
+    private static void pullFinished(StorageNetwork network, IItemHandler machine, java.util.Set<ItemKey> ingredientsOnly,
+                                     java.util.Set<ItemKey> resultsOnly) {
         for (int slot = 0; slot < machine.getSlots(); slot++) {
             ItemStack in = machine.getStackInSlot(slot);
             if (in.isEmpty() || ingredientsOnly.contains(ItemKey.of(in))) {
+                continue;
+            }
+            if (resultsOnly.contains(ItemKey.of(in))) {
+                pull(network, machine, slot, null);
                 continue;
             }
             boolean full = in.getCount() >= Math.min(machine.getSlotLimit(slot), in.getMaxStackSize());
@@ -848,6 +1189,23 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         }
     }
 
+    /** A furnace from another mod that isn't built on the game's own (Iron Furnaces), laid out the same way. */
+    private void refuelOther(StorageNetwork network, IItemHandler machine) {
+        if (!blockId().getPath().endsWith("furnace") || machine.getSlots() < 3 || machine.getStackInSlot(FURNACE_INPUT).isEmpty()
+                || !machine.getStackInSlot(FURNACE_FUEL).isEmpty() || machine.isItemValid(FURNACE_FUEL, new ItemStack(Items.COBBLESTONE))) {
+            return;
+        }
+        for (net.minecraft.world.item.Item item : FUELS) {
+            ItemKey k = ItemKey.of(new ItemStack(item));
+            if (network.extract(k, 1, true) == 1 && machine.isItemValid(FURNACE_FUEL, k.toStack(1))
+                    && machine.insertItem(FURNACE_FUEL, k.toStack(1), true).isEmpty()) {
+                network.extract(k, 1, false);
+                network.insertOrBuffer(machine.insertItem(FURNACE_FUEL, k.toStack(1), false));
+                return;
+            }
+        }
+    }
+
     @Nullable
     private net.minecraft.world.level.block.Block lastMachine;
 
@@ -876,6 +1234,14 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         tag.putBoolean("learn", learn);
         tag.putBoolean("fuel", fuel);
         tag.putLong("sourceOwed", sourceOwed);
+        net.minecraft.nbt.ListTag owed = new net.minecraft.nbt.ListTag();
+        fluidOwed.forEach((k, v) -> {
+            CompoundTag t = new CompoundTag();
+            t.put("fluid", k.fluid(1).save(registries));
+            t.putLong("amount", v);
+            owed.add(t);
+        });
+        tag.put("fluidOwed", owed);
     }
 
     @Override
@@ -887,6 +1253,117 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             fuel = tag.getBoolean("fuel");
         }
         sourceOwed = tag.getLong("sourceOwed");
+        fluidOwed.clear();
+        for (net.minecraft.nbt.Tag t : tag.getList("fluidOwed", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) t;
+            net.neoforged.neoforge.fluids.FluidStack f = net.neoforged.neoforge.fluids.FluidStack.parseOptional(registries, c.getCompound("fluid"));
+            if (!f.isEmpty()) {
+                fluidOwed.put(com.xtri6.grimstorage.storage.BulkKey.fluid(f), c.getLong("amount"));
+            }
+        }
+    }
+
+    /** A machine's inventory that takes items one at a time, each into an empty slot. */
+    private static class OnePerSlot implements IItemHandler {
+        private final IItemHandler inner;
+
+        OnePerSlot(IItemHandler inner) {
+            this.inner = inner;
+        }
+
+        @Override
+        public int getSlots() {
+            return inner.getSlots();
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inner.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (stack.isEmpty() || !inner.getStackInSlot(slot).isEmpty() || !inner.insertItem(slot, stack.copyWithCount(1), simulate).isEmpty()) {
+                return stack;
+            }
+            return stack.copyWithCount(stack.getCount() - 1);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return inner.isItemValid(slot, stack);
+        }
+    }
+
+    /** Farmer's Delight's Cooking Pot: six ingredient slots, and the slot for bowls and bottles. */
+    private static final class CookingPotInput extends OnePerSlot {
+        private static final int INGREDIENTS = 6, CONTAINER = 7;
+        private final IItemHandler side;
+        private final Set<ItemKey> containers;
+
+        CookingPotInput(IItemHandler top, IItemHandler side, Set<ItemKey> containers) {
+            super(top);
+            this.side = side;
+            this.containers = containers;
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            if (containers.contains(ItemKey.of(stack))) {
+                return slot == CONTAINER ? side.insertItem(slot, stack, simulate) : stack;
+            }
+            return slot < INGREDIENTS ? super.insertItem(slot, stack, simulate) : stack;
+        }
+    }
+
+    /** A Brewing Stand: bottles into the three bottle slots, anything else is the ingredient. */
+    private record BrewingInput(IItemHandler inner) implements IItemHandler {
+        private static final int INGREDIENT = 3;
+
+        @Override
+        public int getSlots() {
+            return 4;
+        }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) {
+            return inner.getStackInSlot(slot);
+        }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            boolean bottle = stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
+            // nothing goes in while a brew is waiting or running
+            if (bottle == (slot == INGREDIENT) || !bottle && !inner.getStackInSlot(INGREDIENT).isEmpty()) {
+                return stack;
+            }
+            return inner.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return ItemStack.EMPTY;
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return slot == INGREDIENT ? inner.getSlotLimit(slot) : 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, ItemStack stack) {
+            return inner.isItemValid(slot, stack);
+        }
     }
 
     /** One slot of a bigger inventory, so ingredients only ever go into a furnace's input slot. */

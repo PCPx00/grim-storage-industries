@@ -48,6 +48,60 @@
       "recipe_types": [
         "immersiveengineering:arc_furnace"
       ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:fermenter"
+      ],
+      "recipe_types": [
+        "immersiveengineering:fermenter"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:squeezer"
+      ],
+      "recipe_types": [
+        "immersiveengineering:squeezer"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:metal_press"
+      ],
+      "recipe_types": [
+        "immersiveengineering:metal_press"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:bottling_machine"
+      ],
+      "recipe_types": [
+        "immersiveengineering:bottling_machine"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:mixer"
+      ],
+      "recipe_types": [
+        "immersiveengineering:mixer"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:refinery"
+      ],
+      "recipe_types": [
+        "immersiveengineering:refinery"
+      ]
+    },
+    {
+      "machines": [
+        "immersiveengineering:cloche"
+      ],
+      "recipe_types": []
     }
   ]
 }

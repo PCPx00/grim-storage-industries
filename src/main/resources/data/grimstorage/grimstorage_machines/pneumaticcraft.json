@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "pneumaticcraft:thermopneumatic_processing_plant"
+      ],
+      "recipe_types": [
+        "pneumaticcraft:thermo_plant"
+      ]
+    },
+    {
+      "machines": [
+        "pneumaticcraft:fluid_mixer"
+      ],
+      "recipe_types": [
+        "pneumaticcraft:fluid_mixer"
+      ]
+    },
+    {
+      "machines": [
+        "pneumaticcraft:assembly_drill",
+        "pneumaticcraft:assembly_laser",
+        "pneumaticcraft:refinery",
+        "pneumaticcraft:refinery_output"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

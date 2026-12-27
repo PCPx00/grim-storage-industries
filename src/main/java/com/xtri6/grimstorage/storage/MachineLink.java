@@ -50,6 +50,19 @@ public interface MachineLink {
         return 0;
     }
 
+    /**
+     * False while the machine still holds another recipe's ingredients. Machines with several input slots would end up
+     * with a mix that makes nothing.
+     */
+    default boolean accepts(Pattern pattern) {
+        return true;
+    }
+
+    /** The machine's item, for the terminal's machine list (empty if nothing is there). */
+    default ItemStack machineIcon() {
+        return ItemStack.EMPTY;
+    }
+
     /** The machine this link runs, for the terminal's crafting tab (null if nothing is there). */
     @Nullable
     default net.minecraft.network.chat.Component machineName() {

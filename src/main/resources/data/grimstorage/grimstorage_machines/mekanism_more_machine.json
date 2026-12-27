@@ -1,0 +1,92 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "mekmm:recycler"
+      ],
+      "recipe_types": [
+        "mekanism:recycling"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:planting_station"
+      ],
+      "recipe_types": [
+        "mekanism:planting"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:cnc_stamper"
+      ],
+      "recipe_types": [
+        "mekanism:stamping"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:cnc_lathe"
+      ],
+      "recipe_types": [
+        "mekanism:lathing"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:cnc_rolling_mill"
+      ],
+      "recipe_types": [
+        "mekanism:rolling_mill"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:presser"
+      ],
+      "recipe_types": [
+        "mekanism:pressing"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:large_chemical_infuser"
+      ],
+      "recipe_types": [
+        "mekanism:chemical_infusing"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:large_electrolytic_separator"
+      ],
+      "recipe_types": [
+        "mekanism:separating"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:large_solar_neutron_activator"
+      ],
+      "recipe_types": [
+        "mekanism:activating"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:large_antiprotonic_nucleosynthesizer"
+      ],
+      "recipe_types": [
+        "mekanism:nucleosynthesizing"
+      ]
+    },
+    {
+      "machines": [
+        "mekmm:large_pigment_mixer"
+      ],
+      "recipe_types": [
+        "mekanism:pigment_mixing"
+      ]
+    }
+  ]
+}

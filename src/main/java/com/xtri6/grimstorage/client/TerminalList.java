@@ -55,7 +55,8 @@ final class TerminalList {
     }
 
     /** Works the lists out again. {@code keepOrder}: items stay where they are, even if their amounts changed. */
-    void refresh(TerminalMenu menu, String search, ItemCategories.Category category, @Nullable BulkKind mode, boolean all, int sort, boolean keepOrder) {
+    void refresh(TerminalMenu menu, String search, ItemCategories.Category category, @Nullable BulkKind mode, boolean all, int sort, boolean keepOrder,
+                 @Nullable TerminalMenu.Machine machine) {
         String q = search.toLowerCase(Locale.ROOT).trim();
         boolean byMod = q.startsWith("@");
         String needle = byMod ? q.substring(1) : q;
@@ -80,7 +81,7 @@ final class TerminalList {
             }
             boolean craftTab = !all && category == ItemCategories.Category.CRAFTABLE;
             if (craftTab) {
-                if (!e.craftable()) {
+                if (!e.craftable() || machine != null && !machine.items().contains(e.key())) {
                     continue;
                 }
             } else {
@@ -154,6 +155,18 @@ final class TerminalList {
                     ? Comparator.comparingLong(TerminalMenu.BulkEntry::amount).reversed().thenComparing(bulkByName) : bulkByName;
             // In the Everything tab, resources come first, grouped by kind (fluids, chemicals, energy, Source, XP).
             bulk.sort(all ? Comparator.<TerminalMenu.BulkEntry>comparingInt(e -> e.key().kind().ordinal()).thenComparing(bulkCmp) : bulkCmp);
+        }
+        if (machine != null && mode == null && !all && category == ItemCategories.Category.CRAFTABLE) {
+            // the fluids and chemicals it makes, with how much of each is stored
+            java.util.Map<com.xtri6.grimstorage.storage.BulkKey, Long> stored = new java.util.HashMap<>();
+            menu.clientBulk.forEach(b -> stored.put(b.key(), b.amount()));
+            for (com.xtri6.grimstorage.storage.BulkKey k : machine.bulk()) {
+                String name = BulkRender.name(k).getString();
+                if (needle.isEmpty() || !byMod && name.toLowerCase(Locale.ROOT).contains(needle)) {
+                    bulk.add(new TerminalMenu.BulkEntry(k, stored.getOrDefault(k, 0L)));
+                }
+            }
+            bulk.sort(Comparator.comparing(e -> BulkRender.name(e.key()).getString()));
         }
         bulkView = bulk;
     }

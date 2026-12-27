@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "Нет в хранилище",
   "gui.grimstorage.ghost.craft": "Нажмите, чтобы создать. Сетка заполнится, когда предмет будет готов.",
   "gui.grimstorage.ghost.recipe": "Нажмите R, чтобы увидеть рецепт",
-  "gui.grimstorage.ghost.craft_all": "Создать недостающее (%s)"
+  "gui.grimstorage.ghost.craft_all": "Создать недостающее (%s)",
+  "gui.grimstorage.machines.all": "Все машины",
+  "gui.grimstorage.machines.no_match": "Нет машины с таким названием",
+  "gui.grimstorage.machines.fluids": "Жидкостей или химикатов: %s",
+  "gui.grimstorage.machines.makes": "Создаёт предметов: %s",
+  "gui.grimstorage.machines.more": "и ещё %s",
+  "gui.grimstorage.machines.click": "Нажмите, чтобы увидеть, что она создаёт",
+  "gui.grimstorage.machines.button": "Выберите машину, чтобы видеть только её рецепты. Колесо мыши листает, правая кнопка показывает все.",
+  "gui.grimstorage.machines.fluid_hint": "Создаётся как шаг на пути к предмету",
+  "gui.grimstorage.machines.count": "Машин: %s"
 }

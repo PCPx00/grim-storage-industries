@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "Fehlt im Speicher",
   "gui.grimstorage.ghost.craft": "Klicke, um es herzustellen. Das Raster füllt sich, sobald es fertig ist.",
   "gui.grimstorage.ghost.recipe": "Drück R, um das Rezept zu sehen",
-  "gui.grimstorage.ghost.craft_all": "Fehlendes herstellen (%s)"
+  "gui.grimstorage.ghost.craft_all": "Fehlendes herstellen (%s)",
+  "gui.grimstorage.machines.all": "Alle Maschinen",
+  "gui.grimstorage.machines.no_match": "Keine Maschine mit diesem Namen",
+  "gui.grimstorage.machines.fluids": "%s Flüssigkeiten oder Chemikalien",
+  "gui.grimstorage.machines.makes": "Stellt %s Gegenstände her",
+  "gui.grimstorage.machines.more": "und %s weitere",
+  "gui.grimstorage.machines.click": "Klicken, um zu sehen, was sie herstellt",
+  "gui.grimstorage.machines.button": "Wähle eine Maschine, um nur ihre Rezepte zu sehen. Mausrad blättert durch, Rechtsklick zeigt alle.",
+  "gui.grimstorage.machines.fluid_hint": "Wird als Zwischenschritt für einen Gegenstand hergestellt",
+  "gui.grimstorage.machines.count": "%s Maschinen"
 }

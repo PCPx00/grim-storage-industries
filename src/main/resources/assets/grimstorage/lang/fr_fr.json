@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "Manque dans le stockage",
   "gui.grimstorage.ghost.craft": "Cliquez pour le fabriquer. La grille se remplit quand il est prêt.",
   "gui.grimstorage.ghost.recipe": "Appuyez sur R pour voir comment le faire",
-  "gui.grimstorage.ghost.craft_all": "Fabriquer ce qui manque (%s)"
+  "gui.grimstorage.ghost.craft_all": "Fabriquer ce qui manque (%s)",
+  "gui.grimstorage.machines.all": "Toutes les machines",
+  "gui.grimstorage.machines.no_match": "Aucune machine de ce nom",
+  "gui.grimstorage.machines.fluids": "%s fluides ou produits chimiques",
+  "gui.grimstorage.machines.makes": "Fabrique %s objets",
+  "gui.grimstorage.machines.more": "et %s de plus",
+  "gui.grimstorage.machines.click": "Cliquez pour voir ce qu'elle fabrique",
+  "gui.grimstorage.machines.button": "Choisissez une machine pour ne voir que ce qu'elle fabrique. Molette pour les parcourir, clic droit pour toutes.",
+  "gui.grimstorage.machines.fluid_hint": "Fabriqué comme étape vers un objet",
+  "gui.grimstorage.machines.count": "%s machines"
 }

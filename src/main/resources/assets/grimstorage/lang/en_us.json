@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "Missing from storage",
   "gui.grimstorage.ghost.craft": "Click to craft it. The grid fills in when it's ready.",
   "gui.grimstorage.ghost.recipe": "Press R to see how to make it",
-  "gui.grimstorage.ghost.craft_all": "Craft what is missing (%s)"
+  "gui.grimstorage.ghost.craft_all": "Craft what is missing (%s)",
+  "gui.grimstorage.machines.all": "All machines",
+  "gui.grimstorage.machines.no_match": "No machine by that name",
+  "gui.grimstorage.machines.fluids": "%s fluids or chemicals",
+  "gui.grimstorage.machines.makes": "Makes %s items",
+  "gui.grimstorage.machines.more": "and %s more",
+  "gui.grimstorage.machines.click": "Click to see what it can make",
+  "gui.grimstorage.machines.button": "Pick a machine to see only what it can make. Scroll to go through them, right-click for all.",
+  "gui.grimstorage.machines.fluid_hint": "Made as a step on the way to an item",
+  "gui.grimstorage.machines.count": "%s machines"
 }

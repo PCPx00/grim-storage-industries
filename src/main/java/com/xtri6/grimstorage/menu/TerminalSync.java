@@ -30,6 +30,9 @@ public final class TerminalSync {
     private static final int BUDGET = 192 * 1024;
     /** One item or fluid with more data than this is left out of the list rather than risking the connection. */
     private static final int MAX_ONE = 1024 * 1024;
+    /** The most machines listed, and the most places shown for each. */
+    private static final int MAX_MACHINES = 500;
+    private static final int MAX_PLACES = 8;
     /** The most bytes a count change / a removal can take. */
     private static final int COUNT_BYTES = 27;
     private static final int REMOVED_BYTES = 5;
@@ -43,6 +46,51 @@ public final class TerminalSync {
         private final Set<ItemKey> unsendable = new HashSet<>();
         private List<TerminalMenu.BulkEntry> sentBulk = List.of();
         private int nextId;
+        private List<Payloads.MachineView> sentMachines = List.of();
+
+        /**
+         * The machines and what each makes, named by the numbers {@link #update} gave the items. Empty if nothing
+         * changed since last time. Call it after update, so new items have their number.
+         */
+        public List<Payloads.TerminalMachines> machines(int containerId, List<com.xtri6.grimstorage.storage.MachineKind> kinds) {
+            List<Payloads.MachineView> views = new ArrayList<>();
+            for (com.xtri6.grimstorage.storage.MachineKind k : kinds) {
+                if (views.size() >= MAX_MACHINES) {
+                    break;
+                }
+                List<Integer> ids = new ArrayList<>(k.items().size());
+                for (ItemKey item : k.items()) {
+                    Sent s = sent.get(item);
+                    if (s != null) {
+                        ids.add(s.id());
+                    }
+                }
+                ids.sort(null);
+                List<com.xtri6.grimstorage.storage.BulkKey> bulk = new ArrayList<>(k.bulk());
+                bulk.sort(java.util.Comparator.comparing(b -> b.toString()));
+                views.add(new Payloads.MachineView(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(k.icon().getItem()), k.name(), k.count(),
+                        List.copyOf(k.where().subList(0, Math.min(MAX_PLACES, k.where().size()))), ids, bulk));
+            }
+            if (views.equals(sentMachines)) {
+                return List.of();
+            }
+            sentMachines = views;
+            List<Payloads.TerminalMachines> out = new ArrayList<>();
+            List<Payloads.MachineView> part = new ArrayList<>();
+            int size = 0;
+            for (Payloads.MachineView v : views) {
+                int bytes = 200 + v.items().size() * 5 + v.where().size() * 8 + v.bulk().size() * 60;
+                if (!part.isEmpty() && size + bytes > BUDGET) {
+                    out.add(new Payloads.TerminalMachines(containerId, out.isEmpty(), part));
+                    part = new ArrayList<>();
+                    size = 0;
+                }
+                part.add(v);
+                size += bytes;
+            }
+            out.add(new Payloads.TerminalMachines(containerId, out.isEmpty(), part));
+            return out;
+        }
 
         /** The packets that bring the client from the last update to this one. Empty if nothing changed. */
         public List<TerminalPart> update(int containerId, List<TerminalMenu.Entry> entries, List<TerminalMenu.BulkEntry> bulk,
@@ -167,6 +215,24 @@ public final class TerminalSync {
                 bulk = new ArrayList<>();
             }
             bulk.addAll(p.bulk());
+        }
+
+        /** Puts the items back in place of their numbers. */
+        public void accept(TerminalMenu menu, Payloads.TerminalMachines p) {
+            List<TerminalMenu.Machine> list = p.first() ? new ArrayList<>() : new ArrayList<>(menu.clientMachines);
+            for (Payloads.MachineView v : p.machines()) {
+                Set<ItemKey> items = new HashSet<>();
+                for (int id : v.items()) {
+                    TerminalMenu.Entry e = rows.get(id);
+                    if (e != null) {
+                        items.add(e.key());
+                    }
+                }
+                list.add(new TerminalMenu.Machine(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.byId(v.icon())),
+                        v.name(), v.count(), v.where(), items, new HashSet<>(v.bulk())));
+            }
+            menu.clientMachines = list;
+            menu.clientRevision++;
         }
 
         /** Hands the finished lists to the menu. The screen never sees a half-received update. */

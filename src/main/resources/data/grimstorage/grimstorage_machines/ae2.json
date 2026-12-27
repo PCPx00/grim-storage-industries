@@ -1,0 +1,58 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "ae2:inscriber"
+      ],
+      "recipe_types": [
+        "ae2:inscriber"
+      ]
+    },
+    {
+      "machines": [
+        "ae2:charger"
+      ],
+      "recipe_types": [
+        "ae2:charger"
+      ]
+    },
+    {
+      "machines": [
+        "extendedae:ex_inscriber"
+      ],
+      "recipe_types": [
+        "ae2:inscriber"
+      ]
+    },
+    {
+      "machines": [
+        "extendedae:ex_charger"
+      ],
+      "recipe_types": [
+        "ae2:charger"
+      ]
+    },
+    {
+      "machines": [
+        "extendedae:crystal_assembler"
+      ],
+      "recipe_types": [
+        "extendedae:crystal_assembler"
+      ]
+    },
+    {
+      "machines": [
+        "extendedae:circuit_cutter"
+      ],
+      "recipe_types": [
+        "extendedae:circuit_cutter"
+      ]
+    },
+    {
+      "machines": [
+        "extendedae:crystal_fixer"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

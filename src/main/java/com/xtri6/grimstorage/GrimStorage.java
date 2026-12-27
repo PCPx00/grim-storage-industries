@@ -44,7 +44,7 @@ public final class GrimStorage {
         }
 
         // Dev-only checks; the gametest package is stripped from the release jar.
-        for (String check : new String[] {"orecheck:OreGenCheck", "systemcheck:SystemCheck", "shots:ScreenshotCheck"}) {
+        for (String check : new String[] {"orecheck:OreGenCheck", "systemcheck:SystemCheck", "shots:ScreenshotCheck", "survey:MachineSurvey", "trials:MachineTrial"}) {
             String[] parts = check.split(":");
             if (Boolean.getBoolean("grimstorage." + parts[0])) {
                 try {

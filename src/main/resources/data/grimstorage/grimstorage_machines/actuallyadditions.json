@@ -16,6 +16,14 @@
       "recipe_types": [
         "minecraft:smelting"
       ]
+    },
+    {
+      "machines": [
+        "actuallyadditions:canola_press"
+      ],
+      "recipe_types": [
+        "actuallyadditions:pressing"
+      ]
     }
   ]
 }

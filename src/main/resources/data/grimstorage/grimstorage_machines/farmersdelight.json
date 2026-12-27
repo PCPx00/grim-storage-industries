@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "farmersdelight:cooking_pot"
+      ],
+      "recipe_types": [
+        "farmersdelight:cooking"
+      ],
+      "one_per_slot": true
+    }
+  ]
+}

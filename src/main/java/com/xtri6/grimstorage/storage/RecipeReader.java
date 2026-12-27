@@ -32,9 +32,15 @@ public final class RecipeReader {
     /**
      * A machine recipe: these inputs (and fluids / chemicals / Source) make {@code outCount} of {@code output}, and
      * the fluids or chemicals in {@code bulkOut}. {@code output} is null for a recipe that only makes fluids or
-     * chemicals; {@code inputs} is empty for one that only takes them.
+     * chemicals; {@code inputs} is empty for one that only takes them. {@code kept} has to be in the machine but isn't
+     * used up (an AE2 press, a mold): the player puts it there.
      */
-    public record Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut) {
+    public record Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut,
+                       List<Input> kept) {
+        public Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut) {
+            this(inputs, output, outCount, bulk, bulkOut, List.of());
+        }
+
         public Read(List<Input> inputs, ItemKey output, long outCount) {
             this(inputs, output, outCount, Map.of(), Map.of());
         }
@@ -61,6 +67,9 @@ public final class RecipeReader {
     @Nullable
     public static Read read(Recipe<?> recipe, HolderLookup.Provider registries) {
         try {
+            if (RecipeShapes.knows(recipe)) {
+                return RecipeShapes.read(recipe);
+            }
             if (MEKANISM) {
                 Read mek = MekanismRecipeReader.read(recipe);
                 if (mek != null || MekanismRecipeReader.isMekanism(recipe)) {
@@ -94,6 +103,12 @@ public final class RecipeReader {
         }
     }
 
+    /** A public no-argument getter or field of another mod's object, or null if it has none. */
+    @Nullable
+    public static Object property(@Nullable Object target, String name) {
+        return RecipeShapes.member(target, name);
+    }
+
     // ------------------------------------------------------------------ inputs
 
     private static List<Input> inputs(Recipe<?> recipe) {
@@ -109,7 +124,7 @@ public final class RecipeReader {
             return in == null ? List.of() : List.of(in);
         }
         // the standard list; the same ingredient twice means two of it
-        Map<String, Input> grouped = new LinkedHashMap<>();
+        Map<List<ItemKey>, Input> grouped = new LinkedHashMap<>();
         for (Ingredient ing : recipe.getIngredients()) {
             if (ing.isEmpty()) {
                 continue;
@@ -118,7 +133,7 @@ public final class RecipeReader {
             if (in == null) {
                 return List.of();
             }
-            grouped.merge(in.options().toString(), in, (a, b) -> new Input(a.options(), a.count() + b.count()));
+            grouped.merge(in.options(), in, (a, b) -> new Input(a.options(), a.count() + b.count()));
         }
         if (!grouped.isEmpty()) {
             return new ArrayList<>(grouped.values());
@@ -139,7 +154,7 @@ public final class RecipeReader {
     }
 
     @Nullable
-    private static Input input(Ingredient ing, long count) {
+    static Input input(Ingredient ing, long count) {
         java.util.Set<ItemKey> options = new java.util.LinkedHashSet<>();
         for (ItemStack s : ing.getItems()) {
             ItemKey k = ItemKey.of(s);

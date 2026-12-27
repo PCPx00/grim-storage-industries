@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "silentgear:metal_press",
+        "silentgear:salvager"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

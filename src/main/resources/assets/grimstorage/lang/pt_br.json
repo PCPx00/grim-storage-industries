@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "Falta no armazenamento",
   "gui.grimstorage.ghost.craft": "Clique para fabricar. A grade se completa quando ficar pronto.",
   "gui.grimstorage.ghost.recipe": "Aperte R para ver como fazer",
-  "gui.grimstorage.ghost.craft_all": "Fabricar o que falta (%s)"
+  "gui.grimstorage.ghost.craft_all": "Fabricar o que falta (%s)",
+  "gui.grimstorage.machines.all": "Todas as máquinas",
+  "gui.grimstorage.machines.no_match": "Nenhuma máquina com esse nome",
+  "gui.grimstorage.machines.fluids": "%s fluidos ou químicos",
+  "gui.grimstorage.machines.makes": "Fabrica %s itens",
+  "gui.grimstorage.machines.more": "e mais %s",
+  "gui.grimstorage.machines.click": "Clique para ver o que ela fabrica",
+  "gui.grimstorage.machines.button": "Escolha uma máquina para ver só o que ela fabrica. Role para passar por elas, clique direito para todas.",
+  "gui.grimstorage.machines.fluid_hint": "Feito como etapa até um item",
+  "gui.grimstorage.machines.count": "%s máquinas"
 }

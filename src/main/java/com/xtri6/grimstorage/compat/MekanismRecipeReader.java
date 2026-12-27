@@ -131,6 +131,12 @@ public final class MekanismRecipeReader {
         return null;
     }
 
+    /** The chemical in one of Mekanism's chemical stacks, for add-ons' recipes. */
+    @Nullable
+    public static BulkKey chemical(Object stack) {
+        return stack instanceof mekanism.api.chemical.ChemicalStack c && !c.isEmpty() ? BulkKey.chemical(c.getTypeRegistryName()) : null;
+    }
+
     // ------------------------------------------------------------------ chemicals from items
 
     /** One item that turns into {@code amount} of a chemical when put in a Mekanism machine (redstone dust: 10 redstone). */
@@ -191,14 +197,16 @@ public final class MekanismRecipeReader {
                     bestCount = count;
                 }
             }
-            if (best == null || bestCount > 64) {
+            ItemKey item = best == null ? null : best.item();
+            long already = item == null ? 0 : read.inputs().stream().filter(i -> i.options().contains(item)).mapToLong(RecipeReader.Input::count).sum();
+            if (best == null || bestCount + already > 64) {
                 left.put(e.getKey(), e.getValue());
                 continue;
             }
             inputs.add(new RecipeReader.Input(List.of(best.item()), bestCount));
             any = true;
         }
-        return any ? new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut()) : null;
+        return any ? new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut(), read.kept()) : null;
     }
 
     /** A recipe whose results are all fluids or chemicals. */

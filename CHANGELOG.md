@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.18.0
+**Machine list**
+- The terminal's Craftable tab now has a list of every machine on your network, with how many items each can make. Open
+  it with the button on the right, or by clicking the tab again.
+- Click a machine to see only what it can craft. Scroll over the button to go through your machines one by one, and
+  right-click it to go back to all of them.
+- Machines of the same kind share a line. Hover it to see where they are. Fluids and chemicals a machine makes show too.
+
+**Machine Bus: new machines**
+- Vanilla Brewing Stand (every potion, vanilla and modded, and it keeps the stand in blaze powder).
+- Applied Energistics 2 Inscriber (with or without a press) and Charger; ExtendedAE Inscriber, Charger, Crystal Assembler
+  and Circuit Slicer.
+- Industrial Foregoing Dissolution Chamber and Resourceful Furnace.
+- Create Basin with a Mechanical Mixer or Press above it (heated recipes with a lit Blaze Burner), Depot with a Press, and
+  the Rolling Mill from Crafts & Additions.
+- Integrated Dynamics Drying Basin, Mechanical Drying Basin and Mechanical Squeezer; EvilCraft Blood Infuser.
+- Mekanism: More Machine's machines, and factories from Mekanism add-ons.
+- Farmer's Delight Cooking Pot, Productive Bees centrifuges, Mystical Agriculture Seed Reprocessor, Ender IO VAT, and the
+  rest of Modern Industrialization's and Extended Industrialization's single-block machines.
+- Presses, molds and catalysts that a machine doesn't use up can stay in it: the bus offers what the one inside can make.
+- Pack makers: machine files can now say "with" (needs a block above) and "one_per_slot". An empty "recipe_types" turns a
+  machine off.
+
+**Machine Bus: fixes**
+- Oritech and most Immersive Engineering machines learned no recipes at all. They do now.
+- Modern Industrialization recipes ignored the fluids and exact amounts they need, and offered recipes a bronze or steel
+  machine is too weak for.
+- Finished items could be left in the output slots of some machines.
+- Machines with several input slots (Powah's Energizing Orb, for one) could get two batches mixed together and jam.
+- The bus gives a machine exactly the fluid a recipe needs, so leftovers no longer block its other recipes.
+- When two mods add a recipe for the same item, the network no longer waits for the result the machine never makes.
+- Results that are only a chance no longer count as something the network can order.
+- Recipes for items that differ only in their data (honeycombs, potions) are all learned.
+- Iron Furnaces get fuel from the network.
+- Servers and players both need this version.
+
 ## 1.17.24
 - Redrew the terminal's side tab icons in full color, so each category is easy to tell apart at a glance.
 

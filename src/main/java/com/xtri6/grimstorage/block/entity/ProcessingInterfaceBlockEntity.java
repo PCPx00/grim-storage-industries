@@ -68,6 +68,11 @@ public class ProcessingInterfaceBlockEntity extends NetworkBlockEntity implement
         return st.isAir() ? null : st.getBlock().getName();
     }
 
+    @Override
+    public ItemStack machineIcon() {
+        return level == null ? ItemStack.EMPTY : new ItemStack(level.getBlockState(worldPosition.relative(facing())).getBlock());
+    }
+
     private Direction facing() {
         BlockState state = getBlockState();
         return state.hasProperty(FacingDeviceBlock.All.FACING) ? state.getValue(FacingDeviceBlock.All.FACING) : Direction.NORTH;

@@ -1,0 +1,34 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "integrateddynamics:mechanical_squeezer"
+      ],
+      "recipe_types": [
+        "integrateddynamics:mechanical_squeezer"
+      ]
+    },
+    {
+      "machines": [
+        "integrateddynamics:mechanical_drying_basin"
+      ],
+      "recipe_types": [
+        "integrateddynamics:mechanical_drying_basin"
+      ]
+    },
+    {
+      "machines": [
+        "integrateddynamics:drying_basin"
+      ],
+      "recipe_types": [
+        "integrateddynamics:drying_basin"
+      ]
+    },
+    {
+      "machines": [
+        "integrateddynamics:squeezer"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

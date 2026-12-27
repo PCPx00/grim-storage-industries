@@ -6,7 +6,8 @@
       ],
       "recipe_types": [
         "powah:energizing"
-      ]
+      ],
+      "one_per_slot": true
     }
   ]
 }

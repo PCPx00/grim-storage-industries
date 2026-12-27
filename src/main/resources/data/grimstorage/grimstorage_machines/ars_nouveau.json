@@ -7,6 +7,12 @@
       "recipe_types": [
         "ars_nouveau:imbuement"
       ]
+    },
+    {
+      "machines": [
+        "ars_nouveau:enchanting_apparatus"
+      ],
+      "recipe_types": []
     }
   ]
 }

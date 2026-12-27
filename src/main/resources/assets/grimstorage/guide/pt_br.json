@@ -203,7 +203,16 @@
           "text": [
             "Digite na busca para filtrar. Comece com `@` para buscar por mod, por exemplo `@mekanism`. Botão direito na caixa limpa a busca.",
             "O botão ao lado muda a ordem: por quantidade, nome, mod ou **adicionados recentemente**. **Alt-clique** em um item para **fixá-lo** no topo.",
-            "As **abas da esquerda** filtram por tipo: minérios, lingotes, armas e ferramentas, armadura, comida, drops de mobs, agricultura, blocos de construção e diversos. A última, **Fabricável**, mostra só o que a sua rede consegue fabricar."
+            "As **abas da esquerda** filtram por tipo: minérios, lingotes, armas e ferramentas, armadura, comida, drops de mobs, agricultura, blocos de construção e diversos. A última, **Fabricável**, mostra só o que a sua rede consegue fabricar. Escolha ali uma única máquina para ver só as receitas dela."
+          ]
+        },
+        {
+          "title": "Máquinas",
+          "text": [
+            "Abra a aba **Fabricável** e aperte o botão da direita (**Todas as máquinas**), ou clique na aba de novo. Você vê uma **lista de todas as máquinas** da sua rede e quantos itens cada uma fabrica.",
+            "**Clique em uma máquina** para ver só o que ela fabrica, e peça dali como sempre. **Todas as máquinas**, no topo da lista, mostra tudo de novo.",
+            "Use a **roda do mouse** sobre o botão para passar pelas máquinas uma a uma. **Clique direito** nele para voltar a todas.",
+            "Máquinas iguais que fabricam as mesmas coisas dividem uma linha (**×4**). Passe o mouse para ver onde elas estão. Com a lista aberta, a busca encontra máquinas pelo nome."
           ]
         },
         {
@@ -526,7 +535,8 @@
         {
           "title": "Máquinas de mods",
           "text": [
-            "O Barramento de Máquina aprende receitas do **Mekanism** (todas as máquinas de itens e fábricas, incluindo a Câmara de Purificação e o Compressor de Ósmio), **Create** (Moinho), **Ender IO** (Moinho SAG, Fornalha de Ligas), **Ars Nouveau** (Câmara de Imbuição), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** e **Thermal**.",
+            "O Barramento de Máquina aprende as receitas de máquinas do **Mekanism** (e complementos como o **More Machine**), **Create** (Moinho, Bacia com misturador ou prensa, Depósito com prensa e o complemento do laminador), **Ender IO**, **Applied Energistics 2** e **ExtendedAE**, **Industrial Foregoing**, **Modern** e **Extended Industrialization**, **Oritech**, **Powah**, **Integrated Dynamics**, **EvilCraft**, **Ars Nouveau**, **Mystical Agriculture**, **Productive Bees**, **Farmer's Delight** (Panela), **Actually Additions**, **Iron Furnaces** e **Immersive Engineering**. O **Suporte de Poções** do jogo também funciona: guarde Garrafas de Água.",
+            "Prepare a máquina como faria à mão. **Prensas, moldes e sementes plantadas** ficam na máquina: coloque uma e o barramento oferece as receitas dela. Calor, rotação, pressão e lasers ficam por sua conta, e as máquinas do Modern Industrialization precisam do próprio cabo de energia.",
             "Máquinas de outros mods costumam funcionar também quando o nome da máquina combina com as receitas dela (um triturador tritura).",
             "Nas máquinas do Mekanism ele abre sozinho o lado em que encosta. Não precisa de Configurador.",
             "**Criadores de pacotes:** rode `/grimstorage_export_machines` com JEI e todos os mods instalados. Ele grava `grimstorage_export/grimstorage_machines.json`: cada máquina em que o JEI mostra uma receita, e os tipos de receita dela. Coloque em um datapack em `data/grimstorage/grimstorage_machines/`."

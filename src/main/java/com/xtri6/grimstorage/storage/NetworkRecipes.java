@@ -9,6 +9,7 @@ import java.util.Set;
 
 import com.xtri6.grimstorage.block.entity.AssemblerBlockEntity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
 /** What a network can make: recipes by the item, fluid or chemical they give. */
@@ -17,6 +18,12 @@ final class NetworkRecipes {
     /** Machine recipes by the fluid or chemical they make. */
     private Map<BulkKey, List<Pattern>> bulk = Map.of();
     private Set<ItemKey> explicit = Set.of();
+    private List<MachineKind> machines = List.of();
+
+    /** Every machine that makes something, identical ones together. */
+    List<MachineKind> machines() {
+        return machines;
+    }
 
     Map<ItemKey, List<Pattern>> items() {
         return items;
@@ -34,6 +41,7 @@ final class NetworkRecipes {
     /** Reads every card and learned recipe on the network again. */
     void rebuild(List<AssemblerBlockEntity> assemblers, List<MachineLink> processors) {
         Map<ItemKey, List<Pattern>> map = new HashMap<>();
+        List<MachineKind> kinds = new ArrayList<>();
         for (AssemblerBlockEntity a : assemblers) {
             for (ItemStack card : a.cards()) {
                 for (Pattern p : Pattern.craftingVariants(a.getLevel(), card)) {
@@ -41,6 +49,12 @@ final class NetworkRecipes {
                 }
             }
         }
+        if (!assemblers.isEmpty() && !map.isEmpty()) {
+            List<BlockPos> where = assemblers.stream().filter(a -> !a.cards().isEmpty()).map(a -> a.getBlockPos()).toList();
+            ItemStack icon = new ItemStack(com.xtri6.grimstorage.Registration.ASSEMBLER.get());
+            kinds.add(new MachineKind(icon, icon.getHoverName(), where.size(), where, new HashSet<>(map.keySet()), Set.of()));
+        }
+        Map<MachineLink, List<Pattern>> byLink = new java.util.LinkedHashMap<>();
         // Machine recipes: cards first, then what Machine Buses learned. The same recipe on several machines is one
         // pattern backed by all of them, so big jobs are shared out.
         List<Pattern> machine = new ArrayList<>();
@@ -48,12 +62,14 @@ final class NetworkRecipes {
             for (ItemStack card : proc.cards()) {
                 Pattern p = Pattern.processing(card, proc);
                 if (p != null) {
+                    byLink.computeIfAbsent(proc, k -> new ArrayList<>()).add(p);
                     addMachinePattern(machine, p);
                 }
             }
         }
         for (MachineLink proc : processors) {
             for (Pattern p : proc.learnedPatterns()) {
+                byLink.computeIfAbsent(proc, k -> new ArrayList<>()).add(p);
                 addMachinePattern(machine, p);
             }
         }
@@ -70,6 +86,7 @@ final class NetworkRecipes {
                 bulk.computeIfAbsent(out, k -> new ArrayList<>()).add(p);
             }
         }
+        this.machines = MachineKind.group(kinds, byLink);
         this.items = map;
         this.bulk = bulk;
         this.explicit = explicit;

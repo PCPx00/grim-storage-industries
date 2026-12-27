@@ -100,6 +100,17 @@ public class TerminalMenu extends GrimMenu {
     public List<BulkEntry> clientBulk = List.of();
     /** used, capacity for each {@link BulkKind}, in order. */
     public long[] clientBulkStats = new long[BulkKind.values().length * 2];
+    /** Client copy of a machine on the network (or several of the same) and what it makes. */
+    public record Machine(ItemStack icon, net.minecraft.network.chat.Component name, int count, List<net.minecraft.core.BlockPos> where,
+                          java.util.Set<ItemKey> items, java.util.Set<BulkKey> bulk) {
+        /** Tells machines apart between updates. */
+        public String id() {
+            return icon.getItem() + "@" + (where.isEmpty() ? "" : where.get(0).toShortString());
+        }
+    }
+
+    /** Client copy of the network's machines, filled by {@link Payloads.TerminalMachines}. */
+    public List<Machine> clientMachines = List.of();
     /** Client copy of the running crafting jobs, filled by {@link Payloads.TerminalJobs}. */
     public List<Payloads.JobView> clientJobs = List.of();
     /** The last craft preview the server sent. */
@@ -471,6 +482,9 @@ public class TerminalMenu extends GrimMenu {
                 PacketDistributor.sendToPlayer(sp, part);
             }
             PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1], bulkStats));
+            for (Payloads.TerminalMachines part : sync.machines(containerId, net == null ? List.of() : net.machines())) {
+                PacketDistributor.sendToPlayer(sp, part);
+            }
         }
         // running jobs, twice a second while there are any (and once more when the last one ends)
         if (++sinceJobs >= 10) {

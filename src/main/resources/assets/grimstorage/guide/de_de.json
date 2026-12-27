@@ -203,7 +203,16 @@
           "text": [
             "Tippe ins Suchfeld, um zu filtern. Beginne mit `@`, um nach Mod zu suchen, zum Beispiel `@mekanism`. Rechtsklick ins Feld leert es.",
             "Der Knopf daneben ändert die Sortierung: nach Menge, Name, Mod oder **zuletzt hinzugefügt**. **Alt-Klick** auf einen Gegenstand **heftet** ihn oben an.",
-            "Die **Tabs links** filtern nach Art: Erze, Barren, Waffen und Werkzeuge, Rüstung, Nahrung, Mob-Beute, Landwirtschaft, Baublöcke und Sonstiges. Der letzte, **Herstellbar**, zeigt nur, was dein Netzwerk herstellen kann."
+            "Die **Tabs links** filtern nach Art: Erze, Barren, Waffen und Werkzeuge, Rüstung, Nahrung, Mob-Beute, Landwirtschaft, Baublöcke und Sonstiges. Der letzte, **Herstellbar**, zeigt nur, was dein Netzwerk herstellen kann. Wähle dort eine einzelne Maschine, um nur ihre Rezepte zu sehen."
+          ]
+        },
+        {
+          "title": "Maschinen",
+          "text": [
+            "Öffne den Tab **Herstellbar** und drück rechts den Knopf (**Alle Maschinen**) oder klick den Tab noch einmal an. Du bekommst eine **Liste aller Maschinen** in deinem Netzwerk und wie viele Gegenstände jede herstellen kann.",
+            "**Klick eine Maschine an**, um nur zu sehen, was sie herstellen kann, und bestell dort wie immer. **Alle Maschinen** ganz oben zeigt wieder alles.",
+            "Mit dem **Mausrad** über dem Knopf blätterst du durch deine Maschinen. Ein **Rechtsklick** darauf zeigt wieder alle.",
+            "Gleiche Maschinen, die dasselbe herstellen, teilen sich eine Zeile (**×4**). Fahr mit der Maus darüber, um zu sehen, wo sie stehen. Bei offener Liste findet das Suchfeld Maschinen nach Namen."
           ]
         },
         {
@@ -526,7 +535,8 @@
         {
           "title": "Maschinen aus Mods",
           "text": [
-            "Der Maschinenbus lernt Rezepte von **Mekanism** (alle Gegenstandsmaschinen und Fabriken, auch die Reinigungskammer und den Osmiumkompressor), **Create** (Mühlstein), **Ender IO** (SAG-Mühle, Legierungsofen), **Ars Nouveau** (Durchdringungskammer), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** und **Thermal**.",
+            "Der Maschinenbus lernt die Rezepte von Maschinen aus **Mekanism** (und Erweiterungen wie **More Machine**), **Create** (Mühlstein, Becken mit Mixer oder Presse, Depot mit Presse und die Walzwerk-Erweiterung), **Ender IO**, **Applied Energistics 2** und **ExtendedAE**, **Industrial Foregoing**, **Modern** und **Extended Industrialization**, **Oritech**, **Powah**, **Integrated Dynamics**, **EvilCraft**, **Ars Nouveau**, **Mystical Agriculture**, **Productive Bees**, **Farmer's Delight** (Kochtopf), **Actually Additions**, **Iron Furnaces** und **Immersive Engineering**. Auch der normale **Braustand** geht: Lagere Wasserflaschen ein.",
+            "Richte eine Maschine so ein, wie du es von Hand tun würdest. **Pressplatten, Gussformen und gepflanzte Samen** bleiben in der Maschine: Leg eine hinein, und der Bus bietet ihre Rezepte an. Hitze, Drehung, Druck und Laser sind deine Sache, und Maschinen aus Modern Industrialization brauchen ihr eigenes Stromkabel.",
             "Maschinen anderer Mods funktionieren oft auch, wenn der Name der Maschine zu ihren Rezepten passt (ein Brecher bricht).",
             "An Mekanism-Maschinen öffnet er die Seite, die er berührt, selbst. Kein Konfigurator nötig.",
             "**Modpack-Ersteller:** führt `/grimstorage_export_machines` mit JEI und allen Mods aus. Es schreibt `grimstorage_export/grimstorage_machines.json`: jede Maschine, für die JEI ein Rezept zeigt, mit ihren Rezepttypen. Legt die Datei in ein Datenpaket unter `data/grimstorage/grimstorage_machines/`."

@@ -203,7 +203,16 @@
           "text": [
             "Type in the search box to filter. Start with `@` to search by mod, for example `@mekanism`. Right-click the box to clear it.",
             "The button next to it changes the sort: by amount, by name, by mod or **recently added**. **Alt-click** an item to **pin** it to the top.",
-            "The **tabs on the left** filter by type: ores, ingots, weapons and tools, armor, food, mob drops, farming, building blocks and misc. The last one, **Craftable**, shows only what your network can craft."
+            "The **tabs on the left** filter by type: ores, ingots, weapons and tools, armor, food, mob drops, farming, building blocks and misc. The last one, **Craftable**, shows only what your network can craft. Pick a single machine there to see just its recipes."
+          ]
+        },
+        {
+          "title": "Machines",
+          "text": [
+            "Open the **Craftable** tab, then press the button on the right (**All machines**), or click the tab again. You get a **list of every machine** on your network and how many items each can make.",
+            "**Click a machine** to see only what that one can make, and order from there like always. **All machines** at the top of the list shows everything again.",
+            "**Scroll** over the button to go through your machines one by one. **Right-click** it to go back to all of them.",
+            "Machines of the same kind that make the same things share one line (**×4**). Hover it to see where they are. The search box finds machines by name while the list is open."
           ]
         },
         {
@@ -526,7 +535,8 @@
         {
           "title": "Modded machines",
           "text": [
-            "The Machine Bus learns recipes from **Mekanism** (all its item machines and factories, the Purification Chamber and Osmium Compressor too), **Create** (Millstone), **Ender IO** (SAG Mill, Alloy Smelter), **Ars Nouveau** (Imbuement Chamber), **Immersive Engineering**, **Powah**, **Modern Industrialization**, **Oritech**, **Actually Additions**, **Iron Furnaces** and **Thermal**.",
+            "The Machine Bus learns the recipes of machines from **Mekanism** (and add-ons such as **More Machine**), **Create** (Millstone, Basin with a mixer or press, Depot with a press, and the Rolling Mill add-on), **Ender IO**, **Applied Energistics 2** and **ExtendedAE**, **Industrial Foregoing**, **Modern** and **Extended Industrialization**, **Oritech**, **Powah**, **Integrated Dynamics**, **EvilCraft**, **Ars Nouveau**, **Mystical Agriculture**, **Productive Bees**, **Farmer's Delight** (Cooking Pot), **Actually Additions**, **Iron Furnaces** and **Immersive Engineering**. The vanilla **Brewing Stand** works too: keep Water Bottles in storage.",
+            "Set a machine up like you would by hand. **Presses, molds and planted seeds** stay in the machine: put one in and the bus offers its recipes. Heat, rotation, pressure and lasers are up to you, and Modern Industrialization machines need their own power cable.",
             "Other mods' machines often work too when the machine's name matches its recipes (a crusher crushes).",
             "On Mekanism machines it opens the side it touches by itself. No Configurator needed.",
             "**Pack makers:** run `/grimstorage_export_machines` with JEI and every mod installed. It writes `grimstorage_export/grimstorage_machines.json`: every machine JEI shows a recipe on, and its recipe types. Put it in a datapack at `data/grimstorage/grimstorage_machines/`."

@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "productivebees:centrifuge",
+        "productivebees:powered_centrifuge",
+        "productivebees:heated_centrifuge"
+      ],
+      "recipe_types": [
+        "productivebees:centrifuge"
+      ]
+    },
+    {
+      "machines": [
+        "productivebees:bottler"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

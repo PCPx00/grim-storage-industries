@@ -24,6 +24,22 @@
       "recipe_types": [
         "enderio:slicing"
       ]
+    },
+    {
+      "machines": [
+        "enderio:vat"
+      ],
+      "recipe_types": [
+        "enderio:vat_fermenting"
+      ]
+    },
+    {
+      "machines": [
+        "enderio:enchanter",
+        "enderio:soul_binder",
+        "enderio:painting_machine"
+      ],
+      "recipe_types": []
     }
   ]
 }

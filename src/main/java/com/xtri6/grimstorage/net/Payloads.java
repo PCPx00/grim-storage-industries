@@ -15,6 +15,7 @@ import com.xtri6.grimstorage.storage.BulkKind;
 import com.xtri6.grimstorage.storage.ItemKey;
 import com.xtri6.grimstorage.storage.StorageNetwork;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -44,9 +45,10 @@ public final class Payloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("3");
+        PayloadRegistrar r = event.registrar("4");
         r.playToClient(TerminalContents.TYPE, TerminalContents.CODEC, Payloads::onTerminalContents);
         r.playToClient(TerminalPart.TYPE, TerminalPart.CODEC, Payloads::onTerminalPart);
+        r.playToClient(TerminalMachines.TYPE, TerminalMachines.CODEC, Payloads::onTerminalMachines);
         r.playToClient(ControllerStatus.TYPE, ControllerStatus.CODEC, Payloads::onControllerStatus);
         r.playToClient(TerminalJobs.TYPE, TerminalJobs.CODEC, Payloads::onTerminalJobs);
         r.playToClient(AccessInfo.TYPE, AccessInfo.CODEC, Payloads::onAccessInfo);
@@ -139,6 +141,29 @@ public final class Payloads {
                 EntryChange.CODEC.apply(ByteBufCodecs.list()), TerminalPart::changed,
                 ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()), TerminalPart::removed,
                 ByteBufCodecs.BOOL, TerminalPart::clearBulk, BULK.apply(ByteBufCodecs.list()), TerminalPart::bulk, TerminalPart::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** A machine on the network (or {@code count} of the same), and the items it makes by their terminal numbers. */
+    public record MachineView(int icon, Component name, int count, List<BlockPos> where, List<Integer> items, List<BulkKey> bulk) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, MachineView> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MachineView::icon, ComponentSerialization.STREAM_CODEC, MachineView::name,
+                ByteBufCodecs.VAR_INT, MachineView::count,
+                BlockPos.STREAM_CODEC.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()), MachineView::where,
+                ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().apply(ByteBufCodecs.list()), MachineView::items,
+                BulkKey.STREAM_CODEC.apply(ByteBufCodecs.list()), MachineView::bulk, MachineView::new);
+    }
+
+    /** The network's machines, for the Craftable tab. {@code first} starts the list over. */
+    public record TerminalMachines(int containerId, boolean first, List<MachineView> machines) implements CustomPacketPayload {
+        public static final Type<TerminalMachines> TYPE = id("terminal_machines");
+        public static final StreamCodec<RegistryFriendlyByteBuf, TerminalMachines> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, TerminalMachines::containerId, ByteBufCodecs.BOOL, TerminalMachines::first,
+                MachineView.CODEC.apply(ByteBufCodecs.list()), TerminalMachines::machines, TerminalMachines::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -270,6 +295,12 @@ public final class Payloads {
                 m.clientBulkStats = p.bulkStats();
             }
             m.clientRevision++;
+        }
+    }
+
+    private static void onTerminalMachines(TerminalMachines p, IPayloadContext ctx) {
+        if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.clientSync.accept(m, p);
         }
     }
 

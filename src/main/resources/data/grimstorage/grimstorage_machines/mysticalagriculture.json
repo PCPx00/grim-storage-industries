@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "machines": [
+        "mysticalagriculture:seed_reprocessor"
+      ],
+      "recipe_types": [
+        "mysticalagriculture:reprocessor"
+      ]
+    },
+    {
+      "machines": [
+        "mysticalagriculture:enchanter",
+        "mysticalagriculture:soulium_spawner"
+      ],
+      "recipe_types": []
+    }
+  ]
+}

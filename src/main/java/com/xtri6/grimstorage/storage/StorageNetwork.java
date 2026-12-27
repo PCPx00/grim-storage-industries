@@ -270,6 +270,11 @@ public final class StorageNetwork {
         return recipes.explicit();
     }
 
+    /** Every machine that makes something, for the terminal's machine list. */
+    public List<MachineKind> machines() {
+        return recipes.machines();
+    }
+
     public List<Pattern> patternsFor(ItemKey key) {
         return recipes.items().getOrDefault(key, List.of());
     }

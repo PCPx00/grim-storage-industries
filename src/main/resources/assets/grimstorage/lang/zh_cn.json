@@ -493,5 +493,14 @@
   "gui.grimstorage.ghost.missing": "存储中缺少",
   "gui.grimstorage.ghost.craft": "点击即可合成。完成后合成格会自动补上。",
   "gui.grimstorage.ghost.recipe": "按 R 查看制作方法",
-  "gui.grimstorage.ghost.craft_all": "合成缺少的物品（%s）"
+  "gui.grimstorage.ghost.craft_all": "合成缺少的物品（%s）",
+  "gui.grimstorage.machines.all": "所有机器",
+  "gui.grimstorage.machines.no_match": "没有这个名字的机器",
+  "gui.grimstorage.machines.fluids": "%s 种流体或化学品",
+  "gui.grimstorage.machines.makes": "可制作 %s 种物品",
+  "gui.grimstorage.machines.more": "另有 %s 台",
+  "gui.grimstorage.machines.click": "点击查看它能制作什么",
+  "gui.grimstorage.machines.button": "选择一台机器，只看它能制作的东西。滚轮切换，右键显示全部。",
+  "gui.grimstorage.machines.fluid_hint": "作为制作物品的中间步骤",
+  "gui.grimstorage.machines.count": "%s 台机器"
 }

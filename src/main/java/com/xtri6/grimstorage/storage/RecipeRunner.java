@@ -136,6 +136,9 @@ final class RecipeRunner {
                 continue;
             }
             any = true;
+            if (!link.accepts(pattern)) {
+                continue;
+            }
             boolean fits = true;
             for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
                 ItemStack test = in.getKey().toStack((int) Math.min(Integer.MAX_VALUE, in.getValue()));
