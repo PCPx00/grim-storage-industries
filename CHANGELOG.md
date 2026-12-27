@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.17.24
+- Redrew the terminal's side tab icons in full color, so each category is easy to tell apart at a glance.
+
 ## 1.17.23
 - Recipe fill (the + in JEI, EMI or REI): ingredients you don't have now show faded in the terminal's crafting grid
   instead of leaving it empty. Blue ones the network can craft, red ones it can't.

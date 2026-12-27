@@ -464,27 +464,14 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             g.fill(x + 1, y + 2, x + 2, y + TAB_H - 2, t.accent());
         }
         boolean empty = c != ItemCategories.Category.ALL && list.categoryCounts[c.ordinal()] == 0;
-        boolean lit = selected || hover;
-        float alpha = empty && !selected ? 0.35f : 1f;
-        int ix = x + (selected ? 3 : 2);
-        // two layers, tinted to the theme: the shape, and its colored part
-        tabIcon(g, c, 0, lit ? t.text() : mix(t.textDim(), t.text(), 0.25f), alpha, ix, y + 1);
-        tabIcon(g, c, 16, lit || !t.dark() ? t.accent() : mix(t.accentDim(), t.accent(), 0.5f), alpha, ix, y + 1);
+        RenderSystem.enableBlend();
+        g.setColor(1f, 1f, 1f, empty && !selected ? 0.4f : 1f);
+        g.blit(TAB_ICONS, x + (selected ? 3 : 2), y + 1, c.ordinal() * 16, 0, 16, 16, 176, 16);
+        g.setColor(1f, 1f, 1f, 1f);
     }
 
     private static final ResourceLocation TAB_ICONS = ResourceLocation.fromNamespaceAndPath(com.xtri6.grimstorage.GrimStorage.MODID,
             "textures/gui/terminal_tabs.png");
-
-    private static void tabIcon(GuiGraphics g, ItemCategories.Category c, int v, int color, float alpha, int x, int y) {
-        RenderSystem.enableBlend();
-        g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha);
-        g.blit(TAB_ICONS, x, y, c.ordinal() * 16, v, 16, 16, 176, 32);
-        g.setColor(1f, 1f, 1f, 1f);
-    }
-
-    private static int mix(int a, int b, float f) {
-        return net.minecraft.util.FastColor.ARGB32.lerp(f, a, b);
-    }
 
     @Override
     protected boolean hasClickedOutside(double mx, double my, int guiLeft, int guiTop, int button) {
