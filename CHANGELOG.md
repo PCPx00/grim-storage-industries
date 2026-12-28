@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.3
+- The Ores tab's icon is now an ore block.
+
 ## 1.18.2
 - New artwork for the terminal's side tabs, drawn to sit alongside Minecraft's own items.
 
