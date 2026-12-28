@@ -502,5 +502,21 @@
   "gui.grimstorage.machines.click": "点击查看它能制作什么",
   "gui.grimstorage.machines.button": "选择一台机器，只看它能制作的东西。滚轮切换，右键显示全部。",
   "gui.grimstorage.machines.fluid_hint": "作为制作物品的中间步骤",
-  "gui.grimstorage.machines.count": "%s 台机器"
+  "gui.grimstorage.machines.count": "%s 台机器",
+  "gui.grimstorage.uses.title": "能做成什么？",
+  "gui.grimstorage.uses.amount": "使用",
+  "gui.grimstorage.uses.all": "全部",
+  "gui.grimstorage.uses.hint": "点击一项使用上面的数量。“全部”会用掉所有库存。",
+  "gui.grimstorage.uses.empty": "这个网络里没有东西用到它。配方卡和接了机器总线的机器会显示在这里。",
+  "gui.grimstorage.uses.takes": "每次用 %s",
+  "gui.grimstorage.uses.each": "每次需要：",
+  "gui.grimstorage.uses.too_few": "至少需要 %s 个",
+  "gui.grimstorage.uses.short": "缺少另一种材料",
+  "gui.grimstorage.uses.all_now": "点击全部用掉：约 %s 个",
+  "gui.grimstorage.uses.makes_rest": "点击全部用掉，缺的会先制作",
+  "gui.grimstorage.uses.click": "点击制作约 %s 个",
+  "gui.grimstorage.uses.open": "中键或 U：能做成什么",
+  "gui.grimstorage.uses.open_ctrl": "Ctrl+点击或 U：能做成什么",
+  "message.grimstorage.uses.gone": "这个配方已经不在网络里了",
+  "message.grimstorage.uses.none": "空闲的 %s 不够：需要 %s 个，空闲 %s 个。其余的可能正被任务使用。"
 }

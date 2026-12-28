@@ -502,5 +502,21 @@
   "gui.grimstorage.machines.click": "Klicken, um zu sehen, was sie herstellt",
   "gui.grimstorage.machines.button": "Wähle eine Maschine, um nur ihre Rezepte zu sehen. Mausrad blättert durch, Rechtsklick zeigt alle.",
   "gui.grimstorage.machines.fluid_hint": "Wird als Zwischenschritt für einen Gegenstand hergestellt",
-  "gui.grimstorage.machines.count": "%s Maschinen"
+  "gui.grimstorage.machines.count": "%s Maschinen",
+  "gui.grimstorage.uses.title": "Was wird daraus?",
+  "gui.grimstorage.uses.amount": "Nimm",
+  "gui.grimstorage.uses.all": "Alles",
+  "gui.grimstorage.uses.hint": "Klick eins an, um die Menge oben zu nehmen. Alles nimmt den ganzen Vorrat.",
+  "gui.grimstorage.uses.empty": "Nichts in diesem Netzwerk braucht diesen Gegenstand. Rezeptkarten und Maschinen mit Maschinenbus erscheinen hier.",
+  "gui.grimstorage.uses.takes": "braucht %s",
+  "gui.grimstorage.uses.each": "Braucht jedes Mal:",
+  "gui.grimstorage.uses.too_few": "Braucht mindestens %s",
+  "gui.grimstorage.uses.short": "Eine andere Zutat fehlt",
+  "gui.grimstorage.uses.all_now": "Klicken, um alles zu nehmen: etwa %s",
+  "gui.grimstorage.uses.makes_rest": "Klicken, um alles zu nehmen; der Rest wird zuerst hergestellt",
+  "gui.grimstorage.uses.click": "Klicken, um etwa %s herzustellen",
+  "gui.grimstorage.uses.open": "Mittelklick oder U: was daraus wird",
+  "gui.grimstorage.uses.open_ctrl": "Strg-Klick oder U: was daraus wird",
+  "message.grimstorage.uses.gone": "Dieses Rezept ist nicht mehr im Netzwerk",
+  "message.grimstorage.uses.none": "Nicht genug freies %s: es braucht %s, frei sind %s. Laufende Aufträge brauchen vielleicht den Rest."
 }

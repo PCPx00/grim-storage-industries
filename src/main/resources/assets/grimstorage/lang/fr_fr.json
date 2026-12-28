@@ -502,5 +502,21 @@
   "gui.grimstorage.machines.click": "Cliquez pour voir ce qu'elle fabrique",
   "gui.grimstorage.machines.button": "Choisissez une machine pour ne voir que ce qu'elle fabrique. Molette pour les parcourir, clic droit pour toutes.",
   "gui.grimstorage.machines.fluid_hint": "Fabriqué comme étape vers un objet",
-  "gui.grimstorage.machines.count": "%s machines"
+  "gui.grimstorage.machines.count": "%s machines",
+  "gui.grimstorage.uses.title": "Que peut-on en faire ?",
+  "gui.grimstorage.uses.amount": "Utiliser",
+  "gui.grimstorage.uses.all": "Tout",
+  "gui.grimstorage.uses.hint": "Cliquez sur une recette pour utiliser la quantité ci-dessus. Tout utilise l'ensemble du stock.",
+  "gui.grimstorage.uses.empty": "Rien sur ce réseau n'utilise cet objet. Les cartes de recette et les machines avec un bus de machine apparaissent ici.",
+  "gui.grimstorage.uses.takes": "en prend %s",
+  "gui.grimstorage.uses.each": "À chaque fois :",
+  "gui.grimstorage.uses.too_few": "Il en faut au moins %s",
+  "gui.grimstorage.uses.short": "Il manque un autre ingrédient",
+  "gui.grimstorage.uses.all_now": "Cliquez pour tout utiliser : environ %s",
+  "gui.grimstorage.uses.makes_rest": "Cliquez pour tout utiliser, en fabriquant d'abord le reste",
+  "gui.grimstorage.uses.click": "Cliquez pour en faire environ %s",
+  "gui.grimstorage.uses.open": "Clic molette ou U : ce qu'on peut en faire",
+  "gui.grimstorage.uses.open_ctrl": "Ctrl-clic ou U : ce qu'on peut en faire",
+  "message.grimstorage.uses.gone": "Cette recette n'est plus sur le réseau",
+  "message.grimstorage.uses.none": "Pas assez de %s libre : il en faut %s, %s sont libres. Les tâches en cours utilisent peut-être le reste."
 }

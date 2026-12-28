@@ -47,6 +47,31 @@ final class CraftingQueue {
         return plan;
     }
 
+    /** Starts a plan for one exact recipe. */
+    void start(CraftingPlanner.Plan plan, ItemKey target, long amount, String source) {
+        if (plan.ok() && canStartJob(source)) {
+            jobs.add(new CraftingJob(target, amount, source, plan));
+            sortJobs();
+        }
+    }
+
+    /** How many of an item running jobs will still take out of storage (less what they make of it themselves). */
+    long pendingUse(ItemKey key) {
+        long all = 0;
+        for (CraftingJob j : jobs) {
+            long n = 0;
+            for (CraftingJob.StepState s : j.steps()) {
+                Pattern p = s.pattern();
+                if (p != null) {
+                    n += s.remaining() * p.inputs().getOrDefault(key, 0L);
+                    n -= (s.remaining() + s.inMachines()) * p.outputs().getOrDefault(key, 0L);
+                }
+            }
+            all += Math.max(0, n);
+        }
+        return all;
+    }
+
     boolean canStartJob() {
         return jobs.size() < com.xtri6.grimstorage.ServerConfig.maxJobs();
     }

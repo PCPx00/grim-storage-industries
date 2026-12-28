@@ -45,7 +45,7 @@ public final class Payloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar r = event.registrar("4");
+        PayloadRegistrar r = event.registrar("5");
         r.playToClient(TerminalContents.TYPE, TerminalContents.CODEC, Payloads::onTerminalContents);
         r.playToClient(TerminalPart.TYPE, TerminalPart.CODEC, Payloads::onTerminalPart);
         r.playToClient(TerminalMachines.TYPE, TerminalMachines.CODEC, Payloads::onTerminalMachines);
@@ -53,6 +53,9 @@ public final class Payloads {
         r.playToClient(TerminalJobs.TYPE, TerminalJobs.CODEC, Payloads::onTerminalJobs);
         r.playToClient(AccessInfo.TYPE, AccessInfo.CODEC, Payloads::onAccessInfo);
         r.playToClient(Preview.TYPE, Preview.CODEC, Payloads::onPreview);
+        r.playToClient(Uses.TYPE, Uses.CODEC, Payloads::onUses);
+        r.playToServer(UsesRequest.TYPE, UsesRequest.CODEC, Payloads::onUsesRequest);
+        r.playToServer(UseCraft.TYPE, UseCraft.CODEC, Payloads::onUseCraft);
         r.playToClient(CraftAlert.TYPE, CraftAlert.CODEC, Payloads::onCraftAlert);
         r.playToServer(PreviewRequest.TYPE, PreviewRequest.CODEC, Payloads::onPreviewRequest);
         r.playToServer(AccessEdit.TYPE, AccessEdit.CODEC, Payloads::onAccessEdit);
@@ -519,6 +522,89 @@ public final class Payloads {
         @Override
         public Type<? extends CustomPacketPayload> type() {
             return TYPE;
+        }
+    }
+
+    /** Asks what the network can make out of an item. */
+    public record UsesRequest(int containerId, ItemStack key) implements CustomPacketPayload {
+        public static final Type<UsesRequest> TYPE = id("uses_request");
+        public static final StreamCodec<RegistryFriendlyByteBuf, UsesRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, UsesRequest::containerId, ItemStack.STREAM_CODEC, UsesRequest::key, UsesRequest::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /**
+     * One recipe that takes the item. {@code made} is what a run makes, the main thing first; {@code other} is what
+     * else it takes (a fluid or chemical has an empty item and its name in {@code by}); {@code runs} is how often
+     * storage covers it now.
+     */
+    public record UseView(Component machine, ItemStack machineIcon, int machines, long perRun, long runs, boolean ready,
+                          List<PreviewLine> made, List<PreviewLine> other) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, UseView> CODEC = StreamCodec.of(
+                (buf, u) -> {
+                    ComponentSerialization.STREAM_CODEC.encode(buf, u.machine);
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, u.machineIcon);
+                    buf.writeVarInt(u.machines);
+                    buf.writeVarLong(u.perRun);
+                    buf.writeVarLong(u.runs);
+                    buf.writeBoolean(u.ready);
+                    PreviewLine.CODEC.apply(ByteBufCodecs.list()).encode(buf, u.made);
+                    PreviewLine.CODEC.apply(ByteBufCodecs.list()).encode(buf, u.other);
+                },
+                buf -> new UseView(ComponentSerialization.STREAM_CODEC.decode(buf), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(),
+                        buf.readVarLong(), buf.readVarLong(), buf.readBoolean(), PreviewLine.CODEC.apply(ByteBufCodecs.list()).decode(buf),
+                        PreviewLine.CODEC.apply(ByteBufCodecs.list()).decode(buf)));
+    }
+
+    /** What the network can make out of an item. {@code list} names this answer when one of its lines is ordered. */
+    public record Uses(int containerId, int list, long free, int total, List<UseView> uses) implements CustomPacketPayload {
+        public static final Type<Uses> TYPE = id("uses");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Uses> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Uses::containerId, ByteBufCodecs.VAR_INT, Uses::list, ByteBufCodecs.VAR_LONG, Uses::free,
+                ByteBufCodecs.VAR_INT, Uses::total, UseView.CODEC.apply(ByteBufCodecs.list()), Uses::uses, Uses::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Orders one line of a {@link Uses} answer, using up {@code amount} of the item (0: all there is). */
+    public record UseCraft(int containerId, int list, int line, int amount) implements CustomPacketPayload {
+        public static final Type<UseCraft> TYPE = id("use_craft");
+        public static final StreamCodec<RegistryFriendlyByteBuf, UseCraft> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, UseCraft::containerId, ByteBufCodecs.VAR_INT, UseCraft::list, ByteBufCodecs.VAR_INT, UseCraft::line,
+                ByteBufCodecs.VAR_INT, UseCraft::amount, UseCraft::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static void onUsesRequest(UsesRequest p, IPayloadContext ctx) {
+        ItemKey key = ItemKey.of(p.key());
+        if (key != null && ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            Uses uses = m.uses(key);
+            if (uses != null) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, uses);
+            }
+        }
+    }
+
+    private static void onUses(Uses p, IPayloadContext ctx) {
+        if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.clientUses = p;
+        }
+    }
+
+    private static void onUseCraft(UseCraft p, IPayloadContext ctx) {
+        if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.handleUseCraft(sp, p.list(), p.line(), p.amount());
         }
     }
 

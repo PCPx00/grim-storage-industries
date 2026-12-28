@@ -116,6 +116,16 @@ public class TerminalMenu extends GrimMenu {
     /** The last craft preview the server sent. */
     @Nullable
     public Payloads.Preview clientPreview;
+    /** The last answer to "what can this make?". */
+    @Nullable
+    public Payloads.Uses clientUses;
+    /** Server: the item and recipes of the last {@link Payloads.Uses} sent. */
+    @Nullable
+    private ItemKey usesKey;
+    private List<com.xtri6.grimstorage.storage.ItemUses.Use> usesSent = List.of();
+    private int usesList;
+    /** Most recipes one answer lists. */
+    private static final int MAX_USES = 200;
     /** The recipe last filled in from a recipe viewer: what each grid slot takes. Null when there is none. */
     @Nullable
     public List<List<ItemStack>> clientWanted;
@@ -425,6 +435,91 @@ public class TerminalMenu extends GrimMenu {
                 (int) Math.min(Integer.MAX_VALUE, seconds));
     }
 
+    /** What the network can make out of an item, for the "What can it make?" window. */
+    @Nullable
+    public Payloads.Uses uses(ItemKey key) {
+        StorageNetwork net = net();
+        if (net == null) {
+            return null;
+        }
+        List<com.xtri6.grimstorage.storage.ItemUses.Use> all = com.xtri6.grimstorage.storage.ItemUses.find(net, key);
+        usesKey = key;
+        usesSent = limit(all, MAX_USES);
+        usesList++;
+        List<Payloads.UseView> views = new ArrayList<>();
+        for (com.xtri6.grimstorage.storage.ItemUses.Use u : usesSent) {
+            com.xtri6.grimstorage.storage.Pattern p = u.pattern();
+            Component machine = Component.translatable("gui.grimstorage.jobs.machine");
+            ItemStack icon = ItemStack.EMPTY;
+            int machines = 0;
+            if (p.kind() == com.xtri6.grimstorage.storage.Pattern.Kind.CRAFTING) {
+                machine = Registration.ASSEMBLER.get().getName();
+                icon = new ItemStack(Registration.ASSEMBLER.get());
+                machines = 1;
+            } else {
+                for (com.xtri6.grimstorage.storage.MachineLink link : p.machines()) {
+                    if (!link.linkRemoved() && machines++ == 0) {
+                        machine = link.machineName();
+                        icon = link.machineIcon();
+                    }
+                }
+            }
+            List<Payloads.PreviewLine> made = new ArrayList<>();
+            p.outputs().forEach((k, n) -> made.add(new Payloads.PreviewLine(k.toStack(1), n, Component.empty())));
+            p.bulkOutputs().forEach((k, n) -> made.add(new Payloads.PreviewLine(
+                    made.isEmpty() ? com.xtri6.grimstorage.storage.ItemUses.target(p).toStack(1) : ItemStack.EMPTY, n, bulkName(k))));
+            List<Payloads.PreviewLine> other = new ArrayList<>();
+            p.inputs().forEach((k, n) -> {
+                if (!k.equals(key)) {
+                    other.add(new Payloads.PreviewLine(k.toStack(1), n, Component.empty()));
+                }
+            });
+            p.bulkInputs().forEach((k, n) -> other.add(new Payloads.PreviewLine(ItemStack.EMPTY, n, bulkName(k))));
+            views.add(new Payloads.UseView(machine, icon, machines, u.perRun(), u.runs(), u.ready(), limit(made, 8), limit(other, 12)));
+        }
+        return new Payloads.Uses(containerId, usesList, com.xtri6.grimstorage.storage.ItemUses.free(net, key), all.size(), views);
+    }
+
+    private static Component bulkName(com.xtri6.grimstorage.storage.BulkKey k) {
+        return k.name().copy().append(k.kind() == BulkKind.SOURCE ? "" : " (mB)");
+    }
+
+    /** Server: a line of the last {@link #uses} answer was ordered, for {@code amount} of the item (0: all of it). */
+    public void handleUseCraft(ServerPlayer sp, int list, int line, int amount) {
+        StorageNetwork net = net();
+        if (net == null || usesKey == null || list != usesList || line < 0 || line >= usesSent.size() || amount < 0 || !mayStart(sp, net)) {
+            return;
+        }
+        ItemKey key = usesKey;
+        com.xtri6.grimstorage.storage.Pattern wanted = usesSent.get(line).root();
+        // look it up again: the machine may be gone, or storage changed, since the list was sent
+        com.xtri6.grimstorage.storage.ItemUses.Use use = null;
+        for (com.xtri6.grimstorage.storage.ItemUses.Use u : com.xtri6.grimstorage.storage.ItemUses.find(net, key)) {
+            if (u.root().sameRecipe(wanted)) {
+                use = u;
+                break;
+            }
+        }
+        if (use == null) {
+            sp.displayClientMessage(Component.translatable("message.grimstorage.uses.gone").withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        long free = com.xtri6.grimstorage.storage.ItemUses.free(net, key);
+        if (free < use.perRun()) {
+            sp.displayClientMessage(Component.translatable("message.grimstorage.uses.none", key.stack().getHoverName(), Fmt.big(use.perRun()),
+                    Fmt.big(free)).withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        long runs = amount == 0 ? com.xtri6.grimstorage.storage.ItemUses.most(net, use, key)
+                : Math.min(com.xtri6.grimstorage.storage.ItemUses.MAX_RUNS, Math.min(free, amount) / use.perRun());
+        runs = Math.max(1, runs);
+        CraftingPlanner.Plan plan = CraftingPlanner.plan(net, use.pattern(), runs);
+        ItemKey target = com.xtri6.grimstorage.storage.ItemUses.target(use.pattern());
+        long makes = use.pattern().primaryAmount() * runs;
+        net.start(plan, target, makes, sp.getGameProfile().getName());
+        tellPlan(sp, net, plan, target, makes);
+    }
+
     private static <T> List<T> limit(List<T> list, int max) {
         return list.size() <= max ? list : new ArrayList<>(list.subList(0, max));
     }
@@ -727,19 +822,29 @@ public class TerminalMenu extends GrimMenu {
     /** Server: the player asked for something to be crafted. */
     public void handleCraft(ServerPlayer sp, ItemKey key, int amount) {
         StorageNetwork net = net();
-        if (net == null || amount <= 0) {
+        if (net == null || amount <= 0 || !mayStart(sp, net)) {
             return;
         }
+        CraftingPlanner.Plan plan = net.request(key, Math.min(amount, 1_000_000), sp.getGameProfile().getName());
+        tellPlan(sp, net, plan, key, amount);
+    }
+
+    /** Room for another job? If not, the player is told why. */
+    private static boolean mayStart(ServerPlayer sp, StorageNetwork net) {
         if (!net.canStartJob()) {
             sp.displayClientMessage(Component.translatable("message.grimstorage.craft.busy").withStyle(ChatFormatting.RED), false);
-            return;
+            return false;
         }
         if (!net.canStartJob(sp.getGameProfile().getName())) {
             sp.displayClientMessage(Component.translatable("message.grimstorage.craft.your_limit",
                     com.xtri6.grimstorage.ServerConfig.maxJobsPerPlayer()).withStyle(ChatFormatting.RED), false);
-            return;
+            return false;
         }
-        CraftingPlanner.Plan plan = net.request(key, Math.min(amount, 1_000_000), sp.getGameProfile().getName());
+        return true;
+    }
+
+    /** Tells the player their job started, or what is missing. */
+    private static void tellPlan(ServerPlayer sp, StorageNetwork net, CraftingPlanner.Plan plan, ItemKey key, long amount) {
         if (plan.ok()) {
             sp.displayClientMessage(Component.translatable("message.grimstorage.craft.started", Fmt.big(amount), key.stack().getHoverName())
                     .withStyle(ChatFormatting.AQUA), true);

@@ -216,6 +216,15 @@
           ]
         },
         {
+          "title": "O que dá para fazer?",
+          "text": [
+            "**Clique do meio** em um item guardado, ou aperte **U** sobre ele, para ver **tudo em que sua rede pode transformá-lo**: ferro bruto pode dar um lingote na fornalha e pó no triturador. **Ctrl-clique** também funciona em itens que a rede não fabrica.",
+            "Cada linha mostra o resultado, a máquina que o faz e o que mais ele gasta. **Clique em uma linha** para usar a quantidade digitada no topo.",
+            "**Tudo** gasta tudo o que você tem daquele item. Se outro ingrediente acabar antes, ele faz o máximo que der.",
+            "O pedido usa **exatamente a receita escolhida**, e o que os trabalhos em andamento ainda precisam fica guardado. Falta algo nas linhas em vermelho; passe o mouse para ver o que elas gastam."
+          ]
+        },
+        {
           "title": "Grade de fabricação",
           "text": [
             "O terminal tem sua própria grade 3x3 à direita. Coloque os ingredientes e pegue o resultado.",

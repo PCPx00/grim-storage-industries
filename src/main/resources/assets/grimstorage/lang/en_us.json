@@ -502,5 +502,21 @@
   "gui.grimstorage.machines.click": "Click to see what it can make",
   "gui.grimstorage.machines.button": "Pick a machine to see only what it can make. Scroll to go through them, right-click for all.",
   "gui.grimstorage.machines.fluid_hint": "Made as a step on the way to an item",
-  "gui.grimstorage.machines.count": "%s machines"
+  "gui.grimstorage.machines.count": "%s machines",
+  "gui.grimstorage.uses.title": "What can it make?",
+  "gui.grimstorage.uses.amount": "Use",
+  "gui.grimstorage.uses.all": "Add all",
+  "gui.grimstorage.uses.hint": "Click one to use the amount above. Add all uses everything you have.",
+  "gui.grimstorage.uses.empty": "Nothing on this network takes this item. Recipe Cards and machines with a Machine Bus show up here.",
+  "gui.grimstorage.uses.takes": "uses %s",
+  "gui.grimstorage.uses.each": "Each time it takes:",
+  "gui.grimstorage.uses.too_few": "Needs at least %s",
+  "gui.grimstorage.uses.short": "Missing something else it needs",
+  "gui.grimstorage.uses.all_now": "Click to use it all: about %s",
+  "gui.grimstorage.uses.makes_rest": "Click to use it all, making the rest first",
+  "gui.grimstorage.uses.click": "Click to make about %s",
+  "gui.grimstorage.uses.open": "Middle-click or U: what it can make",
+  "gui.grimstorage.uses.open_ctrl": "Ctrl-click or U: what it can make",
+  "message.grimstorage.uses.gone": "That recipe isn't on the network any more",
+  "message.grimstorage.uses.none": "Not enough free %s: it takes %s, and %s are free. Running jobs may be using the rest."
 }

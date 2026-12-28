@@ -216,6 +216,15 @@
           ]
         },
         {
+          "title": "What can it make?",
+          "text": [
+            "**Middle-click** an item in storage, or press **U** over it, to see **everything your network can turn it into**: raw iron might show an ingot from a furnace and dust from a crusher. **Ctrl-click** works too on items the network can't craft.",
+            "Each line shows the result, the machine that makes it, and anything else it takes. **Click a line** to use the amount typed at the top.",
+            "**Add all** uses up everything you have of that item. If another ingredient runs out first, it makes as many as it can.",
+            "The order goes to **exactly the recipe you picked**, and items that running jobs still need are left alone. Lines in red are missing something; hover them to see what they take."
+          ]
+        },
+        {
           "title": "Crafting grid",
           "text": [
             "The terminal has its own 3x3 crafting grid on the right. Put ingredients in and take the result.",

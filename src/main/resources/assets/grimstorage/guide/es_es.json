@@ -216,6 +216,15 @@
           ]
         },
         {
+          "title": "¿Qué se puede hacer?",
+          "text": [
+            "Haz **clic central** en un objeto guardado, o pulsa **U** sobre él, para ver **todo en lo que tu red puede convertirlo**: el hierro en bruto puede dar un lingote en un horno y polvo en una trituradora. **Ctrl-clic** también sirve con objetos que la red no fabrica.",
+            "Cada línea muestra el resultado, la máquina que lo hace y qué más gasta. **Haz clic en una línea** para usar la cantidad escrita arriba.",
+            "**Todo** gasta cuanto tengas de ese objeto. Si antes se acaba otro ingrediente, hace todos los que pueda.",
+            "El pedido usa **exactamente la receta que elegiste**, y no toca lo que aún necesitan los trabajos en marcha. A las líneas en rojo les falta algo; pasa el ratón por encima para ver qué gastan."
+          ]
+        },
+        {
           "title": "Cuadrícula de fabricación",
           "text": [
             "El terminal tiene su propia cuadrícula de 3x3 a la derecha. Pon los ingredientes y coge el resultado.",

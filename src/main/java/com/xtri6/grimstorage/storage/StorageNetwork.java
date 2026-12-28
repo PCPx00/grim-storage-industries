@@ -794,6 +794,23 @@ public final class StorageNetwork {
         return queue.craftingAmount(key);
     }
 
+    /** Starts a plan for one exact recipe (see {@link ItemUses}). */
+    public void start(CraftingPlanner.Plan plan, ItemKey target, long amount, String source) {
+        queue.start(plan, target, amount, source);
+    }
+
+    /** How many of an item running jobs will still take out of storage. */
+    public long pendingUse(ItemKey key) {
+        return queue.pendingUse(key);
+    }
+
+    /** Every recipe on the network, by what it makes (one that makes several things is in several lists). */
+    List<List<Pattern>> allPatterns() {
+        List<List<Pattern>> all = new java.util.ArrayList<>(recipes.items().values());
+        all.addAll(recipes.bulk().values());
+        return all;
+    }
+
     public CraftingPlanner.Plan plan(ItemKey key, long amount) {
         return CraftingPlanner.plan(this, key, amount);
     }

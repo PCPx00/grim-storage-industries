@@ -216,6 +216,15 @@
           ]
         },
         {
+          "title": "Que peut-on en faire ?",
+          "text": [
+            "**Clic molette** sur un objet stocké, ou **U** en le survolant, pour voir **tout ce que votre réseau peut en faire** : le fer brut peut donner un lingot au four et de la poudre au broyeur. **Ctrl-clic** marche aussi sur les objets que le réseau ne fabrique pas.",
+            "Chaque ligne montre le résultat, la machine qui le fait et ce qu'il faut en plus. **Cliquez sur une ligne** pour utiliser la quantité tapée en haut.",
+            "**Tout** utilise l'ensemble du stock de cet objet. Si un autre ingrédient manque avant, il en fait autant que possible.",
+            "La commande suit **exactement la recette choisie**, et ce dont les tâches en cours ont encore besoin n'est pas touché. Il manque quelque chose aux lignes en rouge ; survolez-les pour voir ce qu'elles prennent."
+          ]
+        },
+        {
           "title": "Grille de fabrication",
           "text": [
             "Le terminal a sa propre grille 3x3 à droite. Mettez les ingrédients et prenez le résultat.",

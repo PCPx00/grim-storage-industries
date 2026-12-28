@@ -68,13 +68,24 @@ public final class CraftingPlanner {
     public static Plan plan(StorageNetwork network, ItemKey key, long amount) {
         CraftingPlanner planner = new CraftingPlanner(network);
         planner.craft(key, amount);
+        return planner.finish();
+    }
+
+    /** Plans {@code times} runs of one exact recipe, whatever other ways there are to make the same thing. */
+    public static Plan plan(StorageNetwork network, Pattern pattern, long times) {
+        CraftingPlanner planner = new CraftingPlanner(network);
+        planner.run(pattern, pattern.primaryKey(), times, pattern.primaryAmount() * times);
+        return planner.finish();
+    }
+
+    private Plan finish() {
         network.contents().forEach((k, had) -> {
-            long left = planner.available.getOrDefault(k, 0L);
+            long left = available.getOrDefault(k, 0L);
             if (left < had) {
-                planner.plan.used.put(k, had - left);
+                plan.used.put(k, had - left);
             }
         });
-        return planner.plan;
+        return plan;
     }
 
     /**

@@ -39,7 +39,8 @@ import org.lwjgl.glfw.GLFW;
  * items, each resource and the crafting jobs. The gear opens settings (JEI search sync, search focus and memory, size).
  *
  * Click an item to take a stack, right-click for half, shift-click to send it to your inventory, click with
- * an item held to store it. Craftable items show "Craft": click (or ctrl/middle-click) to order a craft.
+ * an item held to store it. Craftable items show "Craft": click (or ctrl-click) to order a craft.
+ * Middle-click a stored item to see everything it can be made into.
  */
 public class TerminalScreen extends GrimScreen<TerminalMenu> {
     private static final int W = 272;
@@ -101,6 +102,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     private final TerminalMachineList machines;
     private GrimButton machineButton;
     private TerminalCraftPopup craft;
+    private TerminalUsesPopup uses;
     final TerminalGhosts ghosts;
     private GrimButton craftMissing;
     private TerminalSettings settings;
@@ -151,7 +153,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         search.setHint(Component.translatable("gui.grimstorage.search.hint").withColor(t.textFaint()));
         search.setValue(seenSearch);
         addRenderableWidget(search);
-        if (ClientConfig.focusSearch() && (craft == null || !craft.isOpen()) && !settingsOpen) {
+        if (ClientConfig.focusSearch() && (craft == null || !popupOpen()) && !settingsOpen) {
             search.setFocused(true);
             setFocused(search);
         }
@@ -191,6 +193,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         updateMachineButton();
         if (craft == null) {
             craft = new TerminalCraftPopup(this);
+            uses = new TerminalUsesPopup(this);
         }
         refresh();
     }
@@ -246,6 +249,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         settingsOpen = !settingsOpen;
         if (settingsOpen) {
             craft.close();
+            uses.close();
             search.setFocused(false);
         }
     }
@@ -678,7 +682,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 } else {
                     Ui.cornerText(g, font, Component.translatable("gui.grimstorage.craft.short").getString(), x + 17, y + 16, t.accent(), 0.5f);
                 }
-                if (!craft.isOpen() && mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17) {
+                if (!popupOpen() && mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17) {
                     hovered = e;
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 310);
@@ -700,12 +704,14 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             settings.render(g, t, mouseX, mouseY, partialTick);
             return;
         }
-        TerminalMenu.Entry ghost = craft.isOpen() ? null : ghosts.at(mouseX, mouseY);
+        TerminalMenu.Entry ghost = popupOpen() ? null : ghosts.at(mouseX, mouseY);
         hoverEntry = ghost != null ? ghost : hovered;
-        ItemCategories.Category tab = !craft.isOpen() ? tabAt(mouseX, mouseY) : null;
-        int top = !craft.isOpen() ? topAt(mouseX, mouseY) : -1;
+        ItemCategories.Category tab = !popupOpen() ? tabAt(mouseX, mouseY) : null;
+        int top = !popupOpen() ? topAt(mouseX, mouseY) : -1;
         if (craft.isOpen()) {
             craft.render(g, t, mouseX, mouseY, partialTick);
+        } else if (uses.isOpen()) {
+            uses.render(g, t, mouseX, mouseY, partialTick);
         } else if (top >= 0) {
             g.renderTooltip(font, topName(top), mouseX, mouseY);
         } else if (bulkHovered != null) {
@@ -744,6 +750,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             lines.add(Component.translatable("gui.grimstorage.terminal.stored", Fmt.big(hovered.count())).withStyle(ChatFormatting.GRAY));
             if (hovered.craftable()) {
                 lines.add(Component.translatable(hovered.count() > 0 ? "gui.grimstorage.terminal.craft_more" : "gui.grimstorage.terminal.craft_click")
+                        .withStyle(ChatFormatting.AQUA));
+            }
+            if (hovered.count() > 0) {
+                lines.add(Component.translatable(hovered.craftable() ? "gui.grimstorage.uses.open" : "gui.grimstorage.uses.open_ctrl")
                         .withStyle(ChatFormatting.AQUA));
             }
             boolean pinned = ClientConfig.pinned().contains(BuiltInRegistries.ITEM.getKey(hovered.key().item()).toString());
@@ -803,6 +813,16 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
 
     // ------------------------------------------------------------------ input
 
+    /** One of the windows over the terminal is open. */
+    private boolean popupOpen() {
+        return craft.isOpen() || uses.isOpen();
+    }
+
+    private void openUses(TerminalMenu.Entry e) {
+        search.setFocused(false);
+        uses.open(e);
+    }
+
     private void openCraft(TerminalMenu.Entry e) {
         search.setFocused(false);
         craft.open(e, 1);
@@ -822,6 +842,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         }
         if (craft.isOpen()) {
             craft.mouseClicked(mx, my, button);
+            return true;
+        }
+        if (uses.isOpen()) {
+            uses.mouseClicked(mx, my, button);
             return true;
         }
         TerminalMenu.Entry ghost = ghosts.at(mx, my);
@@ -971,9 +995,11 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 refresh();
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 1.2f));
             } else if (e != null && (e.count() > 0 || e.craftable())) {
-                boolean wantsCraft = e.craftable() && (e.count() == 0 || hasControlDown() || button == 2);
+                boolean wantsCraft = e.craftable() && (e.count() == 0 || hasControlDown() && button != 2);
                 if (wantsCraft) {
                     openCraft(e);
+                } else if (button == 2 || hasControlDown()) {
+                    openUses(e);
                 } else if (hasShiftDown()) {
                     send(e, TerminalMenu.EXTRACT_TO_INVENTORY);
                 } else if (button == 1) {
@@ -1020,6 +1046,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             craft.mouseScrolled(sy);
             return true;
         }
+        if (uses.isOpen()) {
+            uses.mouseScrolled(sy);
+            return true;
+        }
         if (settingsOpen) {
             return true;
         }
@@ -1057,6 +1087,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             craft.keyPressed(key, scan, mods);
             return true;
         }
+        if (uses.isOpen()) {
+            uses.keyPressed(key, scan, mods);
+            return true;
+        }
         if (search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
             search.keyPressed(key, scan, mods);
             return true;
@@ -1066,6 +1100,11 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             ViewerShow.show(hoverEntry.key().stack());
             return true;
         }
+        // U over an item: what the network can make out of it
+        if (key == GLFW.GLFW_KEY_U && hoverEntry != null && hoverEntry.count() > 0 && menu.getCarried().isEmpty()) {
+            openUses(hoverEntry);
+            return true;
+        }
         return super.keyPressed(key, scan, mods);
     }
 
@@ -1073,6 +1112,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     public boolean charTyped(char c, int mods) {
         if (craft.isOpen()) {
             return craft.charTyped(c, mods);
+        }
+        if (uses.isOpen()) {
+            return uses.charTyped(c, mods);
         }
         return super.charTyped(c, mods);
     }

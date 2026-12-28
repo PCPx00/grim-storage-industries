@@ -216,6 +216,15 @@
           ]
         },
         {
+          "title": "Was wird daraus?",
+          "text": [
+            "**Mittelklick** auf einen gelagerten Gegenstand, oder **U** darüber drücken, zeigt **alles, was dein Netzwerk daraus machen kann**: Roheisen wird vielleicht im Ofen zum Barren und im Brecher zu Staub. Bei Gegenständen, die das Netzwerk nicht herstellen kann, geht auch **Strg-Klick**.",
+            "Jede Zeile zeigt das Ergebnis, die Maschine dafür und was sonst noch nötig ist. **Klick eine Zeile an**, um die oben eingetippte Menge zu nehmen.",
+            "**Alles** verbraucht den ganzen Vorrat dieses Gegenstands. Geht vorher eine andere Zutat aus, wird so viel wie möglich gemacht.",
+            "Der Auftrag nimmt **genau das gewählte Rezept**, und was laufende Aufträge noch brauchen, bleibt liegen. Bei roten Zeilen fehlt etwas; fahr mit der Maus darüber, um zu sehen, was sie brauchen."
+          ]
+        },
+        {
           "title": "Herstellungsraster",
           "text": [
             "Das Terminal hat rechts sein eigenes 3x3-Herstellungsraster. Leg Zutaten hinein und nimm das Ergebnis.",

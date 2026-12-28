@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.19.0
+**What can it make?**
+- Middle-click a stored item in the terminal, or press U over it, to see everything your network can turn it into: every
+  Recipe Card and every machine with a Machine Bus that takes it. Ctrl-click works too on items the network can't craft.
+- Click a line to run exactly that recipe with the amount you type, or press **Add all** to use up everything you have.
+  If another ingredient runs out first, it makes as many as it can.
+- Items that running jobs still need are left out, so pressing Add all twice doesn't order the same items twice.
+- Middle-clicking a stored item used to open "How many?" on craftable items. Ctrl-click still does that.
+- Servers and players both need this version.
+
 ## 1.18.3
 - The Ores tab's icon is now an ore block.
 

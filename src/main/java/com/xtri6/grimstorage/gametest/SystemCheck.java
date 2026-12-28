@@ -1736,6 +1736,19 @@ public final class SystemCheck {
         return NetworkManager.get(level, MB);
     }
 
+    private static TerminalMenu usesMenu() {
+        return new TerminalMenu(989, FakePlayerFactory.getMinecraft(level).getInventory(), SystemCheck::mbNet, p -> true);
+    }
+
+    private static int useLine(com.xtri6.grimstorage.net.Payloads.Uses u, Item makes) {
+        for (int i = 0; i < u.uses().size(); i++) {
+            if (u.uses().get(i).made().get(0).item().is(makes)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static com.xtri6.grimstorage.block.entity.MachineBusBlockEntity machineBus(Direction d) {
         return (com.xtri6.grimstorage.block.entity.MachineBusBlockEntity) level.getBlockEntity(MB.relative(d));
     }
@@ -1836,6 +1849,104 @@ public final class SystemCheck {
             info("iron={} raw={} jobs={}", iron, raw, n.jobs().isEmpty() ? "none" : n.jobs().get(0).status().getString());
             return iron == 4 && raw == 0 && n.jobs().isEmpty()
                     && mbFurnace(Direction.EAST).getItem(2).isEmpty() && mbFurnace(Direction.SOUTH).getItem(2).isEmpty();
+        }));
+        STEPS.add(new Step("what can it make: raw copper lists the furnace recipe, and the answer survives the trip to a player", 0, () -> {
+            StorageNetwork n = mbNet();
+            n.insert(key(Items.RAW_COPPER), 5, false);
+            n.insert(key(Items.COAL), 4, false);
+            TerminalMenu menu = usesMenu();
+            com.xtri6.grimstorage.net.Payloads.Uses u = menu.uses(key(Items.RAW_COPPER));
+            var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+            com.xtri6.grimstorage.net.Payloads.Uses.CODEC.encode(buf, u);
+            com.xtri6.grimstorage.net.Payloads.Uses back = com.xtri6.grimstorage.net.Payloads.Uses.CODEC.decode(buf);
+            int i = useLine(back, Items.COPPER_INGOT);
+            info("raw copper: {} uses, free={}, ingot line={}, bytes left={}", back.uses().size(), back.free(), i, buf.readableBytes());
+            if (i < 0 || buf.readableBytes() != 0 || !menu.uses(key(Items.BEDROCK)).uses().isEmpty()) {
+                return false;
+            }
+            com.xtri6.grimstorage.net.Payloads.UseView v = back.uses().get(i);
+            info("machine={} x{} per run={} runs={}", v.machine().getString(), v.machines(), v.perRun(), v.runs());
+            return back.free() == 5 && v.machine().getString().equals("Furnace") && v.machines() == 2 && v.perRun() == 1 && v.runs() == 5 && v.ready();
+        }));
+        STEPS.add(new Step("add all: every raw copper is ordered, and a second order finds none left", 0, () -> {
+            StorageNetwork n = mbNet();
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            TerminalMenu menu = usesMenu();
+            com.xtri6.grimstorage.net.Payloads.Uses u = menu.uses(key(Items.RAW_COPPER));
+            int i = useLine(u, Items.COPPER_INGOT);
+            menu.handleUseCraft(fp, u.list() - 1, i, 0);
+            boolean oldIgnored = n.jobs().isEmpty();
+            menu.handleUseCraft(fp, u.list(), 9999, 0);
+            menu.handleUseCraft(fp, u.list(), i, 0);
+            int jobs = n.jobs().size();
+            long amount = jobs == 1 ? n.jobs().get(0).amount() : -1;
+            menu.handleUseCraft(fp, u.list(), i, 0);
+            long free = com.xtri6.grimstorage.storage.ItemUses.free(n, key(Items.RAW_COPPER));
+            info("old list ignored={} jobs={} amount={} free after={} jobs after={}", oldIgnored, jobs, amount, free, n.jobs().size());
+            return oldIgnored && jobs == 1 && amount == 5 && free == 0 && n.jobs().size() == 1;
+        }));
+        STEPS.add(new Step("add all: the 5 copper ingots come back", 1200, () -> {
+            StorageNetwork n = mbNet();
+            boolean ok = n.count(key(Items.COPPER_INGOT)) == 5 && n.count(key(Items.RAW_COPPER)) == 0 && n.jobs().isEmpty();
+            if (ok) {
+                n.extract(key(Items.COPPER_INGOT), 5, false);
+            }
+            return ok;
+        }));
+        STEPS.add(new Step("what can it make: cards for two ways to make an emerald", 0, () -> {
+            ItemStack a = new ItemStack(Registration.PROCESSING_CARD.get());
+            a.set(Registration.PROCESSING_CARD_DATA.get(), new CardData.Processing(
+                    List.of(new ItemStack(Items.GRAVEL), new ItemStack(Items.FLINT, 2)), List.of(new ItemStack(Items.EMERALD))));
+            ItemStack b = new ItemStack(Registration.PROCESSING_CARD.get());
+            b.set(Registration.PROCESSING_CARD_DATA.get(), new CardData.Processing(
+                    List.of(new ItemStack(Items.CLAY_BALL, 3)), List.of(new ItemStack(Items.EMERALD, 2))));
+            machineBus(Direction.NORTH).cardHandler().setStackInSlot(1, a);
+            machineBus(Direction.NORTH).cardHandler().setStackInSlot(2, b);
+            NetworkManager.markDirty();
+            return true;
+        }));
+        STEPS.add(new Step("add all: uses the chosen recipe, and stops where another ingredient runs out", 60, () -> {
+            StorageNetwork n = mbNet();
+            if (n == null || n.patternsFor(key(Items.EMERALD)).stream().filter(p -> !p.learned()).count() != 2) {
+                return false;
+            }
+            n.insert(key(Items.GRAVEL), 10, false);
+            n.insert(key(Items.FLINT), 6, false);
+            n.insert(key(Items.CLAY_BALL), 11, false);
+            var gravel = com.xtri6.grimstorage.storage.ItemUses.find(n, key(Items.GRAVEL)).stream()
+                    .filter(x -> x.pattern().outputs().containsKey(key(Items.EMERALD))).findFirst().orElseThrow();
+            var clay = com.xtri6.grimstorage.storage.ItemUses.find(n, key(Items.CLAY_BALL)).stream()
+                    .filter(x -> x.pattern().outputs().containsKey(key(Items.EMERALD))).findFirst().orElseThrow();
+            long g = com.xtri6.grimstorage.storage.ItemUses.most(n, gravel, key(Items.GRAVEL));
+            long c = com.xtri6.grimstorage.storage.ItemUses.most(n, clay, key(Items.CLAY_BALL));
+            CraftingPlanner.Plan pg = CraftingPlanner.plan(n, gravel.pattern(), g), pc = CraftingPlanner.plan(n, clay.pattern(), c);
+            info("gravel runs={} takes {}; clay runs={} takes {}", g, pg.used(), c, pc.used());
+            // birch logs burn to charcoal: the order must use birch, whatever log the recipe names first
+            n.insert(key(Items.BIRCH_LOG), 3, false);
+            n.insert(key(Items.OAK_LOG), 9, false);
+            var birch = com.xtri6.grimstorage.storage.ItemUses.find(n, key(Items.BIRCH_LOG)).stream()
+                    .filter(x -> x.pattern().outputs().containsKey(key(Items.CHARCOAL))).toList();
+            CraftingPlanner.Plan pb = CraftingPlanner.plan(n, birch.get(0).pattern(), 3);
+            info("birch: {} charcoal recipes, takes {}", birch.size(), pb.used());
+            boolean ok = g == 3 && pg.ok() && pg.used().equals(java.util.Map.of(key(Items.GRAVEL), 3L, key(Items.FLINT), 6L))
+                    && c == 3 && pc.ok() && pc.used().equals(java.util.Map.of(key(Items.CLAY_BALL), 9L))
+                    && birch.size() == 1 && pb.ok() && pb.used().equals(java.util.Map.of(key(Items.BIRCH_LOG), 3L));
+            for (Item it : new Item[] {Items.GRAVEL, Items.FLINT, Items.CLAY_BALL, Items.BIRCH_LOG, Items.OAK_LOG}) {
+                n.extract(key(it), 64, false);
+            }
+            machineBus(Direction.NORTH).cardHandler().setStackInSlot(1, ItemStack.EMPTY);
+            machineBus(Direction.NORTH).cardHandler().setStackInSlot(2, ItemStack.EMPTY);
+            NetworkManager.markDirty();
+            return ok;
+        }));
+        STEPS.add(new Step("what can it make: a job that makes a fluid is named after it and never counts as a bucket", 0, () -> {
+            var water = com.xtri6.grimstorage.storage.BulkKey.fluid(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1));
+            var p = com.xtri6.grimstorage.storage.Pattern.learned(java.util.Map.of(key(Items.ICE), 1L), java.util.Map.of(), java.util.Map.of(),
+                    java.util.Map.of(water, 1000L), machineBus(Direction.EAST));
+            ItemKey target = com.xtri6.grimstorage.storage.ItemUses.target(p);
+            info("fluid job target: {} ({})", target.stack().getHoverName().getString(), target.item());
+            return target.stack().is(Items.WATER_BUCKET) && target.stack().getHoverName().getString().equals("Water")
+                    && !target.equals(key(Items.WATER_BUCKET));
         }));
         // A wireless machine bus on its own network, with a furnace in front of it and an infinite range card.
         STEPS.add(new Step("wireless machine bus: learns the furnace recipes and they are in the network", 60, () -> {

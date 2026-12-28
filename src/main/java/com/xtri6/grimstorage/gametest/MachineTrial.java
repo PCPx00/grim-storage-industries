@@ -59,6 +59,9 @@ public final class MachineTrial {
         int waited;
         int made;
         boolean done;
+        /** A chemical ordered from the "what can it make?" list, and how much should arrive. */
+        BulkKey chemical;
+        long chemicalWant;
 
         Trial(String id, BlockPos controller) {
             this.id = id;
@@ -297,6 +300,16 @@ public final class MachineTrial {
             }
             return;
         }
+        if (t.chemical != null) {
+            boolean there = net.countBulk(t.chemical) >= t.chemicalWant && net.jobs().isEmpty();
+            if (there || ++t.waited >= TIMEOUT) {
+                t.made = there ? 1 : 0;
+                t.log.add("has " + net.countBulk(t.chemical) + " of " + t.chemicalWant + " " + t.chemical.name().getString() + ", jobs left " + net.jobs().size()
+                        + ", raw iron left " + net.count(ItemKey.of(item("minecraft:raw_iron"))));
+                t.done = true;
+            }
+            return;
+        }
         if (t.now == null && t.todo.isEmpty()) {
             if (t.waited++ < 160) {
                 if (t.waited == 80 && t.id.startsWith("mek")) {
@@ -315,6 +328,25 @@ public final class MachineTrial {
             List<Pattern> all = bus.learnedPatterns();
             List<Pattern> can = all.stream().filter(p -> !p.outputs().isEmpty()).toList();
             t.log.add(all.size() + " recipes, " + can.size() + " make items, " + can.stream().filter(p -> !p.bulkInputs().isEmpty()).count() + " take fluids");
+            // "what can it make?": every recipe has to turn up under each thing it takes
+            Set<com.xtri6.grimstorage.storage.ItemKey> asked = new LinkedHashSet<>();
+            all.forEach(p -> asked.addAll(p.inputs().keySet()));
+            int lost = 0;
+            long slowest = 0;
+            for (com.xtri6.grimstorage.storage.ItemKey k : asked) {
+                long t0 = System.nanoTime();
+                var uses = com.xtri6.grimstorage.storage.ItemUses.find(net, k);
+                slowest = Math.max(slowest, System.nanoTime() - t0);
+                for (Pattern p : all) {
+                    if (p.inputs().containsKey(k) && uses.stream().noneMatch(u -> u.root().sameRecipe(p))) {
+                        lost++;
+                    }
+                }
+            }
+            var raw = com.xtri6.grimstorage.storage.ItemUses.find(net, ItemKey.of(item("minecraft:raw_iron")));
+            t.log.add("uses: " + asked.size() + " items asked, " + lost + " recipes not listed, slowest " + slowest / 1_000_000 + " ms, raw iron -> "
+                    + raw.stream().map(u -> u.perRun() + ":" + u.pattern().primaryAmount() + "x "
+                    + (u.pattern().bulkInputs().isEmpty() ? "" : u.pattern().bulkInputs() + " ") + com.xtri6.grimstorage.storage.ItemUses.target(u.pattern()).stack().getHoverName().getString()).toList());
             Set<Pattern> pick = new LinkedHashSet<>();
             // one with a fluid, one with the most ingredients, and one from the middle
             can.stream().filter(p -> !p.bulkInputs().isEmpty()).findFirst().ifPresent(pick::add);
@@ -324,6 +356,25 @@ public final class MachineTrial {
                 pick.add(can.get(0));
             }
             pick.stream().limit(TRIES).forEach(t.todo::add);
+            if (t.todo.isEmpty() && !raw.isEmpty() && raw.get(0).pattern().primaryKey() instanceof BulkKey b) {
+                var use = raw.stream().filter(u -> !u.pattern().bulkInputs().isEmpty()).findFirst().orElse(raw.get(0));
+                ItemKey iron = ItemKey.of(item("minecraft:raw_iron"));
+                net.insert(iron, use.perRun() * 3, false);
+                use.pattern().bulkInputs().forEach((k, c) -> net.insertBulk(k, c * 5, false));
+                long runs = com.xtri6.grimstorage.storage.ItemUses.most(net, use, iron);
+                CraftingPlanner.Plan plan = CraftingPlanner.plan(net, use.pattern(), runs);
+                t.chemical = b;
+                t.chemicalWant = net.countBulk(b) + runs * use.pattern().primaryAmount();
+                net.start(plan, com.xtri6.grimstorage.storage.ItemUses.target(use.pattern()), runs * use.pattern().primaryAmount(), "test");
+                raw.forEach(u -> {
+                    CraftingPlanner.Plan one = CraftingPlanner.plan(net, u.pattern(), 1);
+                    t.log.add("in " + u.pattern().inputs() + " bulk " + u.pattern().bulkInputs().entrySet().stream().map(e -> e.getValue() + " "
+                            + e.getKey().name().getString()).toList() + " one run ok " + one.ok() + " missing " + one.missing() + " "
+                            + one.missingBulk().values() + " loop " + one.loop() + " free " + com.xtri6.grimstorage.storage.ItemUses.free(net, iron));
+                });
+                t.log.add("ordered " + runs + " runs, plan ok " + plan.ok() + " jobs " + net.jobs().size());
+                return;
+            }
             if (t.todo.isEmpty()) {
                 t.done = true;
             }

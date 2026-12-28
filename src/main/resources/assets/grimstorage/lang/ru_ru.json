@@ -502,5 +502,21 @@
   "gui.grimstorage.machines.click": "Нажмите, чтобы увидеть, что она создаёт",
   "gui.grimstorage.machines.button": "Выберите машину, чтобы видеть только её рецепты. Колесо мыши листает, правая кнопка показывает все.",
   "gui.grimstorage.machines.fluid_hint": "Создаётся как шаг на пути к предмету",
-  "gui.grimstorage.machines.count": "Машин: %s"
+  "gui.grimstorage.machines.count": "Машин: %s",
+  "gui.grimstorage.uses.title": "Что из этого сделать?",
+  "gui.grimstorage.uses.amount": "Взять",
+  "gui.grimstorage.uses.all": "Всё",
+  "gui.grimstorage.uses.hint": "Нажмите на рецепт, чтобы взять количество сверху. «Всё» берёт весь запас.",
+  "gui.grimstorage.uses.empty": "Ничто в этой сети не использует этот предмет. Здесь видны карты рецептов и машины с машинной шиной.",
+  "gui.grimstorage.uses.takes": "берёт %s",
+  "gui.grimstorage.uses.each": "Каждый раз нужно:",
+  "gui.grimstorage.uses.too_few": "Нужно хотя бы %s",
+  "gui.grimstorage.uses.short": "Не хватает другого ингредиента",
+  "gui.grimstorage.uses.all_now": "Нажмите, чтобы взять всё: примерно %s",
+  "gui.grimstorage.uses.makes_rest": "Нажмите, чтобы взять всё; остальное будет создано",
+  "gui.grimstorage.uses.click": "Нажмите, чтобы сделать примерно %s",
+  "gui.grimstorage.uses.open": "Средняя кнопка или U: что можно сделать",
+  "gui.grimstorage.uses.open_ctrl": "Ctrl-клик или U: что можно сделать",
+  "message.grimstorage.uses.gone": "Этого рецепта больше нет в сети",
+  "message.grimstorage.uses.none": "Не хватает свободного: %s. Нужно %s, свободно %s. Остальное могут занимать текущие задания."
 }
