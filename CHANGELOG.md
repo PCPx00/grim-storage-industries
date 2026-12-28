@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.2
+- New artwork for the terminal's side tabs, drawn to sit alongside Minecraft's own items.
+
 ## 1.18.1
 Fixes lag with a lot of different items stored:
 - An open terminal no longer looks up every item's name again each time something changes. Sorting 10,000 kinds of items
