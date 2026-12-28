@@ -19,6 +19,37 @@ public final class CellContents<K> {
         return version;
     }
 
+    /** More changed items than this between two looks, and it is quicker to count everything again. */
+    private static final int MAX_TOUCHED = 4096;
+    /** Keys that changed since {@link #touchedBy} last looked. */
+    private final java.util.Set<K> touched = new java.util.HashSet<>();
+    /** The network keeping count of this cell, or null while nobody does (or too much changed). */
+    private Object touchedBy;
+
+    /** What changed since {@code who} last asked, or null if that isn't known and everything must be counted. */
+    java.util.Set<K> takeTouched(Object who) {
+        if (touchedBy != who) {
+            touchedBy = who;
+            touched.clear();
+            return null;
+        }
+        if (touched.isEmpty()) {
+            return java.util.Set.of();
+        }
+        java.util.Set<K> out = java.util.Set.copyOf(touched);
+        touched.clear();
+        return out;
+    }
+
+    private void changed(K key) {
+        version++;
+        if (touchedBy != null && touched.add(key) && touched.size() > MAX_TOUCHED) {
+            touchedBy = null;
+            touched.clear();
+        }
+        owner.changed();
+    }
+
     CellContents(CellStorage owner) {
         this.owner = owner;
     }
@@ -48,8 +79,7 @@ public final class CellContents<K> {
         if (!simulate) {
             items.merge(key, accepted, Long::sum);
             total += accepted;
-            version++;
-            owner.changed();
+            changed(key);
         }
         return accepted;
     }
@@ -67,8 +97,7 @@ public final class CellContents<K> {
                 items.put(key, have - taken);
             }
             total -= taken;
-            version++;
-            owner.changed();
+            changed(key);
         }
         return taken;
     }

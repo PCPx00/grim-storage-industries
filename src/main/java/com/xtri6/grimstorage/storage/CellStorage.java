@@ -61,7 +61,7 @@ public final class CellStorage extends SavedData {
             for (int j = 0; j < items.size(); j++) {
                 CompoundTag entry = items.getCompound(j);
                 ItemStack stack = ItemStack.parse(registries, entry.getCompound("item")).orElse(ItemStack.EMPTY);
-                ItemKey key = ItemKey.of(stack);
+                ItemKey key = ItemKey.loaded(stack, entry.getCompound("item"));
                 long count = entry.getLong("count");
                 if (key != null && count > 0) {
                     contents.load(key, count);
@@ -104,7 +104,7 @@ public final class CellStorage extends SavedData {
             ListTag items = new ListTag();
             contents.view().forEach((key, count) -> {
                 CompoundTag entry = new CompoundTag();
-                entry.put("item", key.stack().save(registries));
+                entry.put("item", key.saved(registries));
                 entry.putLong("count", count);
                 items.add(entry);
             });

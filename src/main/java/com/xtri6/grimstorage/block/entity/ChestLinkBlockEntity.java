@@ -33,6 +33,8 @@ public class ChestLinkBlockEntity extends NetworkBlockEntity {
 
     private int mode = BOTH;
     private boolean fillFirst;
+    /** What each slot held at the last look, so an unchanged slot costs next to nothing. */
+    private ItemKey[] slotKeys = new ItemKey[0];
 
     public ChestLinkBlockEntity(BlockPos pos, BlockState state) {
         super(Registration.CHEST_LINK_ENTITY.get(), pos, state);
@@ -107,9 +109,17 @@ public class ChestLinkBlockEntity extends NetworkBlockEntity {
         if (h == null || !canExtract()) {
             return out;
         }
-        for (int i = 0; i < h.getSlots(); i++) {
+        if (slotKeys.length != h.getSlots()) {
+            slotKeys = new ItemKey[h.getSlots()];
+        }
+        for (int i = 0; i < slotKeys.length; i++) {
             ItemStack s = h.getStackInSlot(i);
-            ItemKey k = ItemKey.of(s);
+            if (s.isEmpty()) {
+                slotKeys[i] = null;
+            } else if (slotKeys[i] == null || !slotKeys[i].matches(s)) {
+                slotKeys[i] = ItemKey.of(s);
+            }
+            ItemKey k = slotKeys[i];
             if (k != null) {
                 out.merge(k, (long) s.getCount(), Long::sum);
             }

@@ -14,6 +14,8 @@ public final class ItemKey {
 
     private final ItemStack stack;
     private final int hash;
+    @Nullable
+    private net.minecraft.nbt.Tag saved;
 
     private ItemKey(ItemStack stack) {
         this.stack = stack;
@@ -23,6 +25,23 @@ public final class ItemKey {
     @Nullable
     public static ItemKey of(ItemStack stack) {
         return stack == null || stack.isEmpty() ? null : new ItemKey(stack.copyWithCount(1));
+    }
+
+    /** The item as saved to disk, worked out once: a full storage would otherwise encode every item again on each world save. */
+    net.minecraft.nbt.Tag saved(net.minecraft.core.HolderLookup.Provider registries) {
+        if (saved == null) {
+            saved = stack.save(registries);
+        }
+        return saved;
+    }
+
+    /** Remembers the saved form an item was just read from, so the next world save doesn't work it out again. */
+    static ItemKey loaded(ItemStack stack, net.minecraft.nbt.Tag from) {
+        ItemKey k = of(stack);
+        if (k != null && stack.getCount() == 1) {
+            k.saved = from;
+        }
+        return k;
     }
 
     /** The template stack (count 1). Never modify it; use {@link #toStack(int)} for a working copy. */

@@ -390,6 +390,11 @@ public final class Pattern {
         return learned;
     }
 
+    /** Equal for two patterns exactly when {@link #sameRecipe} is true. */
+    Object recipeId() {
+        return List.of(kind, inputs, outputs, bulkInputs, bulkOutputs);
+    }
+
     /** Same kind, same ingredients, same results: two machines offering this can share the work. */
     public boolean sameRecipe(Pattern o) {
         return kind == o.kind && inputs.equals(o.inputs) && outputs.equals(o.outputs) && bulkInputs.equals(o.bulkInputs)

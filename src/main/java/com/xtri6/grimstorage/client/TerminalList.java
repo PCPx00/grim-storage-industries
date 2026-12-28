@@ -31,13 +31,47 @@ final class TerminalList {
     /** Item order from the last refresh, kept while shift is held. */
     @Nullable
     private List<ItemKey> frozen;
-    /** When each item last had stock: an item a craft just used up stays listed for a few seconds, so it does not flicker. */
-    private final java.util.Map<ItemKey, Long> lastStocked = new java.util.HashMap<>();
+    /** An item a craft just used up stays listed for a few seconds, so it does not flicker. */
     private static final long STOCK_GRACE_MS = 4000;
 
-    private boolean recentlyStocked(ItemKey key, long now) {
-        Long t = lastStocked.get(key);
-        return t != null && now - t < STOCK_GRACE_MS;
+    /** What sorting and searching need to know about an item. Worked out once: names are slow to look up. */
+    private static final class Info {
+        final String name;
+        final String lower;
+        final String id;
+        final String mod;
+        final int categories;
+        long stocked = Long.MIN_VALUE / 2;
+        /** The last search tried on it, and whether it matched. */
+        @Nullable
+        String searched;
+        boolean matches;
+
+        Info(ItemStack s) {
+            net.minecraft.resources.ResourceLocation rl = BuiltInRegistries.ITEM.getKey(s.getItem());
+            name = s.getHoverName().getString();
+            lower = name.toLowerCase(Locale.ROOT);
+            id = rl.toString();
+            mod = rl.getNamespace();
+            categories = ItemCategories.mask(s);
+        }
+
+        boolean in(ItemCategories.Category c) {
+            return c == ItemCategories.Category.ALL || c != ItemCategories.Category.CRAFTABLE
+                    && (c == ItemCategories.Category.MISC ? categories == 0 : (categories & 1 << c.ordinal()) != 0);
+        }
+    }
+
+    private record Row(TerminalMenu.Entry entry, Info info, int pin) {}
+
+    private final java.util.Map<ItemKey, Info> infos = new java.util.HashMap<>();
+
+    private boolean found(ItemKey key, Info info, String query, String needle, boolean byMod) {
+        if (!query.equals(info.searched)) {
+            info.searched = query;
+            info.matches = SearchMatch.matches(byMod ? info.mod : info.lower, needle) || !byMod && enchantmentsMatch(key.stack(), needle);
+        }
+        return info.matches;
     }
 
     /** True when one of the stack's enchantments (on an enchanted book or an enchanted item) contains the search text. */
@@ -61,81 +95,50 @@ final class TerminalList {
         boolean byMod = q.startsWith("@");
         String needle = byMod ? q.substring(1) : q;
         Arrays.fill(categoryCounts, 0);
-        List<TerminalMenu.Entry> out = new ArrayList<>();
+        List<Row> rows = new ArrayList<>();
         storedTypes = 0;
         long now = System.currentTimeMillis();
-        for (TerminalMenu.Entry e : menu.clientEntries) {
-            if (e.count() > 0) {
-                lastStocked.put(e.key(), now);
-            }
+        if (infos.size() > 1000 && infos.size() > menu.clientEntries.size() * 2) {
+            infos.clear();
         }
+        // pinned items (Alt-click) always come first, in the order they were pinned
+        java.util.Map<String, Integer> pins = new java.util.HashMap<>();
+        for (String pin : ClientConfig.pinned()) {
+            pins.putIfAbsent(pin, pins.size());
+        }
+        ItemCategories.Category[] tabs = ItemCategories.Category.values();
+        boolean craftTab = !all && category == ItemCategories.Category.CRAFTABLE;
         for (TerminalMenu.Entry e : menu.clientEntries) {
-            boolean hiddenLearned = e.count() == 0 && e.learned() && !recentlyStocked(e.key(), now);
+            Info info = infos.computeIfAbsent(e.key(), k -> new Info(k.stack()));
             if (e.count() > 0) {
+                info.stocked = now;
                 storedTypes++;
             }
-            for (ItemCategories.Category c : ItemCategories.Category.values()) {
-                if (c == ItemCategories.Category.CRAFTABLE ? e.craftable() : !hiddenLearned && ItemCategories.matches(c, e.key().stack())) {
+            // a furnace's whole recipe book would flood the list: learned recipes only show in the Craftable tab
+            boolean hiddenLearned = e.count() == 0 && e.learned() && now - info.stocked >= STOCK_GRACE_MS;
+            for (ItemCategories.Category c : tabs) {
+                if (c == ItemCategories.Category.CRAFTABLE ? e.craftable() : !hiddenLearned && info.in(c)) {
                     categoryCounts[c.ordinal()]++;
                 }
             }
-            boolean craftTab = !all && category == ItemCategories.Category.CRAFTABLE;
-            if (craftTab) {
-                if (!e.craftable() || machine != null && !machine.items().contains(e.key())) {
-                    continue;
-                }
-            } else {
-                if (!all && !ItemCategories.matches(category, e.key().stack())) {
-                    continue;
-                }
-                // a furnace's whole recipe book would flood the list: learned recipes only show in the Craftable tab
-                if (e.count() == 0 && e.learned() && !recentlyStocked(e.key(), now)) {
-                    continue;
-                }
+            if (craftTab ? !e.craftable() || machine != null && !machine.items().contains(e.key()) : hiddenLearned || !all && !info.in(category)) {
+                continue;
             }
-            if (!needle.isEmpty()) {
-                ItemStack s = e.key().stack();
-                String hay = byMod ? BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace() : s.getHoverName().getString().toLowerCase(Locale.ROOT);
-                if (!SearchMatch.matches(hay, needle) && (byMod || !enchantmentsMatch(s, needle))) {
-                    continue;
-                }
+            if (needle.isEmpty() || found(e.key(), info, q, needle, byMod)) {
+                rows.add(new Row(e, info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE)));
             }
-            out.add(e);
         }
-        Comparator<TerminalMenu.Entry> byName = Comparator.comparing(e -> e.key().stack().getHoverName().getString());
-        Comparator<TerminalMenu.Entry> cmp = switch (sort) {
+        Comparator<Row> byName = Comparator.comparing(r -> r.info().name);
+        Comparator<Row> cmp = switch (sort) {
             case 1 -> byName;
-            case 2 -> Comparator.<TerminalMenu.Entry, String>comparing(e -> BuiltInRegistries.ITEM.getKey(e.key().item()).toString());
-            case 3 -> Comparator.comparingLong(TerminalMenu.Entry::added).reversed().thenComparing(byName);
-            default -> Comparator.comparingLong(TerminalMenu.Entry::count).reversed().thenComparing(byName);
+            case 2 -> Comparator.<Row, String>comparing(r -> r.info().id);
+            case 3 -> Comparator.<Row>comparingLong(r -> r.entry().added()).reversed().thenComparing(byName);
+            default -> Comparator.<Row>comparingLong(r -> r.entry().count()).reversed().thenComparing(byName);
         };
-        // pinned items (Alt-click) always come first, in the order they were pinned
-        java.util.List<String> pins = ClientConfig.pinned();
-        cmp = Comparator.<TerminalMenu.Entry>comparingInt(e -> {
-            int i = pins.indexOf(BuiltInRegistries.ITEM.getKey(e.key().item()).toString());
-            return i < 0 ? Integer.MAX_VALUE : i;
-        }).thenComparing(cmp);
-        out.sort(cmp);
-        // Holding shift keeps every item where it is, so the same spot can be shift-clicked again and again.
-        if (keepOrder && frozen != null) {
-            java.util.Map<ItemKey, TerminalMenu.Entry> byKey = new java.util.LinkedHashMap<>();
-            for (TerminalMenu.Entry e : out) {
-                byKey.put(e.key(), e);
-            }
-            List<TerminalMenu.Entry> kept = new ArrayList<>(Math.max(frozen.size(), out.size()));
-            for (ItemKey k : frozen) {
-                TerminalMenu.Entry e = byKey.remove(k);
-                // gone for now: keep its spot, shown faded
-                kept.add(e != null ? e : new TerminalMenu.Entry(k, 0, false, false));
-            }
-            kept.addAll(byKey.values());
-            out = kept;
-        }
-        frozen = new ArrayList<>(out.size());
-        for (TerminalMenu.Entry e : out) {
-            frozen.add(e.key());
-        }
-        view = out;
+        rows.sort(Comparator.comparingInt(Row::pin).thenComparing(cmp));
+        List<TerminalMenu.Entry> out = new ArrayList<>(rows.size());
+        rows.forEach(r -> out.add(r.entry()));
+        list(out, keepOrder);
         List<TerminalMenu.BulkEntry> bulk = new ArrayList<>();
         if (mode != null || all) {
             for (TerminalMenu.BulkEntry e : menu.clientBulk) {
@@ -169,5 +172,29 @@ final class TerminalList {
             bulk.sort(Comparator.comparing(e -> BulkRender.name(e.key()).getString()));
         }
         bulkView = bulk;
+    }
+
+    /** Takes the sorted items as the new list. */
+    private void list(List<TerminalMenu.Entry> out, boolean keepOrder) {
+        // Holding shift keeps every item where it is, so the same spot can be shift-clicked again and again.
+        if (keepOrder && frozen != null) {
+            java.util.Map<ItemKey, TerminalMenu.Entry> byKey = new java.util.LinkedHashMap<>();
+            for (TerminalMenu.Entry e : out) {
+                byKey.put(e.key(), e);
+            }
+            List<TerminalMenu.Entry> kept = new ArrayList<>(Math.max(frozen.size(), out.size()));
+            for (ItemKey k : frozen) {
+                TerminalMenu.Entry e = byKey.remove(k);
+                // gone for now: keep its spot, shown faded
+                kept.add(e != null ? e : new TerminalMenu.Entry(k, 0, false, false));
+            }
+            kept.addAll(byKey.values());
+            out = kept;
+        }
+        frozen = new ArrayList<>(out.size());
+        for (TerminalMenu.Entry e : out) {
+            frozen.add(e.key());
+        }
+        view = out;
     }
 }

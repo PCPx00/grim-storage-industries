@@ -120,6 +120,7 @@ public class TerminalMenu extends GrimMenu {
     @Nullable
     public List<List<ItemStack>> clientWanted;
     private int sinceJobs;
+    private boolean machinesSent;
     private boolean sentJobs;
 
     private final TransientCraftingContainer craftGrid = new TransientCraftingContainer(this, 3, 3);
@@ -463,6 +464,8 @@ public class TerminalMenu extends GrimMenu {
         long epoch = net == null ? -1 : net.builtEpoch();
         boolean changed = version != sentVersion || epoch != sentEpoch;
         if ((changed && sinceSend >= 4) || sinceSend >= 100) {
+            boolean rebuilt = epoch != sentEpoch || !machinesSent;
+            machinesSent = true;
             sentVersion = version;
             sentEpoch = epoch;
             sinceSend = 0;
@@ -478,12 +481,15 @@ public class TerminalMenu extends GrimMenu {
                 }
             }
             // only what changed since the last update, then the totals, which tell the client the update is complete
-            for (Payloads.TerminalPart part : sync.update(containerId, snapshot(net), bulk, sp.registryAccess())) {
+            for (Payloads.TerminalPart part : syncUpdate(net, bulk, sp.registryAccess())) {
                 PacketDistributor.sendToPlayer(sp, part);
             }
             PacketDistributor.sendToPlayer(sp, new Payloads.TerminalContents(containerId, net != null, stats[0], stats[1], bulkStats));
-            for (Payloads.TerminalMachines part : sync.machines(containerId, net == null ? List.of() : net.machines())) {
-                PacketDistributor.sendToPlayer(sp, part);
+            // what machines make only changes when the network is rebuilt
+            if (rebuilt) {
+                for (Payloads.TerminalMachines part : sync.machines(containerId, net == null ? List.of() : net.machines())) {
+                    PacketDistributor.sendToPlayer(sp, part);
+                }
             }
         }
         // running jobs, twice a second while there are any (and once more when the last one ends)
@@ -545,6 +551,42 @@ public class TerminalMenu extends GrimMenu {
                     job.source(), job.priority(), job.paused()), steps));
         }
         return out;
+    }
+
+    /** The network, build and moment the last item update was made from. */
+    @Nullable
+    private StorageNetwork syncedNet;
+    private long syncedEpoch;
+    private long syncedSeq;
+
+    /** The packets that bring this player's list up to date: only items that changed, unless the network was rebuilt. */
+    public List<Payloads.TerminalPart> syncUpdate(@Nullable StorageNetwork net, List<BulkEntry> bulk, net.minecraft.core.RegistryAccess access) {
+        if (net == null) {
+            syncedNet = null;
+            return sync.update(containerId, List.of(), bulk, access);
+        }
+        Map<ItemKey, Long> stored = net.contents();
+        Set<ItemKey> changed = net == syncedNet && net.builtEpoch() == syncedEpoch ? net.changedSince(syncedSeq) : null;
+        syncedNet = net;
+        syncedEpoch = net.builtEpoch();
+        syncedSeq = net.changeSeq();
+        if (changed == null) {
+            return sync.update(containerId, snapshot(net), bulk, access);
+        }
+        List<Entry> entries = new ArrayList<>();
+        List<ItemKey> gone = new ArrayList<>();
+        for (ItemKey k : changed) {
+            long n = stored.getOrDefault(k, 0L);
+            boolean c = net.craftables().contains(k);
+            if (n > 0) {
+                entries.add(new Entry(k, n, c, c && !net.explicitCraftables().contains(k), net.lastAdded(k)));
+            } else if (c) {
+                entries.add(new Entry(k, 0, true, !net.explicitCraftables().contains(k)));
+            } else {
+                gone.add(k);
+            }
+        }
+        return sync.update(containerId, entries, gone, bulk, access);
     }
 
     private static List<Entry> snapshot(@Nullable StorageNetwork net) {

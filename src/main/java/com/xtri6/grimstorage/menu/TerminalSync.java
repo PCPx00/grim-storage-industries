@@ -95,20 +95,39 @@ public final class TerminalSync {
         /** The packets that bring the client from the last update to this one. Empty if nothing changed. */
         public List<TerminalPart> update(int containerId, List<TerminalMenu.Entry> entries, List<TerminalMenu.BulkEntry> bulk,
                                          RegistryAccess access) {
+            return update(containerId, entries, null, bulk, access);
+        }
+
+        /**
+         * With {@code gone}, {@code entries} is only what changed and {@code gone} what is no longer there; everything
+         * else stays as it was sent. Without it, {@code entries} is the whole list.
+         */
+        public List<TerminalPart> update(int containerId, List<TerminalMenu.Entry> entries, @javax.annotation.Nullable java.util.Collection<ItemKey> gone,
+                                         List<TerminalMenu.BulkEntry> bulk, RegistryAccess access) {
             Packer out = new Packer(containerId, access);
             try {
-                Set<ItemKey> present = new HashSet<>(entries.size() * 2);
-                for (TerminalMenu.Entry e : entries) {
-                    present.add(e.key());
-                }
-                for (Iterator<Map.Entry<ItemKey, Sent>> it = sent.entrySet().iterator(); it.hasNext();) {
-                    Map.Entry<ItemKey, Sent> s = it.next();
-                    if (!present.contains(s.getKey())) {
-                        out.room(REMOVED_BYTES).removed().add(s.getValue().id());
-                        it.remove();
+                if (gone != null) {
+                    for (ItemKey k : gone) {
+                        Sent s = sent.remove(k);
+                        if (s != null) {
+                            out.room(REMOVED_BYTES).removed().add(s.id());
+                        }
+                        unsendable.remove(k);
                     }
+                } else {
+                    Set<ItemKey> present = new HashSet<>(entries.size() * 2);
+                    for (TerminalMenu.Entry e : entries) {
+                        present.add(e.key());
+                    }
+                    for (Iterator<Map.Entry<ItemKey, Sent>> it = sent.entrySet().iterator(); it.hasNext();) {
+                        Map.Entry<ItemKey, Sent> s = it.next();
+                        if (!present.contains(s.getKey())) {
+                            out.room(REMOVED_BYTES).removed().add(s.getValue().id());
+                            it.remove();
+                        }
+                    }
+                    unsendable.retainAll(present);
                 }
-                unsendable.retainAll(present);
                 for (TerminalMenu.Entry e : entries) {
                     Sent old = sent.get(e.key());
                     if (old != null) {

@@ -1317,6 +1317,18 @@ public final class SystemCheck {
             }
             return true;
         }));
+        STEPS.add(new Step("lag check: build a network for a very full storage", 0, () -> {
+            BlockPos c = at(0, 24, 0);
+            level.setBlockAndUpdate(c, Registration.CONTROLLER.get().defaultBlockState());
+            level.setBlockAndUpdate(c.west(), Registration.DRIVE.get().defaultBlockState());
+            DriveBlockEntity d = (DriveBlockEntity) level.getBlockEntity(c.west());
+            for (int i = 0; i < 4; i++) {
+                d.cells().setStackInSlot(i, new ItemStack(Registration.CELLS.get(CellTier.NETHERITE).get()));
+            }
+            NetworkManager.markDirty();
+            return true;
+        }));
+        STEPS.add(new Step("lag check: 20,000 different items stored", 20, () -> bigStorage(true)));
         STEPS.add(new Step("lag check: 255 idle buses barely cost anything", 140, () -> {
             if (lagWait[0] == 30) {
                 epochAt[0] = NetworkManager.epoch();
@@ -2885,5 +2897,87 @@ public final class SystemCheck {
             waited = 0;
             stepTicks = 0;
         }
+    }
+
+    private static double ms(int times, Runnable what) {
+        long t = System.nanoTime();
+        for (int i = 0; i < times; i++) {
+            what.run();
+        }
+        return (System.nanoTime() - t) / 1e6 / times;
+    }
+
+    /** Times what a very full storage costs, on a network of its own. */
+    private static boolean bigStorage(boolean check) {
+        BlockPos c = at(0, 24, 0);
+        StorageNetwork n = NetworkManager.get(level, c);
+        if (n == null) {
+            return false;
+        }
+        List<ItemKey> keys = new ArrayList<>();
+        List<net.minecraft.world.item.Item> all = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i != Items.AIR).toList();
+        for (int i = 0; i < 20_000; i++) {
+            ItemStack s = new ItemStack(all.get(i % all.size()));
+            if (i >= all.size()) {
+                s.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Thing " + i));
+            }
+            keys.add(ItemKey.of(s));
+        }
+        keys.forEach(k -> n.insert(k, 100, false));
+        FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+        int[] at = {0};
+        double count = ms(200, () -> {
+            ItemKey k = keys.get(at[0]++ * 37 % keys.size());
+            n.insert(k, 1, false);
+            n.count(k);
+        });
+        TerminalMenu menu = new TerminalMenu(992, fp.getInventory(), () -> n, p -> true);
+        double open = ms(1, () -> menu.syncUpdate(n, List.of(), level.registryAccess()));
+        double update = ms(50, () -> {
+            n.insert(keys.get(at[0]++ * 37 % keys.size()), 1, false);
+            menu.syncUpdate(n, List.of(), level.registryAccess());
+        });
+        // thousands of random moves: the running count and a terminal fed only changes must match a full recount
+        com.xtri6.grimstorage.menu.TerminalSync.Receiver in = new com.xtri6.grimstorage.menu.TerminalSync.Receiver();
+        TerminalMenu client = new TerminalMenu(993, fp.getInventory(), () -> n, p -> true);
+        TerminalMenu server = new TerminalMenu(993, fp.getInventory(), () -> n, p -> true);
+        java.util.Random rnd = new java.util.Random(7);
+        int sent = 0;
+        for (int i = 0; i < 30_000; i++) {
+            ItemKey k = keys.get(rnd.nextInt(keys.size()));
+            if (rnd.nextInt(3) == 0) {
+                n.extract(k, rnd.nextInt(4) == 0 ? Long.MAX_VALUE : 5, false);
+            } else {
+                n.insert(k, 1 + rnd.nextInt(3), false);
+            }
+            // now and then a small update, and twice one after more changes than are remembered
+            if (i % 97 == 0 && i % 10_000 < 1000 || i % 10_000 == 9_999) {
+                for (var part : server.syncUpdate(n, List.of(), level.registryAccess())) {
+                    in.accept(part);
+                    sent++;
+                }
+                in.commit(client);
+            }
+        }
+        java.util.Map<ItemKey, Long> running = new java.util.HashMap<>(n.contents());
+        NetworkManager.markDirty();
+        boolean recount = running.equals(n.contents());
+        java.util.Map<ItemKey, Long> shown = new java.util.HashMap<>();
+        client.clientEntries.forEach(e -> shown.put(e.key(), e.count()));
+        boolean sync = shown.equals(running);
+        info("big storage: running count matches a recount={} terminal matches={} after {} packets", recount, sync, sent);
+        n.rebuild(level);
+        com.xtri6.grimstorage.storage.CellStorage cs = com.xtri6.grimstorage.storage.CellStorage.get(level.getServer());
+        double save1 = ms(1, () -> cs.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
+        double save2 = ms(3, () -> cs.save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()));
+        info("big storage: types={} add+count={} ms, terminal open={} ms, terminal update={} ms, save={} ms then {} ms", n.contents().size(),
+                String.format("%.4f", count), String.format("%.2f", open), String.format("%.3f", update), String.format("%.1f", save1), String.format("%.1f", save2));
+        long total = n.contents().values().stream().mapToLong(Long::longValue).sum();
+        boolean right = recount && sync && total == n.stats()[0] && n.contents().equals(running);
+        keys.forEach(k -> n.extract(k, Long.MAX_VALUE, false));
+        right &= n.contents().isEmpty();
+        level.setBlockAndUpdate(c, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(c.west(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        return right && (!check || count < 0.1 && update < 1);
     }
 }

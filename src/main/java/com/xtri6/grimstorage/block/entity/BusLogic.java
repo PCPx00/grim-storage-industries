@@ -576,8 +576,8 @@ public final class BusLogic implements PipePort {
             }
             return out;
         }
-        // Anything else needs the network's contents; take a fresh look at most once a second.
-        if (snapshotAge >= 20) {
+        // Anything else needs the network's contents; take a fresh look at most once a second (less often for a huge storage).
+        if (snapshotAge >= Math.max(20, Math.min(100, net.contents().size() / 100))) {
             snapshotAge = 0;
             List<ItemKey> out = new ArrayList<>();
             for (ItemKey k : net.contents().keySet()) {

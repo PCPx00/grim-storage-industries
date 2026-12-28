@@ -57,7 +57,7 @@ final class NetworkRecipes {
         Map<MachineLink, List<Pattern>> byLink = new java.util.LinkedHashMap<>();
         // Machine recipes: cards first, then what Machine Buses learned. The same recipe on several machines is one
         // pattern backed by all of them, so big jobs are shared out.
-        List<Pattern> machine = new ArrayList<>();
+        Map<Object, Pattern> machine = new java.util.LinkedHashMap<>();
         for (MachineLink proc : processors) {
             for (ItemStack card : proc.cards()) {
                 Pattern p = Pattern.processing(card, proc);
@@ -75,7 +75,7 @@ final class NetworkRecipes {
         }
         Set<ItemKey> explicit = new HashSet<>(map.keySet());
         Map<BulkKey, List<Pattern>> bulk = new HashMap<>();
-        for (Pattern p : machine) {
+        for (Pattern p : machine.values()) {
             for (ItemKey out : p.outputs().keySet()) {
                 map.computeIfAbsent(out, k -> new ArrayList<>()).add(p);
                 if (!p.learned()) {
@@ -92,13 +92,10 @@ final class NetworkRecipes {
         this.explicit = explicit;
     }
 
-    private static void addMachinePattern(List<Pattern> list, Pattern p) {
-        for (Pattern q : list) {
-            if (q.sameRecipe(p)) {
-                q.addMachines(p);
-                return;
-            }
+    private static void addMachinePattern(Map<Object, Pattern> all, Pattern p) {
+        Pattern same = all.putIfAbsent(p.recipeId(), p);
+        if (same != null) {
+            same.addMachines(p);
         }
-        list.add(p);
     }
 }

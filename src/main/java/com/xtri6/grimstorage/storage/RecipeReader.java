@@ -64,8 +64,21 @@ public final class RecipeReader {
 
     private RecipeReader() {}
 
+    /** What each recipe came to, by the recipe itself (a reload makes new ones). Many machines of a kind share these. */
+    private static final Map<Recipe<?>, java.util.Optional<Read>> KNOWN = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
     @Nullable
     public static Read read(Recipe<?> recipe, HolderLookup.Provider registries) {
+        java.util.Optional<Read> known = KNOWN.get(recipe);
+        if (known == null) {
+            known = java.util.Optional.ofNullable(readNow(recipe, registries));
+            KNOWN.put(recipe, known);
+        }
+        return known.orElse(null);
+    }
+
+    @Nullable
+    private static Read readNow(Recipe<?> recipe, HolderLookup.Provider registries) {
         try {
             if (RecipeShapes.knows(recipe)) {
                 return RecipeShapes.read(recipe);

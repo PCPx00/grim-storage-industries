@@ -231,6 +231,34 @@ public final class MachineTrial {
         if (ticks < 80) {
             return;
         }
+        if (ticks == 80) {
+            // the terminal's old way of sorting (names looked up for every comparison) against names looked up once
+            List<ItemStack> items = new ArrayList<>(BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(s -> !s.isEmpty()).toList());
+            java.util.Collections.shuffle(items, new java.util.Random(1));
+            for (int i = 0; i < 4; i++) {
+                List<ItemStack> a = new ArrayList<>(items);
+                long t0 = System.nanoTime();
+                a.sort(java.util.Comparator.comparing(s -> s.getHoverName().getString()));
+                long t1 = System.nanoTime();
+                record Named(String name, ItemStack stack) {}
+                List<Named> named = new ArrayList<>();
+                items.forEach(s -> named.add(new Named(s.getHoverName().getString(), s)));
+                long t2 = System.nanoTime();
+                named.sort(java.util.Comparator.comparing(Named::name));
+                GrimStorage.LOGGER.info("[MachineTrial] sorting {} items: names each time {} ms, names once {} ms + {} ms the first time", items.size(),
+                        (t1 - t0) / 1e6, (System.nanoTime() - t2) / 1e6, (t2 - t1) / 1e6);
+            }
+        }
+        if (ticks == 80 || ticks == 81) {
+            long at = System.nanoTime();
+            TRIALS.forEach(t -> {
+                StorageNetwork n = NetworkManager.get(level, t.controller);
+                if (n != null) {
+                    n.rebuild(level);
+                }
+            });
+            GrimStorage.LOGGER.info("[MachineTrial] rebuilding all {} networks took {} ms", TRIALS.size(), (System.nanoTime() - at) / 1_000_000);
+        }
         boolean all = true;
         for (Trial t : TRIALS) {
             if (!t.done) {

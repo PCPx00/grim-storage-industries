@@ -55,7 +55,9 @@ public final class StorageNetwork {
     private final List<DriveBlockEntity> drives = new ArrayList<>();
     /** Chests (and any other inventory) linked into storage by Chest Links. */
     final List<com.xtri6.grimstorage.block.entity.ChestLinkBlockEntity> links = new ArrayList<>();
-    private Map<ItemKey, Long> linkSnapshot = Map.of();
+    private Map<ItemKey, Long> linkSnapshot = new HashMap<>();
+    /** Items in linked chests whose amount changed since {@link #contents()} last looked. */
+    private final Set<ItemKey> linkTouched = new HashSet<>();
     private long linkRevision;
     private long linkEpoch = -1;
     final List<AssemblerBlockEntity> assemblers = new ArrayList<>();
@@ -75,6 +77,17 @@ public final class StorageNetwork {
     private Map<ItemKey, Long> cache = Map.of();
     private long cacheVersion = -1;
     private long cacheEpoch = -1;
+    /** Everything stored, kept up to date item by item instead of being counted from scratch. */
+    private final Map<ItemKey, Long> live = new HashMap<>();
+    private final Map<ItemKey, Long> liveView = Collections.unmodifiableMap(live);
+    private long liveVersion = -1;
+    private long liveEpoch = -1;
+    /** Items in the order they last changed, for sending terminals only what is new. */
+    private final java.util.LinkedHashMap<ItemKey, Long> changeLog = new java.util.LinkedHashMap<>();
+    private static final int MAX_LOG = 8192;
+    private long changeSeq;
+    /** Changes up to here are no longer in the log. */
+    private long logFloor;
     private long statsVersion = -1;
 
     /** Crafts the Soul Assemblers manage per second, all together. */
@@ -406,13 +419,29 @@ public final class StorageNetwork {
                 break;
             }
             if (l.fillFirst() == firstOnes) {
-                done += l.insert(key, amount - done, simulate, onlyIfPresent);
+                long in = l.insert(key, amount - done, simulate, onlyIfPresent);
+                done += in;
+                if (!simulate && l.canExtract()) {
+                    linkChanged(key, in);
+                }
             }
         }
-        if (done > 0 && !simulate) {
-            refreshLinks();
-        }
         return done;
+    }
+
+    /** Something moved in or out of a linked chest by our own hand. */
+    private void linkChanged(ItemKey key, long by) {
+        if (by == 0) {
+            return;
+        }
+        long now = linkSnapshot.getOrDefault(key, 0L) + by;
+        if (now > 0) {
+            linkSnapshot.put(key, now);
+        } else {
+            linkSnapshot.remove(key);
+        }
+        linkTouched.add(key);
+        linkRevision++;
     }
 
     /** Looks inside every linked inventory again (they can change behind our back: hoppers, players). */
@@ -422,6 +451,16 @@ public final class StorageNetwork {
             l.snapshot().forEach((k, v) -> map.merge(k, v, Long::sum));
         }
         if (!map.equals(linkSnapshot)) {
+            map.forEach((k, v) -> {
+                if (!v.equals(linkSnapshot.get(k))) {
+                    linkTouched.add(k);
+                }
+            });
+            for (ItemKey k : linkSnapshot.keySet()) {
+                if (!map.containsKey(k)) {
+                    linkTouched.add(k);
+                }
+            }
             linkSnapshot = map;
             linkRevision++;
         }
@@ -479,12 +518,13 @@ public final class StorageNetwork {
             if (left - fromLinks <= 0) {
                 break;
             }
-            fromLinks += l.extract(key, left - fromLinks, simulate);
+            long got = l.extract(key, left - fromLinks, simulate);
+            fromLinks += got;
+            if (!simulate) {
+                linkChanged(key, -got);
+            }
         }
         left -= fromLinks;
-        if (fromLinks > 0 && !simulate) {
-            refreshLinks();
-        }
         for (CellRef c : cells) {
             if (left > 0 && c.tier().singular()) {
                 left -= c.contents().extract(key, left, simulate);
@@ -497,8 +537,83 @@ public final class StorageNetwork {
         return key == null ? 0 : contents().getOrDefault(key, 0L);
     }
 
-    /** Everything stored, merged across cells. Cached until something changes. */
+    /** Everything stored, merged across cells. Only items that changed since the last call are counted again. */
     public Map<ItemKey, Long> contents() {
+        if (isActive() && !cellCacheStale()) {
+            long version = contentVersion();
+            if (version != liveVersion || builtEpoch != liveEpoch) {
+                updateLive(builtEpoch != liveEpoch);
+                liveVersion = version;
+                liveEpoch = builtEpoch;
+            }
+            return liveView;
+        }
+        return countAll();
+    }
+
+    private void updateLive(boolean all) {
+        Set<ItemKey> touched = new HashSet<>(linkTouched);
+        linkTouched.clear();
+        List<CellRef> cells = cells();
+        for (CellRef c : cells) {
+            Set<ItemKey> t = c.contents().takeTouched(this);
+            if (t == null) {
+                all = true;
+            } else {
+                touched.addAll(t);
+            }
+        }
+        if (all) {
+            live.clear();
+            for (CellRef c : cells) {
+                c.contents().view().forEach((k, v) -> live.merge(k, v, Long::sum));
+            }
+            linkSnapshot.forEach((k, v) -> live.merge(k, v, Long::sum));
+            changeLog.clear();
+            logFloor = ++changeSeq;
+            return;
+        }
+        for (ItemKey k : touched) {
+            long n = linkSnapshot.getOrDefault(k, 0L);
+            for (CellRef c : cells) {
+                n += c.contents().count(k);
+            }
+            if (n > 0) {
+                live.put(k, n);
+            } else {
+                live.remove(k);
+            }
+            changeLog.remove(k);
+            changeLog.put(k, ++changeSeq);
+        }
+        while (changeLog.size() > MAX_LOG) {
+            logFloor = changeLog.pollFirstEntry().getValue();
+        }
+    }
+
+    /** Marks this moment, for {@link #changedSince}. Call {@link #contents()} first. */
+    public long changeSeq() {
+        return changeSeq;
+    }
+
+    /** Items whose amount changed after {@code seq}, or null if everything should be looked at. Call {@link #contents()} first. */
+    @Nullable
+    public Set<ItemKey> changedSince(long seq) {
+        if (seq < logFloor || !isActive() || cellCacheStale()) {
+            return null;
+        }
+        Set<ItemKey> out = new HashSet<>();
+        for (Map.Entry<ItemKey, Long> e : changeLog.sequencedEntrySet().reversed()) {
+            if (e.getValue() <= seq) {
+                break;
+            }
+            out.add(e.getKey());
+        }
+        return out;
+    }
+
+    /** Counts everything from scratch: only while a changed drive waits for the network to rebuild. */
+    private Map<ItemKey, Long> countAll() {
         long version = contentVersion();
         if (version != cacheVersion || builtEpoch != cacheEpoch) {
             Map<ItemKey, Long> map = new HashMap<>();

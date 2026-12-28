@@ -92,8 +92,13 @@ public final class ItemCategories {
         if (category == Category.CRAFTABLE) {
             return false;
         }
-        int mask = CACHE.computeIfAbsent(stack.getItem(), i -> classify(stack));
+        int mask = mask(stack);
         return category == Category.MISC ? mask == 0 : (mask & (1 << category.ordinal())) != 0;
+    }
+
+    /** The tabs an item belongs in, one bit per category (0: Misc). */
+    static int mask(ItemStack stack) {
+        return CACHE.computeIfAbsent(stack.getItem(), i -> classify(stack));
     }
 
     @SafeVarargs

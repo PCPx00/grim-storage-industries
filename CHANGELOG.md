@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.18.1
+Fixes lag with a lot of different items stored:
+- An open terminal no longer looks up every item's name again each time something changes. Sorting 10,000 kinds of items
+  took hundreds of milliseconds, several times a second; it now takes a few.
+- The network keeps a running count and only counts items that changed, instead of everything after every change. This
+  helps most with many buses, interfaces, pipes, Stock Keepers and Redstone Emitters.
+- Terminals are only sent what changed, without going through the whole storage first.
+- World saves no longer encode every stored item again each time.
+- Chest Links no longer look through every linked chest again after each item moved.
+- Networks with many machines rebuild faster.
+
 ## 1.18.0
 **Machine list**
 - The terminal's Craftable tab now has a list of every machine on your network, with how many items each can make. Open
