@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Clic central o U: qué se puede hacer",
   "gui.grimstorage.uses.open_ctrl": "Ctrl-clic o U: qué se puede hacer",
   "message.grimstorage.uses.gone": "Esa receta ya no está en la red",
-  "message.grimstorage.uses.none": "No hay suficiente %s libre: hacen falta %s y hay %s. Puede que los trabajos en marcha usen el resto."
+  "message.grimstorage.uses.none": "No hay suficiente %s libre: hacen falta %s y hay %s. Puede que los trabajos en marcha usen el resto.",
+  "gui.grimstorage.machines.makes_one": "Fabrica 1 objeto"
 }

@@ -17,6 +17,16 @@ public final class Ui {
         return room <= 0 ? "" : font.plainSubstrByWidth(text, room) + "...";
     }
 
+    /** Colours a text box for the theme. Dark letters on light get no shadow: it smudges them. */
+    public static void textBox(net.minecraft.client.gui.components.EditBox box, Theme t) {
+        box.setTextColor(t.text() & 0xFFFFFF);
+        try {
+            box.setTextShadow(t.dark());
+        } catch (NoSuchMethodError older) {
+            // a NeoForge from before text boxes had this keeps the shadow
+        }
+    }
+
     /** A rounded, gradient panel with a soft drop shadow and a lit top edge. */
     public static void panel(GuiGraphics g, Theme t, int x, int y, int w, int h) {
         int a = t.panelAlpha();

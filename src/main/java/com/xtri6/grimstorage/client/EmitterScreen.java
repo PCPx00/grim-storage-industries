@@ -60,7 +60,7 @@ public class EmitterScreen extends GrimScreen<BlockMenus.Emitter> {
     protected void containerTick() {
         super.containerTick();
         mode.setMessage(Component.translatable(MODES[Math.min(2, menu.mode())]));
-        amount.setTextColor(t().text() & 0xFFFFFF);
+        Ui.textBox(amount, t());
         if (menu.amount() != shown && !amount.isFocused()) {
             shown = menu.amount();
             amount.setValue(Integer.toString(shown));

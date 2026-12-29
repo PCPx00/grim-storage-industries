@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Средняя кнопка или U: что можно сделать",
   "gui.grimstorage.uses.open_ctrl": "Ctrl-клик или U: что можно сделать",
   "message.grimstorage.uses.gone": "Этого рецепта больше нет в сети",
-  "message.grimstorage.uses.none": "Не хватает свободного: %s. Нужно %s, свободно %s. Остальное могут занимать текущие задания."
+  "message.grimstorage.uses.none": "Не хватает свободного: %s. Нужно %s, свободно %s. Остальное могут занимать текущие задания.",
+  "gui.grimstorage.machines.makes_one": "Создаёт предметов: 1"
 }

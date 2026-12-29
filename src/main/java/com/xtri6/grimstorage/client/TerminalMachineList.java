@@ -145,7 +145,8 @@ final class TerminalMachineList {
         if (m != null && m.items().isEmpty()) {
             return Component.translatable("gui.grimstorage.machines.fluids", m.bulk().size());
         }
-        return Component.translatable("gui.grimstorage.machines.makes", m == null ? craftable : m.items().size());
+        int n = m == null ? craftable : m.items().size();
+        return n == 1 ? Component.translatable("gui.grimstorage.machines.makes_one") : Component.translatable("gui.grimstorage.machines.makes", n);
     }
 
     private List<Component> tooltip(TerminalMenu.Machine m) {

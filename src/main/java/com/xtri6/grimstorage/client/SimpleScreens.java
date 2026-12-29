@@ -81,8 +81,7 @@ public final class SimpleScreens {
         @Override
         protected void init() {
             super.init();
-            voids = Minecraft.getInstance().level != null && menu.pos != null
-                    && Minecraft.getInstance().level.getBlockState(menu.pos).is(Registration.VOID_FILTER.get());
+            voids = isVoid();
             if (voids) {
                 return;
             }
@@ -111,6 +110,20 @@ public final class SimpleScreens {
                         Component.translatable("gui.grimstorage.kind." + kind.id()))));
                 addRenderableWidget(b);
                 x += step;
+            }
+        }
+
+        private boolean isVoid() {
+            return Minecraft.getInstance().level != null && menu.pos != null
+                    && Minecraft.getInstance().level.getBlockState(menu.pos).is(Registration.VOID_FILTER.get());
+        }
+
+        @Override
+        protected void containerTick() {
+            super.containerTick();
+            // the block itself can reach the client after its screen does: show the right one once it is there
+            if (voids != isVoid()) {
+                rebuildWidgets();
             }
         }
 

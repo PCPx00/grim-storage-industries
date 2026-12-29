@@ -24,14 +24,14 @@ public class GrimButton extends Button {
         Theme t = Theme.get();
         int x = getX(), y = getY(), w = getWidth(), h = getHeight();
         boolean hot = isHoveredOrFocused() && active;
-        int fill = primary ? (hot ? t.accent() : t.accentDim()) : (hot ? t.buttonHover() : t.button());
+        int fill = primary && active ? (hot ? t.accent() : t.accentDim()) : (hot ? t.buttonHover() : t.button());
         int edge = hot ? t.accent() : t.border();
         g.fill(x + 1, y, x + w - 1, y + h, edge);
         g.fill(x, y + 1, x + w, y + h - 1, edge);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
         g.fill(x + 1, y + 1, x + w - 1, y + 2, Theme.withAlpha(0xFFFFFF, primary ? 0x40 : 0x18));
         Font font = Minecraft.getInstance().font;
-        int color = !active ? t.textFaint() : primary ? (t.dark() ? 0xFF061016 : 0xFFFFFFFF) : t.text();
+        int color = !active ? t.textFaint() : primary ? (t.dark() ? 0xFF061016 : hot ? 0xFFFFFFFF : t.text()) : t.text();
         int tw = font.width(getMessage());
         g.drawString(font, getMessage(), x + (w - tw) / 2, y + (h - 8) / 2 + 1, color, false);
     }

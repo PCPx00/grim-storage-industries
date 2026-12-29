@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Middle-click or U: what it can make",
   "gui.grimstorage.uses.open_ctrl": "Ctrl-click or U: what it can make",
   "message.grimstorage.uses.gone": "That recipe isn't on the network any more",
-  "message.grimstorage.uses.none": "Not enough free %s: it takes %s, and %s are free. Running jobs may be using the rest."
+  "message.grimstorage.uses.none": "Not enough free %s: it takes %s, and %s are free. Running jobs may be using the rest.",
+  "gui.grimstorage.machines.makes_one": "Makes 1 item"
 }

@@ -100,7 +100,7 @@ corner to switch to light mode; panel opacity is in the mod's Config screen (mod
 ## Autocrafting
 
 Put Recipe Cards in a Soul Assembler on the network. Craftable items show in the terminal with a "Craft" label.
-Click one (or ctrl-click / middle-click any craftable item), type an amount, and the network works out the
+Click one (or ctrl-click a craftable item you already have), type an amount, and the network works out the
 whole tree: it uses what is stored, crafts what is missing (including sub-recipes), and tells you exactly
 what it is missing if it cannot. Machine steps use Processing Cards in a Processing Interface or Machine Bus, and a Machine Bus on a furnace learns its recipes by itself. When an item can be made more than one way, the network picks a way it has the ingredients for.
 Fluids and chemicals that machines make are planned as steps too: order Iron Crystals and the network runs the Chemical Washer

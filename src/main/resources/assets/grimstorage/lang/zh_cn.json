@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "中键或 U：能做成什么",
   "gui.grimstorage.uses.open_ctrl": "Ctrl+点击或 U：能做成什么",
   "message.grimstorage.uses.gone": "这个配方已经不在网络里了",
-  "message.grimstorage.uses.none": "空闲的 %s 不够：需要 %s 个，空闲 %s 个。其余的可能正被任务使用。"
+  "message.grimstorage.uses.none": "空闲的 %s 不够：需要 %s 个，空闲 %s 个。其余的可能正被任务使用。",
+  "gui.grimstorage.machines.makes_one": "可制作 1 种物品"
 }

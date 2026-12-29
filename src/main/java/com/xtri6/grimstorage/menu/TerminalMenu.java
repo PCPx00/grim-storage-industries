@@ -457,11 +457,31 @@ public class TerminalMenu extends GrimMenu {
                 icon = new ItemStack(Registration.ASSEMBLER.get());
                 machines = 1;
             } else {
+                // machines of different kinds can share a recipe (a furnace and a smelter): name each kind
+                Map<String, Integer> kinds = new java.util.LinkedHashMap<>();
+                List<Component> names = new ArrayList<>();
                 for (com.xtri6.grimstorage.storage.MachineLink link : p.machines()) {
-                    if (!link.linkRemoved() && machines++ == 0) {
-                        machine = link.machineName();
+                    if (link.linkRemoved()) {
+                        continue;
+                    }
+                    if (machines++ == 0) {
                         icon = link.machineIcon();
                     }
+                    Component name = link.machineName();
+                    if (kinds.merge(name.getString(), 1, Integer::sum) == 1) {
+                        names.add(name);
+                    }
+                }
+                if (names.size() == 1) {
+                    machine = names.get(0);
+                } else if (!names.isEmpty()) {
+                    MutableComponent all2 = Component.empty();
+                    for (Component name : names) {
+                        int n = kinds.get(name.getString());
+                        all2.append(all2.getSiblings().isEmpty() ? "" : ", ").append(name).append(n > 1 ? " \u00d7" + n : "");
+                    }
+                    machine = all2;
+                    machines = 1;
                 }
             }
             List<Payloads.PreviewLine> made = new ArrayList<>();

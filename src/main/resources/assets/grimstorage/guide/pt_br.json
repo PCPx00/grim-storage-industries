@@ -452,7 +452,7 @@
           "title": "Encomendando fabricações",
           "text": [
             "- Itens com **0 guardados** mostram **Fabricar**. É só clicar.",
-            "- Para fabricar mais de algo que você já tem, **ctrl-clique** ou **clique com o botão do meio**.",
+            "- Para fabricar mais de algo que você já tem, **ctrl-clique** nele.",
             "- Acompanhe ou cancele trabalhos no **Controlador de Rede**.",
             "Se o armazenamento estiver cheio, o trabalho pausa e avisa.",
             "Antes de começar, a janela do pedido mostra o **plano inteiro**: cada etapa e o que a faz, o que sai do armazenamento, o que está **faltando** em vermelho e mais ou menos quanto tempo vai levar.",

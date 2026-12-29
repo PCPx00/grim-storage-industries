@@ -190,25 +190,81 @@ public class GuideScreen extends Screen {
 
         List<View> out = new ArrayList<>();
         List<Line> current = new ArrayList<>();
-        int used = 0;
-        int remaining = lines.stream().mapToInt(Line::height).sum();
-        for (Line line : lines) {
-            int capacity = remaining <= last ? last : full;
-            if (used + line.height() > capacity && !current.isEmpty()) {
-                out.add(new View(p.title(), current, List.of(), null));
-                current = new ArrayList<>();
-                used = 0;
-                if (line.text() == null) {
-                    remaining -= line.height();
+        for (List<Line> block : blocks(lines)) {
+            int h = height(block);
+            int used = height(current);
+            if (used + h > full && !current.isEmpty()) {
+                if (h <= full && used >= full / 3) {
+                    // a paragraph that fits on a page of its own stays in one piece
+                    out.add(new View(p.title(), trimmed(current), List.of(), null));
+                    current = new ArrayList<>();
+                } else {
+                    for (Line line : block) {
+                        if (height(current) + line.height() > full) {
+                            out.add(new View(p.title(), trimmed(current), List.of(), null));
+                            current = new ArrayList<>();
+                        }
+                        current.add(line);
+                    }
                     continue;
                 }
             }
-            current.add(line);
-            used += line.height();
-            remaining -= line.height();
+            if (current.isEmpty() && block.size() == 1 && block.get(0).text() == null) {
+                continue;
+            }
+            current.addAll(block);
         }
-        out.add(new View(p.title(), current, items, recipe));
+        if (extras > 0 && height(trimmed(current)) > last) {
+            // the pictures don't fit under the text: move them on, with the end of the text for company
+            List<List<Line>> parts = blocks(trimmed(current));
+            List<Line> tail = new ArrayList<>();
+            while (parts.size() > 1 && (tail.isEmpty() || height(trimmed(parts.stream().flatMap(List::stream).toList())) > full)) {
+                List<Line> moved = parts.get(parts.size() - 1);
+                if (height(moved) + height(tail) > last) {
+                    break;
+                }
+                parts.remove(parts.size() - 1);
+                tail.addAll(0, moved);
+                if (moved.size() == 1 && moved.get(0).text() == null) {
+                    tail.remove(0);
+                }
+            }
+            out.add(new View(p.title(), trimmed(parts.stream().flatMap(List::stream).toList()), List.of(), null));
+            current = tail;
+        }
+        out.add(new View(p.title(), trimmed(current), items, recipe));
         return out;
+    }
+
+    private static int height(List<Line> lines) {
+        return lines.stream().mapToInt(Line::height).sum();
+    }
+
+    /** The lines in paragraphs, bullets and the gaps between them, each a list of its own. */
+    private static List<List<Line>> blocks(List<Line> lines) {
+        List<List<Line>> out = new ArrayList<>();
+        boolean fresh = true;
+        for (Line line : lines) {
+            if (line.text() == null || line.bullet() || fresh) {
+                out.add(new ArrayList<>());
+            }
+            out.get(out.size() - 1).add(line);
+            fresh = line.text() == null;
+        }
+        return out;
+    }
+
+    /** Without gaps at the start or end. */
+    private static List<Line> trimmed(List<Line> lines) {
+        int a = 0;
+        int b = lines.size();
+        while (a < b && lines.get(a).text() == null) {
+            a++;
+        }
+        while (b > a && lines.get(b - 1).text() == null) {
+            b--;
+        }
+        return new ArrayList<>(lines.subList(a, b));
     }
 
     // ------------------------------------------------------------------ navigation

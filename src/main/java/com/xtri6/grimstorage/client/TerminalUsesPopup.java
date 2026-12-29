@@ -185,7 +185,7 @@ final class TerminalUsesPopup {
         Ui.field(g, t, x + CW - 64, y + 9, 56, 14, true);
         amount.setPosition(x + CW - 60, y + 12);
         amount.setWidth(50);
-        amount.setTextColor(t.text() & 0xFFFFFF);
+        Ui.textBox(amount, t);
         amount.render(g, mouseX, mouseY, pt);
         Ui.rule(g, t, x + 8, y + 30, CW - 16);
 
@@ -258,24 +258,25 @@ final class TerminalUsesPopup {
         g.pose().scale(0.5f, 0.5f, 1f);
         g.renderItem(u.machineIcon(), 0, 0);
         g.pose().popPose();
-        StringBuilder by = new StringBuilder(u.machine().getString());
-        if (u.machines() > 1) {
-            by.append(" \u00d7").append(u.machines());
+        String by = u.machine().getString() + (u.machines() > 1 ? " \u00d7" + u.machines() : "");
+        StringBuilder takes = new StringBuilder();
+        for (Payloads.PreviewLine o : u.other()) {
+            takes.append("  + ").append(Fmt.compact(o.amount())).append(' ').append(nameOf(o));
         }
         if (u.perRun() > 1) {
-            by.append("  \u00b7  ").append(Component.translatable("gui.grimstorage.uses.takes", Fmt.compact(u.perRun())).getString());
+            takes.append("  \u00b7  ").append(Component.translatable("gui.grimstorage.uses.takes", Fmt.compact(u.perRun())).getString());
         }
-        for (Payloads.PreviewLine o : u.other()) {
-            by.append("  + ").append(Fmt.compact(o.amount())).append(' ').append(nameOf(o));
-        }
-        TerminalScreen.small(g, Ui.fit(font, by.toString(), (int) ((room - 10) / 0.75f)), x + 33, y + 13, can ? t.textDim() : t.danger());
+        // what else it takes tells two recipes with the same result apart, so a long machine name gives way first
+        int wide = (int) ((room - 10) / 0.75f);
+        by = Ui.fit(font, by, Math.max(wide * 2 / 5, wide - font.width(takes.toString())));
+        TerminalScreen.small(g, Ui.fit(font, by + takes, wide), x + 33, y + 13, can ? t.textDim() : t.danger());
         // add all
         int bx = x + w - allW - 2, by0 = y + 3, bh = ROW_H - 7;
         g.fill(bx, by0, bx + allW, by0 + bh, hotAll && can ? t.accent() : t.border());
         g.fill(bx + 1, by0 + 1, bx + allW - 1, by0 + bh - 1, can ? hotAll ? t.accent() : t.accentDim() : t.slot());
         String all = Ui.fit(font, Component.translatable("gui.grimstorage.uses.all").getString(), allW - 4);
         g.drawString(font, all, bx + (allW - font.width(all)) / 2, by0 + (bh - 8) / 2 + 1,
-                !can ? t.textFaint() : t.dark() ? 0xFF061016 : 0xFFFFFFFF, false);
+                !can ? t.textFaint() : t.dark() ? 0xFF061016 : hotAll ? 0xFFFFFFFF : t.text(), false);
     }
 
     /** An item's name, or the name of a fluid or chemical. */
@@ -289,6 +290,7 @@ final class TerminalUsesPopup {
         for (Payloads.PreviewLine m : u.made()) {
             lines.add(Component.literal(Fmt.big(m.amount()) + "x " + nameOf(m)));
         }
+        lines.add(Component.literal(u.machine().getString() + (u.machines() > 1 ? " \u00d7" + u.machines() : "")).withStyle(ChatFormatting.DARK_AQUA));
         lines.add(Component.translatable("gui.grimstorage.uses.each").withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("  " + Fmt.big(u.perRun()) + "x " + item.stack().getHoverName().getString()).withStyle(ChatFormatting.GRAY));
         for (Payloads.PreviewLine o : u.other()) {

@@ -452,7 +452,7 @@
           "title": "Ordering crafts",
           "text": [
             "- Items with **0 stored** show **Craft**. Just click them.",
-            "- To craft more of something you already have, **ctrl-click** or **middle-click** it.",
+            "- To craft more of something you already have, **ctrl-click** it.",
             "- Watch or cancel jobs in the **Network Controller**.",
             "If storage is full, the job pauses and says so.",
             "Before it starts, the order window shows the **whole plan**: every step and what makes it, what it takes from storage, anything **missing** in red, and about how long it will take.",

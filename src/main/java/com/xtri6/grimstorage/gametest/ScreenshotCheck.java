@@ -56,8 +56,10 @@ public final class ScreenshotCheck {
         SHOTS.add(new Shot(name, true, sp -> {
             sp.teleportTo(sp.serverLevel(), at.getX() + 0.5, at.getY() + 1.0, at.getZ() - 2.5, 0f, 0f);
             sp.serverLevel().setBlockAndUpdate(at, block.get().defaultBlockState());
-            open.accept(sp, at);
-        }, () -> {}));
+        }, () -> {
+            MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+            server.execute(() -> open.accept(server.getPlayerList().getPlayers().get(0), at));
+        }));
     }
 
     private static void guiShots() {
@@ -156,6 +158,18 @@ public final class ScreenshotCheck {
             sp.teleportTo(sp.serverLevel(), 2.5, 220.6, 4.5, 200f, 15f);
             Menus.openTerminal(sp, BASE.offset(5, 0, 0));
         }, ScreenshotCheck::openCraftDialog));
+        for (boolean dark : new boolean[] {true, false}) {
+            String n = dark ? "dark" : "light";
+            SHOTS.add(new Shot("u01_uses_" + n, dark, sp -> openMachineTerminal(sp, mb), () -> openUses(Items.RAW_IRON)));
+            SHOTS.add(new Shot("u02_machines_" + n, dark, sp -> {
+                setStatic(TerminalScreen.class, "lastCategory", com.xtri6.grimstorage.client.ItemCategories.Category.CRAFTABLE);
+                openMachineTerminal(sp, mb);
+            }, () -> {
+                invoke("toggleMachines");
+                setStatic(TerminalScreen.class, "lastCategory", com.xtri6.grimstorage.client.ItemCategories.Category.ALL);
+            }));
+            SHOTS.add(new Shot("u03_book_" + n, dark, sp -> {}, () -> book(3, 4)));
+        }
         SHOTS.add(new Shot("s06_pinned", true, sp -> {
             ClientConfig.setPinned(List.of("minecraft:diamond", "minecraft:bone", "minecraft:ender_pearl"));
             Menus.openTerminal(sp, BASE.offset(5, 0, 0));
@@ -401,6 +415,39 @@ public final class ScreenshotCheck {
             f.set(screen, value);
         } catch (ReflectiveOperationException ex) {
             GrimStorage.LOGGER.error("[Shots] could not set " + name, ex);
+        }
+    }
+
+    private static void openMachineTerminal(ServerPlayer sp, BlockPos mb) {
+        sp.teleportTo(sp.serverLevel(), mb.getX() + 2.5, mb.getY() + 1.0, mb.getZ() + 2.5, 135f, 20f);
+        Menus.openTerminal(sp, mb);
+    }
+
+    private static void openUses(Item item) {
+        if (Minecraft.getInstance().screen instanceof TerminalScreen ts) {
+            for (TerminalMenu.Entry e : ts.getMenu().clientEntries) {
+                if (e.key().item() == item) {
+                    try {
+                        Method m = TerminalScreen.class.getDeclaredMethod("openUses", TerminalMenu.Entry.class);
+                        m.setAccessible(true);
+                        m.invoke(ts, e);
+                    } catch (ReflectiveOperationException ex) {
+                        GrimStorage.LOGGER.error("[Shots] could not open uses", ex);
+                    }
+                    return;
+                }
+            }
+        }
+        GrimStorage.LOGGER.warn("[Shots] no {} to look up", item);
+    }
+
+    private static void invoke(String name) {
+        try {
+            Method m = TerminalScreen.class.getDeclaredMethod(name);
+            m.setAccessible(true);
+            m.invoke(Minecraft.getInstance().screen);
+        } catch (ReflectiveOperationException ex) {
+            GrimStorage.LOGGER.error("[Shots] could not call " + name, ex);
         }
     }
 

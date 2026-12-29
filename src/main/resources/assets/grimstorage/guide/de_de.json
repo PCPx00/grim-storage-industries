@@ -452,7 +452,7 @@
           "title": "Herstellung bestellen",
           "text": [
             "- Gegenstände mit **0 gelagert** zeigen **Herstellen**. Einfach anklicken.",
-            "- Um mehr von etwas herzustellen, das du schon hast, **Strg-Klick** oder **Mittelklick** darauf.",
+            "- Um mehr von etwas herzustellen, das du schon hast, **Strg-Klick** darauf.",
             "- Aufträge beobachtest oder abbrichst du im **Netzwerk-Controller**.",
             "Ist der Speicher voll, pausiert der Auftrag und sagt es dir.",
             "Vor dem Start zeigt das Bestellfenster den **ganzen Plan**: jeden Schritt und was ihn macht, was aus dem Speicher genommen wird, was **fehlt** (rot) und wie lange es ungefähr dauert.",

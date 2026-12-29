@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.19.1
+Fixes:
+- Export Bus: the resource buttons' tooltips said "importing". They now say what the bus does, also after you switch it.
+- Void Filter: its screen could show the Network Interface's text and buttons if it opened before the block had loaded.
+- The Craft button's text was invisible while a plan was being worked out.
+- Going from the Craftable tab to another tab, the machine button no longer shows over the text for a moment.
+- "What can it make?": two recipes with the same result now show what sets them apart (acid or sulfur, say) even when the
+  machine's name is long, and when different machines share a recipe each kind is named.
+- Guide book: paragraphs are no longer cut in half by a page turn, and pages no longer hold just a leftover word. The
+  page on ordering crafts still said middle-click orders more; it is ctrl-click.
+- Light mode: text on blue buttons and in text boxes is easier to read.
+
 ## 1.19.0
 **What can it make?**
 - Middle-click a stored item in the terminal, or press U over it, to see everything your network can turn it into: every

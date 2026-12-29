@@ -30,7 +30,10 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
         this.inventoryLabelY = 124;
     }
 
-    private record Toggle(GrimButton button, int bit) {}
+    private record Toggle(GrimButton button, Component name) {}
+
+    /** What the resource buttons' tooltips say now; which way the bus moves things arrives after the screen opens. */
+    private Boolean tipsExport;
 
     private void send(int button) {
         PacketDistributor.sendToServer(new Payloads.BusSetting(menu.containerId, button));
@@ -40,6 +43,7 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
     protected void init() {
         super.init();
         toggles.clear();
+        tipsExport = null;
         mode = addRenderableWidget(new GrimButton(leftPos + 8, topPos + 58, 78, 14, Component.empty(), b -> send(BlockMenus.Bus.BLACKLIST)));
         match = addRenderableWidget(new GrimButton(leftPos + 90, topPos + 58, 78, 14, Component.empty(), b -> send(BlockMenus.Bus.MATCH_COMPONENTS)));
         match.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.bus.match.tooltip")));
@@ -78,11 +82,15 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
                         on ? t.ok() : Theme.withAlpha(t.textFaint(), 0x80));
             }
         };
-        b.setTooltip(Tooltip.create(Component.translatable(menu.isExport() ? "gui.grimstorage.bus.toggle.export" : "gui.grimstorage.bus.toggle.import", name)));
-        toggles.add(new Toggle(addRenderableWidget(b), bit));
+        toggles.add(new Toggle(addRenderableWidget(b), name));
     }
 
     private void refreshLabels() {
+        if (tipsExport == null || tipsExport != menu.isExport()) {
+            tipsExport = menu.isExport();
+            String key = tipsExport ? "gui.grimstorage.bus.toggle.export" : "gui.grimstorage.bus.toggle.import";
+            toggles.forEach(tg -> tg.button().setTooltip(Tooltip.create(Component.translatable(key, tg.name()))));
+        }
         direction.setMessage(Component.translatable(menu.isExport() ? "gui.grimstorage.bus.direction.export" : "gui.grimstorage.bus.direction.import"));
         mode.setMessage(Component.translatable(menu.blacklist() ? "gui.grimstorage.bus.blacklist" : "gui.grimstorage.bus.whitelist"));
         mode.setTooltip(Tooltip.create(Component.translatable(menu.blacklist() ? "gui.grimstorage.bus.blacklist.tooltip"

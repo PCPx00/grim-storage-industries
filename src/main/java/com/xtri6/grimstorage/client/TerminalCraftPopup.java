@@ -154,7 +154,7 @@ final class TerminalCraftPopup {
         Ui.field(g, t, x + w - 64, y + 9, 56, 14, true);
         amount.setPosition(x + w - 60, y + 12);
         amount.setWidth(50);
-        amount.setTextColor(t.text() & 0xFFFFFF);
+        Ui.textBox(amount, t);
         amount.render(g, mouseX, mouseY, pt);
         Ui.rule(g, t, x + 8, y + 30, w - 16);
         // the plan

@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Clic molette ou U : ce qu'on peut en faire",
   "gui.grimstorage.uses.open_ctrl": "Ctrl-clic ou U : ce qu'on peut en faire",
   "message.grimstorage.uses.gone": "Cette recette n'est plus sur le réseau",
-  "message.grimstorage.uses.none": "Pas assez de %s libre : il en faut %s, %s sont libres. Les tâches en cours utilisent peut-être le reste."
+  "message.grimstorage.uses.none": "Pas assez de %s libre : il en faut %s, %s sont libres. Les tâches en cours utilisent peut-être le reste.",
+  "gui.grimstorage.machines.makes_one": "Fabrique 1 objet"
 }

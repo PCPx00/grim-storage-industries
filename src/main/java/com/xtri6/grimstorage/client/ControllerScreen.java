@@ -122,7 +122,7 @@ public class ControllerScreen extends GrimScreen<ControllerMenu> {
         }
         if (a.canManage() && owned) {
             Ui.field(g, t, x + 8, y + AH - 45, AW - 60, 14, nameBox.isFocused());
-            nameBox.setTextColor(t.text() & 0xFFFFFF);
+            Ui.textBox(nameBox, t);
             nameBox.render(g, mouseX, mouseY, pt);
             addButton.render(g, mouseX, mouseY, pt);
         } else if (owned) {

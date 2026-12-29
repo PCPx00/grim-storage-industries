@@ -452,7 +452,7 @@
           "title": "Commander des fabrications",
           "text": [
             "- Les objets avec **0 en stock** affichent **Fabriquer**. Cliquez simplement dessus.",
-            "- Pour fabriquer plus d'un objet que vous avez déjà, faites **Ctrl-clic** ou **clic molette** dessus.",
+            "- Pour fabriquer plus d'un objet que vous avez déjà, faites **Ctrl-clic** dessus.",
             "- Suivez ou annulez les tâches dans le **contrôleur de réseau**.",
             "Si le stockage est plein, la tâche se met en pause et le dit.",
             "Avant le début, la fenêtre de commande montre **tout le plan** : chaque étape et ce qui la fait, ce qui est pris dans le stockage, ce qui **manque** en rouge et à peu près combien de temps cela prendra.",

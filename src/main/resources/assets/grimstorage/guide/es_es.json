@@ -452,7 +452,7 @@
           "title": "Encargar fabricaciones",
           "text": [
             "- Los objetos con **0 guardados** muestran **Fabricar**. Solo haz clic.",
-            "- Para fabricar más de algo que ya tienes, haz **Ctrl-clic** o **clic central** en ello.",
+            "- Para fabricar más de algo que ya tienes, haz **Ctrl-clic** en ello.",
             "- Mira o cancela trabajos en el **controlador de red**.",
             "Si el almacenamiento está lleno, el trabajo se pausa y te lo dice.",
             "Antes de empezar, la ventana del pedido muestra el **plan completo**: cada paso y quién lo hace, lo que saca del almacenamiento, lo que **falta** en rojo y más o menos cuánto tardará.",

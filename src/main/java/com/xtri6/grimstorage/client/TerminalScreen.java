@@ -149,7 +149,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         search = new EditBox(font, leftPos + 100, topPos + 6, 76, 9, Component.translatable("gui.grimstorage.search"));
         search.setMaxLength(50);
         search.setBordered(false);
-        search.setTextColor(t.text() & 0xFFFFFF);
+        Ui.textBox(search, t);
         search.setHint(Component.translatable("gui.grimstorage.search.hint").withColor(t.textFaint()));
         search.setValue(seenSearch);
         addRenderableWidget(search);
@@ -442,7 +442,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             refresh();
         }
         held = shift;
-        search.setTextColor(t().text() & 0xFFFFFF);
+        Ui.textBox(search, t());
     }
 
     @Nullable
@@ -521,6 +521,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         Theme t = t();
+        // buttons are drawn after this, so one that no longer belongs is gone the moment the tab changes
+        machineButton.visible = craftTab();
         List<BulkKind> modes = modes();
         int selectedTop = jobs ? jobsTab() : all ? 0 : modes.indexOf(mode) + 1;
         for (int i = 0; i <= modes.size() + 1; i++) {

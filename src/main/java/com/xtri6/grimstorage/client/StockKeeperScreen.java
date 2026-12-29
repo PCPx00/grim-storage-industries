@@ -52,7 +52,7 @@ public class StockKeeperScreen extends GrimScreen<BlockMenus.StockKeeper> {
     @Override
     protected void containerTick() {
         super.containerTick();
-        amount.setTextColor(t().text() & 0xFFFFFF);
+        Ui.textBox(amount, t());
         if (menu.target(selected) != shownTarget && !amount.isFocused()) {
             select(selected);
         }

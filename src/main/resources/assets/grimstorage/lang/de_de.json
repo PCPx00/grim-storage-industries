@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Mittelklick oder U: was daraus wird",
   "gui.grimstorage.uses.open_ctrl": "Strg-Klick oder U: was daraus wird",
   "message.grimstorage.uses.gone": "Dieses Rezept ist nicht mehr im Netzwerk",
-  "message.grimstorage.uses.none": "Nicht genug freies %s: es braucht %s, frei sind %s. Laufende Aufträge brauchen vielleicht den Rest."
+  "message.grimstorage.uses.none": "Nicht genug freies %s: es braucht %s, frei sind %s. Laufende Aufträge brauchen vielleicht den Rest.",
+  "gui.grimstorage.machines.makes_one": "Stellt 1 Gegenstand her"
 }

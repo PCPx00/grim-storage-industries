@@ -518,5 +518,6 @@
   "gui.grimstorage.uses.open": "Clique do meio ou U: o que dá para fazer",
   "gui.grimstorage.uses.open_ctrl": "Ctrl-clique ou U: o que dá para fazer",
   "message.grimstorage.uses.gone": "Essa receita não está mais na rede",
-  "message.grimstorage.uses.none": "Não há %s livre o bastante: precisa de %s e há %s. Os trabalhos em andamento podem estar usando o resto."
+  "message.grimstorage.uses.none": "Não há %s livre o bastante: precisa de %s e há %s. Os trabalhos em andamento podem estar usando o resto.",
+  "gui.grimstorage.machines.makes_one": "Fabrica 1 item"
 }
