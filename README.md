@@ -11,6 +11,8 @@ Made by **xTri6**.
 <p align="center"><img src="media/features.gif" alt="Store, craft, learn, fluids, remote, link" width="100%"></p>
 <p align="center"><img src="media/shot-workshop.jpg" alt="A workshop running on one network" width="800"></p>
 
+<p align="center"><a href="https://discord.gg/p8vhxBYG4X"><img src="media/discord.gif" alt="Join the Discord" width="100%"></a></p>
+
 ## The machines
 
 Every machine has its own core, colour and top part, so you can tell them apart from across the room.

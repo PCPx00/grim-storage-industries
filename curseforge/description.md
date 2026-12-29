@@ -8,6 +8,8 @@ There are no channels to count, no byte or type limits, and no cable rules. Bloc
 
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/features.gif" alt="Store, craft, learn, fluids, remote, link" width="1200"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-workshop.jpg" alt="A workshop running on one network" width="900"></p>
+<p align="center"><a href="https://discord.gg/p8vhxBYG4X"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/discord.gif" alt="Join the Discord" width="1200"></a></p>
+
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-new.gif" alt="What's new" width="1200"></p>
 
 **What can it make?** Middle-click anything in storage and see everything your network can turn it into. Raw iron might become ingots, dust, clumps or slurry, depending on which machines you own. Click a recipe to run it, or press **Add all** to use up the lot.
