@@ -1,65 +1,58 @@
 # Changelog
 
 ## 2.0.0
-Everything new since 1.17.18, in one update. **Servers and players both need this version.** Existing worlds and networks carry over.
+Changes since 1.17.18. Update your server and clients together.
 
-**What can it make?**
-- Middle-click a stored item, or press U over it, to see everything your network can turn it into, from every Recipe Card and every machine with a Machine Bus.
-- Click a line to run exactly that recipe, or press **Add all** to use up everything you have. If another ingredient runs out first, it makes as many as it can.
-- Items that running jobs still need are left alone.
-- Middle-click used to open "How many?" on craftable items. Ctrl-click still does.
+### Added
+- Middle-click an item in the terminal (or press U) to see what your network can make from it. Click a recipe to run it, or Add all to use up everything you have
+- Machine list in the Craftable tab, click a machine to only show what it makes
+- Missing ingredients show as ghost items when you fill a recipe from EMI/JEI/REI. Click one to craft it, or hit the hammer to craft them all
+- Soul Infuser recipes in EMI and REI
+- Soulite Dust recipes for Mekanism
+- Config option for wireless buses to use power (`wirelessBusEnergyPerTick`), off by default
+- Guide pages for wireless buses, range cards and sharing a network
+- Missing translations for German, Spanish, French, Russian, Portuguese and Chinese
 
-**Machine list**
-- The Craftable tab lists every machine on your network. Click one to see only what it can make.
-- Scroll over the button to go through them one by one, and hover a machine to see where it is.
+Machine Bus support for:
+- Brewing Stand
+- AE2 Inscriber and Charger
+- ExtendedAE Inscriber, Charger, Crystal Assembler, Circuit Slicer
+- Create Basin (Mixer or Press), Depot with a Press, Crafts & Additions Rolling Mill
+- Industrial Foregoing Dissolution Chamber, Resourceful Furnace
+- Integrated Dynamics Drying Basins, Mechanical Squeezer
+- EvilCraft Blood Infuser
+- Mekanism: More Machine, factories from Mekanism add-ons
+- Farmer's Delight Cooking Pot
+- Productive Bees centrifuges
+- Mystical Agriculture Seed Reprocessor
+- Ender IO VAT
+- the rest of the single-block machines in Modern Industrialization and Extended Industrialization
 
-**Crafting grid**
-- Fill a recipe from EMI, JEI or REI and ingredients you don't have show up faded, instead of leaving the grid empty. Blue ones can be crafted, red ones can't.
-- Click a blue one, or press the hammer to craft everything that's missing. The grid fills itself in as items arrive.
+### Changed
+- Terminal doesn't lag anymore with thousands of different items stored
+- Faster world saves, Chest Links and big networks
+- Middle-click no longer opens "How many?" on craftable items, use ctrl-click
+- New logo and terminal tab icons
+- Light mode is easier to read
+- Removed `wirelessEnergyPerTick`, it never did anything
+- Machine datapack files: added `with` and `one_per_slot`, empty `recipe_types` disables a machine
 
-**More machines for the Machine Bus**
-- Vanilla Brewing Stand, with every potion.
-- Applied Energistics 2 Inscriber and Charger, and ExtendedAE's Inscriber, Charger, Crystal Assembler and Circuit Slicer.
-- Create Basin with a Mixer or Press, Depot with a Press, and the Crafts & Additions Rolling Mill.
-- Industrial Foregoing Dissolution Chamber and Resourceful Furnace.
-- Integrated Dynamics Drying Basins and Mechanical Squeezer, and the EvilCraft Blood Infuser.
-- Mekanism: More Machine, and factories from Mekanism add-ons.
-- Farmer's Delight Cooking Pot, Productive Bees centrifuges, Mystical Agriculture Seed Reprocessor, Ender IO VAT, and the rest of Modern and Extended Industrialization's single-block machines.
-- Presses, molds and catalysts can stay in a machine, and the bus offers what the one inside can make.
-
-**Faster**
-- Fixed the lag with lots of different items stored. Sorting 10,000 kinds of items took hundreds of milliseconds and now takes a few.
-- Open terminals are only sent what changed, so they use far less network traffic and no longer flicker.
-- World saves, Chest Links and networks with many machines are quicker too.
-
-**New look**
-- New logo, and new artwork for the terminal's side tabs.
-- Text on buttons and in text boxes is easier to read in light mode.
-
-**Also new**
-- The Soul Infuser has its own recipe page in EMI and REI. Packs with EMI and no JEI had no infusing recipes before.
-- Soulite Dust can be made with Mekanism.
-- The guide book has new pages on wireless buses, range cards, sharing your network and more. Paragraphs no longer get cut in half between pages.
-- German, Spanish, French, Russian, Portuguese and Chinese now have every line of text and every guide page.
-
-**Fixes**
-- You could see through the ground and blocks around machines.
-- Wireless buses dropped nothing when mined.
-- Oritech and most Immersive Engineering machines learned no recipes.
-- Modern Industrialization recipes ignored the fluids and amounts they need, and showed recipes the machine was too weak for.
-- Finished items could get stuck in some machines, and machines with several input slots could mix two batches and jam.
-- Leftover fluid in a machine no longer blocks its other recipes.
-- Orders could wait forever when two mods added a recipe for the same item.
-- Results that are only a chance no longer count as something you can order.
-- An item with broken data from another mod no longer crashes or disconnects you when you open the terminal.
-- Iron Furnaces now get fuel from the network.
-- Some messages and tooltips showed "{0}" instead of a number, and Export Bus tooltips said "importing".
-- The Void Filter could open with the wrong text and buttons.
-
-**For pack makers**
-- Wireless buses can cost energy with `wirelessBusEnergyPerTick` in `config/grimstorage-server.toml`. They're free by default. The old `wirelessEnergyPerTick` setting never did anything and is gone.
-- Machine files can now use `with` (needs a block above) and `one_per_slot`, and an empty `recipe_types` turns a machine off.
-- Every setting has a readable name on the config screen.
+### Fixed
+- Seeing through blocks around machines
+- Wireless buses not dropping when broken
+- Oritech and most Immersive Engineering machines not learning recipes
+- Modern Industrialization recipes ignoring fluids and machine tier
+- Items getting stuck in machine output slots
+- Machines with multiple inputs mixing batches and jamming
+- Leftover fluid blocking a machine
+- Jobs waiting forever when two mods add a recipe for the same item
+- Chance outputs showing as craftable
+- Iron Furnaces not getting fuel
+- Crash/disconnect when another mod's item has broken data
+- "{0}" showing instead of numbers in some messages
+- Export Bus tooltips saying "importing"
+- Void Filter sometimes opening with the wrong buttons
+- Guide book cutting paragraphs in half between pages
 
 ## 1.19.2
 - New logo, and an updated description in the mod list.
