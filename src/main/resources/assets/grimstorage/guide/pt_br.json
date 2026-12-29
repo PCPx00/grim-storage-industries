@@ -865,10 +865,10 @@
           "text": [
             "- Os trabalhos de fabricação são salvos com o mundo e continuam depois de reiniciar.",
             "- Elos Quânticos precisam das duas pontas carregadas.",
-            "- Você encomenda itens. Fluidos e químicos só são feitos como etapas no caminho até um item.",
+            "- Você encomenda itens. Para fazer só um fluido ou químico, use **O que dá para fazer?** em um item do qual ele sai.",
             "- Tanques novos do Mekanism começam com os lados fechados: abra o lado em que o barramento encosta com um **Configurador**. Um Barramento de Máquina em uma máquina do Mekanism abre sozinho o que precisa.",
             "- O servidor e todos os jogadores precisam da **mesma versão** do Grim Storage Industries.",
-            "Feito por xTri6 para o Nine Craft."
+            "Feito por xTri6."
           ]
         }
       ]

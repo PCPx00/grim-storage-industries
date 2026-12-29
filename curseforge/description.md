@@ -1,137 +1,136 @@
-<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/banner.gif" alt="Grim Storage Industries" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/header.gif" alt="Grim Storage Industries" width="1200"></p>
 
-**Grim Storage Industries** is a storage mod that is easy on day one and still holds up at the end game. Everything you store lives in one network, and the network can craft for you. There are **no channels, no byte or type limits and no cable rules**. Network blocks join just by touching, and one cable carries everything.
+**Put it all in one place. Then let it craft for you.**
 
-## The machines, redesigned
+Grim Storage Industries is a storage and autocrafting mod for NeoForge 1.21.1. Your first network is three blocks and a storage cell. Your last one can run a whole ore line, keep a hundred items in stock and answer from another dimension.
 
-Every machine has its own core, colour and top part, so you can tell them apart from across the room.
+There are no channels to count, no byte or type limits, and no cable rules. Blocks join by touching, and one cable carries everything.
 
-<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/screenshot-machines.png" alt="The machines" width="800"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/features.gif" alt="Store, craft, learn, fluids, remote, link" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-workshop.jpg" alt="A workshop running on one network" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-new.gif" alt="What's new" width="1200"></p>
 
-Every machine is built on the same Grim Industries frame as Grim Soul Industries: gunmetal corner posts, a glowing line around the base, and a lit core that moves.
+**What can it make?** Middle-click anything in storage and see everything your network can turn it into. Raw iron might become ingots, dust, clumps or slurry, depending on which machines you own. Click a recipe to run it, or press **Add all** to use up the lot.
 
-- **Network Controller:** pulsing purple lens, antenna on top.
-- **Soul Drive:** eight bays with blinking lights, two data plugs on top.
-- **Soul Terminal:** scrolling cyan screen, small antenna.
-- **Soul Infuser:** swirling purple core, a crystal on top.
-- **Soul Assembler:** a 3x3 grid lit cell by cell, a fan on top.
-- **Stock Keeper:** amber level meters, a dial on top.
-- **Redstone Emitter:** pulsing red lamp, a red beacon on top.
-- **Processing Interface:** a card slot with moving green arrows.
-- **Network Interface:** six ports with lime lights, four plugs on top.
-- **Void Filter:** a purple swirl into a black hole, a dark orb on top.
-- **Quantum Link:** a cyan ring with orbiting light, a cyan crystal and two antennas.
-- **Buses and Chest Link:** the same frame, each with a glowing icon in its colour (green import, orange export, violet machine bus, cyan chest link).
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-uses.jpg" alt="The What can it make window" width="900"></p>
 
-<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/showcase.gif" alt="Showcase" width="800"></p>
+- **Pick a machine:** the Craftable tab lists every machine on the network. Click one to see only what it makes.
+- **Missing something?** Fill the crafting grid from a recipe viewer and missing ingredients show up faded. Click them, or the hammer, and the grid finishes itself once they're made.
+- **Much faster with a full storage:** the terminal stays quick with thousands of different items.
+- **More machines work by themselves:** the Brewing Stand, Applied Energistics 2, ExtendedAE, Modern Industrialization and others.
+- **A tidier guide book and clearer screens**, in dark and light mode.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-features.gif" alt="Features" width="1200">
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-start.gif" alt="Getting started" width="1200"></p>
 
-- **One network for everything:** items, fluids, energy (FE), experience, Mekanism chemicals and Ars Nouveau Source.
-- **No limits to learn:** cells count items, not types. No channels, no cable rules, and a network can join thousands of blocks (the size limit is a config value pack makers can raise).
-- **Full autocrafting:** whole crafting trees, sub-recipes, machine steps from any mod, and a clear list of anything missing.
-- **Machine Bus:** clip it onto a furnace or a machine from Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering and more, and the network learns every recipe it can make, fluids and chemicals included. It keeps the machine fuelled, powered and topped up, takes back every output, and shares big jobs across all your machines. No cards needed.
-- **Whole machine lines:** machines that make fluids and chemicals are steps too. Order Iron Crystals and the network runs the Chemical Washer, then the Crystallizer.
-- **A real crafting queue:** move jobs up and down, pause them, and keep one player from filling every slot.
-- **Craft preview:** see every step, what it uses and what's missing before you order, and get a pop-up when it's done.
-- **Any planks will do:** every ingredient accepts any variant the recipe takes, from any mod, and big orders split across what you have.
-- **Jobs survive restarts:** crafting jobs are saved with the world and carry on after a reboot.
-- **Tells you why:** anything missing comes with the reason, and `/grimstorage debug` writes a report for bug reports.
-- **Chest Link:** make any chest, barrel or drawer part of your storage.
-- **Advancements:** a Grim Storage tab with 19 advancements, 10 ordinary and 9 legendary. One legendary stays hidden until you earn it.
-- **Redstone Emitter:** a signal when you have enough (or too little) of something, or craft on redstone.
-- **Server-ready:** networks belong to the player who built them; trust friends by name.
-- **JEI, EMI and REI:** the + button, drag and drop, and search sync work with all three.
-- **Import and Export Buses** that clip onto cable, with filters, and pipes from any mod can plug into them.
-- **A terminal you'll actually like:** an Everything tab that shows every item and resource in one list, search, `@mod` search, category tabs, a Craftable tab, a Crafting jobs tab that shows every step as it runs, Shift to keep everything in place while you take, search shared with JEI, EMI or REI, a size that fits your screen (or Tall and Taller), a built-in crafting grid that refills itself, and dark mode by default.
-- **Soul Wrench:** cut or rejoin cable connections, take buses off cable, turn machines, and pick up your blocks.
-- **Wireless access** within 128 blocks, or anywhere in any dimension with the Singularity Terminal.
-- **Network numbers:** every network has its own 8-digit number, never shared with another network in the same world. The Network Wrench copies and shows it.
-- **Wireless Machine Bus status:** a line under its title says "No network", "Needs a range card" or "Connected to its network".
-- **Its own ore, Soulite,** and a five-tier progression up to the Singularity Core.
-- **Animated, glowing blocks** and cells whose tier you can see at a glance.
-- **A guide book** given to every player on first join, with live recipes.
-- **Light on your server:** idle buses back off, capabilities are cached, and 255 buses cost about 0.1 ms per tick in testing.
-
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-getting-started.gif" alt="Getting started" width="1200">
-
-1. Mine **Soulite Ore** (Overworld, Y -48 to 16) and smelt it into ingots.
+1. Mine **Soulite Ore** (Overworld, Y -48 to 16) and smelt it.
 2. Craft a **Network Controller**, a **Soul Drive**, a **Copper Storage Cell** and a **Soul Terminal**.
-3. Put the cell in the drive and place everything touching. Open the terminal and start storing.
-4. Use **Soul Cable** to reach anything that isn't touching.
+3. Put the cell in the drive and place the blocks touching each other.
+4. Open the terminal and start throwing things in.
 
-The **Grim Storage Guide** you get when you first join explains every block and item, with recipes drawn live from the game.
+Reach anything further away with **Soul Cable**. Everyone gets the **Grim Storage Guide** when they first join, and it explains every block with live recipes.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-storage.gif" alt="Storage cells" width="1200">
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-guide.jpg" alt="The guide book" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-terminal.gif" alt="The terminal" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-terminal.jpg" alt="The Soul Terminal" width="900"></p>
 
-| Tier | Item cell | Fluid / chemical cell | Energy cell |
+- **Search that helps:** by name, by mod with `@mekanism`, or by enchantment. Small typos still find it.
+- **Tabs** for ores, ingots, tools, armor, food, mob drops, farming, building and everything you can craft.
+- **Hold Shift** and the list stands still, so you can keep taking the same item.
+- **A crafting grid** that refills itself from storage.
+- **Pin** your favourites to the top, and pick the size that suits your screen.
+- Dark by default. There's a light mode if you want it.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-cells.gif" alt="Storage cells" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-drives.jpg" alt="A wall of Soul Drives" width="900"></p>
+
+Every cell fits the same Soul Drive, eight to a drive, and keeps its contents when you move it.
+
+| Tier | Items | Fluids and chemicals | Energy |
 |---|---|---|---|
-| Copper | 4,096 items | 256 buckets | 16M FE |
-| Gold | 65,536 items | 4,096 buckets | 256M FE |
-| Diamond | ~1 million items | 65,536 buckets | 4B FE |
-| Netherite | ~67 million items | ~1 million buckets | 64B FE |
+| Copper | 4,096 | 256 buckets | 16M FE |
+| Gold | 65,536 | 4,096 buckets | 256M FE |
+| Diamond | about 1 million | 65,536 buckets | 4B FE |
+| Netherite | about 67 million | about 1 million buckets | 64B FE |
 
-- **Singularity Cell:** one item type with **no limit at all**. Great for cobblestone and farm output.
-- Experience cells (100k to 2B XP) and Source cells (needs Ars Nouveau) come in the same four tiers.
-- Every cell goes in the same **Soul Drive**, and cells keep their contents when moved.
-- Each tier has its own color and 1 to 4 lights. Diamond cells shine, and Netherite cells glow with the enchant glint.
+The **Singularity Cell** holds one kind of item with no limit at all. It's made for cobblestone.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-resources.gif" alt="Fluids, energy and XP" width="1200">
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-resources.gif" alt="More than items" width="1200"></p>
 
-- The tabs along the top of the terminal switch between **Items, Fluids, Chemicals, Energy, Source and Experience**.
-- Click with an empty bucket or tank to fill it, or with a full one to store it.
-- In the Experience tab, click to take a level, shift-click for ten, and right-click to store all of your XP.
-- Liquid XP from other mods is converted automatically.
-- An Import Bus facing open air soaks up dropped items and XP orbs, which makes it perfect under a mob farm.
+The same network stores **fluids, energy and experience**, plus **chemicals** with Mekanism and **Source** with Ars Nouveau. Each has its own cells and its own tab in the terminal.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-autocrafting.gif" alt="Autocrafting" width="1200">
+- Click with an empty bucket or tank to fill it, or with a full one to empty it.
+- Click the Experience tab to take levels, or right-click to bank all of yours.
+- Put an **Import Bus** under a mob farm and it picks up the drops and the XP.
 
-- **Recipe Cards:** click items into the grid to teach the network a recipe, then put the card in a **Soul Assembler**. Speed Upgrades double its speed, up to 16x.
-- **No items needed to write cards:** press **+** on any recipe in JEI, EMI or REI and the card is written, crafting or any mod's machine. Drag items from their lists onto any card or filter slot. The + in the terminal fills the crafting grid from storage, and the pencil button writes it onto a card.
-- **Machine Bus:** clip it onto a furnace, blast furnace or smoker, or a machine from **Mekanism, Create, Ender IO, Ars Nouveau, Immersive Engineering, Powah, Modern Industrialization, Oritech, Actually Additions, Iron Furnaces or Thermal**, and it learns every recipe that machine can make, even ones that need a fluid or chemical. No cards at all. It keeps furnaces fuelled, machines powered and tanks filled from your network, takes back every output (extras like sawdust too), opens Mekanism machine sides by itself, and several machines share one big job. Pack makers can add any machine with a datapack file.
-- **Chemical chains:** the Machine Bus also learns machines that take and make **fluids and chemicals** (Mekanism's Dissolution Chamber, Chemical Washer, Crystallizer, Oxidizer, Infuser, Separator, Centrifuge, Reaction Chamber and more) and pulls what they make back into your cells. Whole ore lines plan as one craft.
-- **Source machines:** a Machine Bus on an Ars Nouveau **Imbuement Chamber** gives it exactly the Source each recipe costs, straight from your Source cells. No jars.
-- **Processing Cards** in a **Machine Bus** or **Processing Interface** run machines from **any mod** as steps in a craft.
-- **Crafting queue:** in the terminal's crafting tab, move jobs up or down (shift-click to send one to the top), pause and resume them, or cancel them. Jobs at the top get the assemblers and machines first. Each player can run up to 16 jobs on a network at once, changeable in the config.
-- When something can be made more than one way, the network picks the way you have ingredients for.
-- **Stock Keeper:** "always keep 500 of this", and it crafts to keep it topped up.
-- Order a craft from the terminal. The network works out the whole tree, uses what you have, crafts the rest and tells you exactly what's missing.
-- **Void Filter:** when storage is full, the items you pick are destroyed instead of backing up your farms.
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-crafting.gif" alt="Autocrafting" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-crafting.jpg" alt="The plan, before anything is made" width="900"></p>
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-buses.gif" alt="Buses and pipes" width="1200">
+Write a recipe on a **Recipe Card**, put it in a **Soul Assembler**, and it's craftable from the terminal. Press **+** in EMI, JEI or REI and the card writes itself.
 
-- **Import Bus (cyan):** takes everything out of a chest, tank, generator or machine and puts it in your network.
-- **Export Bus (orange):** sends what you pick from your network into the block.
-- Run Soul Cable up to a block and use the bus on it. The bus clips onto the end of the cable, facing the block.
-- **Filters:** 9 slots, "Only these" or "All but these", exact match or ignore NBT, and an on/off switch for each resource.
-- Placed the wrong one? One button in its screen switches a bus between Import and Export.
-- **Speed Upgrades:** up to 10 per bus. Each one adds the base speed again, so a fully upgraded bus is 11x as fast.
-- **Pipes from any mod** can push into an Import Bus or pull from an Export Bus. The **Network Interface** works with pipes and hoppers too.
+- **See the plan first:** every step, what it takes from storage, and what's missing and why.
+- **Any planks will do:** recipes take whichever variant you have, and big orders are split across several.
+- **A proper queue:** reorder, pause or cancel jobs. Each player gets a fair share.
+- **Jobs survive restarts** and pick up where they left off.
+- **Stock Keeper:** tell it how many you want, and it keeps you topped up.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-wireless.gif" alt="Wireless and quantum" width="1200">
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-machines.gif" alt="Machine Bus" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-machine-bus.jpg" alt="Furnaces run by Machine Buses" width="900"></p>
 
-- **Wireless Import, Export and Machine Buses:** no cable needed. Bind one to your network with a Network Wrench and add a range card: 32, 128 or 512 blocks, or any distance and dimension.
-- **Wireless Terminal:** link it to your controller and use it anywhere within 128 blocks.
-- **Singularity Terminal:** any distance, any dimension.
-- **Quick dump:** press **G** while carrying a linked terminal to send your whole inventory into storage. Your hotbar and armor stay put.
-- **Quick keys:** press **Y** to open your wireless terminal from anywhere, and **R** over an item in the terminal to see its recipes in JEI, EMI or REI.
-- **Smarter search:** finds enchanted books by their enchantments, and forgives small typos ("medning" finds Mending).
-- **Quantum Link:** join two places into one network, even across dimensions.
+Clip a **Machine Bus** onto a machine and the network learns every recipe that machine can make. No cards to write.
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-compat.gif" alt="Compatibility" width="1200">
+- It brings the ingredients, fuel, power, fluids and chemicals, then takes back everything the machine makes.
+- Several machines share one big job.
+- Whole lines plan as a single order. Ask for Iron Crystals and the washer and crystallizer both get to work.
+- A machine it doesn't know? **Processing Cards** run any machine from any mod.
 
-- **Requires:** NeoForge for Minecraft 1.21.1.
-- **Optional:** JEI, EMI or REI (recipe + button, drag and drop, shared search; Soul Infuser recipes get their own page in each), Mekanism (chemical storage), Ars Nouveau (Source storage). Without them, nothing breaks. The extra cells are just hidden.
-- **Any pipe mod** that uses standard NeoForge capabilities works with the buses and the Network Interface.
-- **Pack makers:** every recipe, loot table and ore feature is a datapack file, the guide text can be replaced with a resource pack, and the first-join book can be turned off in the config. Cell sizes, Machine Bus speed and Wireless Terminal range are all configurable too, and wireless buses can be made to cost energy (free by default).
-- **Languages:** English, Chinese, Russian, Portuguese (Brazil), Spanish, German and French, for the whole mod and the guide book.
-- **Machine export for pack makers:** `/grimstorage_export_machines` (client, JEI required) writes every machine JEI shows a recipe on to a Machine Bus datapack file, so modded machines are covered without per-mod rules.
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-buses.gif" alt="Buses and pipes" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-buses.jpg" alt="Import Bus, Export Bus and Chest Link" width="900"></p>
 
-<img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/section-family.gif" alt="Grim Industries" width="1200">
+- **Import Bus** (green) pulls out of a block and into your network.
+- **Export Bus** (orange) sends what you choose the other way.
+- **Chest Link** makes a chest, barrel or drawer part of your storage.
+- **Network Interface** lets pipes and hoppers from other mods use the network.
+- **Redstone Emitter** gives a signal, or crafts, when you run low.
+- **Void Filter** destroys overflow you pick, so farms never back up.
 
-Grim Storage Industries is part of the **Grim Industries** family, made for the **Nine Craft** modpack:
+Buses clip onto the end of a cable, have nine filter slots, and take up to ten Speed Upgrades.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-machines.jpg" alt="Stock Keeper, Soul Infuser, Redstone Emitter and Network Interface" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-wireless.gif" alt="Going wireless" width="1200"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-wireless.jpg" alt="A furnace and a chest on wireless buses" width="900"></p>
+
+- **Wireless Import, Export and Machine Buses** need no cable. Bind one with a Network Wrench and add a range card, up to any distance in any dimension.
+- **Wireless Terminal:** your storage from up to 128 blocks away.
+- **Singularity Terminal:** your storage from anywhere, in any dimension.
+- **Quantum Link:** joins two places into one network, even across dimensions.
+- Press **Y** to open your wireless terminal, or **G** to send your whole inventory into storage.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-compat.gif" alt="Works with" width="1200"></p>
+
+- **Recipe viewers:** EMI, JEI and REI, with the + button, drag and drop, and shared search.
+- **Machine Bus:** vanilla furnaces and the Brewing Stand, Mekanism, Create, Ender IO, Applied Energistics 2, ExtendedAE, Industrial Foregoing, Immersive Engineering, Modern Industrialization, Extended Industrialization, Oritech, Powah, Integrated Dynamics, EvilCraft, Ars Nouveau, Mystical Agriculture, Productive Bees, Farmer's Delight, Actually Additions and Iron Furnaces.
+- **Pipes** from any mod that uses standard NeoForge pipes and tanks.
+
+None of these are required. All you need is **NeoForge for Minecraft 1.21.1**.
+
+**Languages:** English, German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-packs.gif" alt="For pack makers" width="1200"></p>
+
+- Every recipe, loot table and ore feature is a datapack file.
+- Cell sizes, speeds, ranges and job limits are in the config. Wireless buses can cost energy, and are free by default.
+- Add any machine to the Machine Bus with a datapack file.
+- Rewrite the guide book with a resource pack, or turn off the free copy.
+
+Found a bug? Look at your network and run `/grimstorage debug`, then attach the report it writes.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-family.gif" alt="Grim Industries" width="1200"></p>
+
+Part of the **Grim Industries** family:
 
 - **Grim Soul Industries:** mob farming.
-- **Grim Pipe Industries:** item, fluid, energy and chemical pipes. They plug straight into Grim Storage buses.
+- **Grim Pipe Industries:** pipes for items, fluids, energy and chemicals. They plug straight into Grim Storage buses.
 
-Made by **xTri6**.
+Made by **xTri6**. Screenshots use the Complementary Reimagined shader pack.
+
+<p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/divider.gif" alt="" width="1200"></p>

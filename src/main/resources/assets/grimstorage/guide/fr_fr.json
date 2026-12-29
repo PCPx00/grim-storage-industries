@@ -865,10 +865,10 @@
           "text": [
             "- Les tâches de fabrication sont sauvegardées avec le monde et reprennent après un redémarrage.",
             "- Les liens quantiques ont besoin que les deux bouts soient chargés.",
-            "- On commande des objets. Les fluides et produits chimiques ne sont faits que comme étapes vers un objet.",
+            "- On commande des objets. Pour faire seulement un fluide ou un produit chimique, utilisez **Que peut-on en faire ?** sur un objet dont il vient.",
             "- Les nouveaux réservoirs Mekanism commencent avec leurs faces fermées : ouvrez la face qu'un bus touche avec un **configurateur**. Un bus de machine sur une machine Mekanism ouvre tout seul ce dont il a besoin.",
             "- Le serveur et tous les joueurs ont besoin de la **même version** de Grim Storage Industries.",
-            "Fait par xTri6 pour Nine Craft."
+            "Fait par xTri6."
           ]
         }
       ]

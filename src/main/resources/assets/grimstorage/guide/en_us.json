@@ -865,10 +865,10 @@
           "text": [
             "- Crafting jobs are saved with the world and carry on after a restart.",
             "- Quantum Links need both ends loaded.",
-            "- You order items. Fluids and chemicals are only made as steps on the way to an item.",
+            "- You order items. To make a fluid or chemical on its own, use **What can it make?** on an item it comes from.",
             "- New Mekanism tanks start with their sides closed: open the side a bus touches with a **Configurator**. A Machine Bus on a Mekanism machine opens what it needs by itself.",
             "- The server and every player need the **same version** of Grim Storage Industries.",
-            "Made by xTri6 for Nine Craft."
+            "Made by xTri6."
           ]
         }
       ]

@@ -865,10 +865,10 @@
           "text": [
             "- Los trabajos de fabricación se guardan con el mundo y siguen tras reiniciar.",
             "- Los enlaces cuánticos necesitan los dos extremos cargados.",
-            "- Lo que se encarga son objetos. Los fluidos y químicos solo se hacen como pasos en el camino hacia un objeto.",
+            "- Lo que se encarga son objetos. Para hacer solo un fluido o químico, usa **¿Qué se puede hacer?** en un objeto del que salga.",
             "- Los tanques nuevos de Mekanism empiezan con los lados cerrados: abre el lado que toca un bus con un **configurador**. Un bus de máquina en una máquina de Mekanism abre solo lo que necesita.",
             "- El servidor y todos los jugadores necesitan la **misma versión** de Grim Storage Industries.",
-            "Hecho por xTri6 para Nine Craft."
+            "Hecho por xTri6."
           ]
         }
       ]

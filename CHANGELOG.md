@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.2
+- New logo, and an updated description in the mod list.
+- Guide book: "Good to know" now says how to make a fluid or chemical on its own, with "What can it make?".
+
 ## 1.19.1
 Fixes:
 - Export Bus: the resource buttons' tooltips said "importing". They now say what the bus does, also after you switch it.

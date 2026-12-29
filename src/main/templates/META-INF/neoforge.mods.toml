@@ -8,10 +8,11 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="xTri6"
 logoFile="logo.png"
-credits="Made by xTri6 for the Nine Craft modpack. Part of the Grim Industries family with Grim Soul Industries and Grim Pipe Industries."
+credits="Made by xTri6. Part of the Grim Industries family with Grim Soul Industries and Grim Pipe Industries."
 description='''
-Dead-simple storage with built-in autocrafting that scales to end game. No channels, no byte/type limits, no cable rules.
-Built on Soulite, a soul-touched ore found deep underground, in Soul Sand Valleys, and beside the sculk of the Deep Dark.
+One network for items, fluids, energy and XP, with autocrafting that learns your machines.
+No channels, no byte or type limits, no cable rules. Middle-click anything in storage to see what it can become.
+Built on Soulite, a soul-touched ore from deep underground, the Soul Sand Valleys and the Deep Dark.
 '''
 
 [[dependencies.${mod_id}]]

@@ -865,10 +865,10 @@
           "text": [
             "- Herstellungsaufträge werden mit der Welt gespeichert und laufen nach einem Neustart weiter.",
             "- Quantenverbindungen brauchen beide Enden geladen.",
-            "- Bestellt werden Gegenstände. Flüssigkeiten und Chemikalien entstehen nur als Schritte auf dem Weg zu einem Gegenstand.",
+            "- Bestellt werden Gegenstände. Für eine Flüssigkeit oder Chemikalie allein nimm **Was wird daraus?** auf einem Gegenstand, aus dem sie entsteht.",
             "- Neue Mekanism-Tanks starten mit geschlossenen Seiten: öffne die Seite, die ein Bus berührt, mit einem **Konfigurator**. Ein Maschinenbus an einer Mekanism-Maschine öffnet selbst, was er braucht.",
             "- Server und alle Spieler brauchen **dieselbe Version** von Grim Storage Industries.",
-            "Gemacht von xTri6 für Nine Craft."
+            "Gemacht von xTri6."
           ]
         }
       ]

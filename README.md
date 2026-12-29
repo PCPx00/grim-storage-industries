@@ -1,21 +1,21 @@
-<p align="center"><img src="media/banner.gif" alt="Grim Storage Industries" width="100%"></p>
+<p align="center"><img src="media/header.gif" alt="Grim Storage Industries" width="100%"></p>
 
 # Grim Storage Industries
 
-Dead-simple storage for NeoForge 1.21.1 that still scales to end game, with autocrafting built in.
-No channels, no byte/type limits, no cable rules: anything touching the network joins it.
+Storage and autocrafting for NeoForge 1.21.1. One network holds your items, fluids, energy and XP, and crafts for you.
+No channels, no byte or type limits, no cable rules: anything touching the network joins it.
 Part of the Grim Industries family with **Grim Soul Industries** and **Grim Pipe Industries**.
 
-Made by **xTri6** for the Nine Craft modpack.
+Made by **xTri6**.
 
-## The machines, redesigned
+<p align="center"><img src="media/features.gif" alt="Store, craft, learn, fluids, remote, link" width="100%"></p>
+<p align="center"><img src="media/shot-workshop.jpg" alt="A workshop running on one network" width="800"></p>
+
+## The machines
 
 Every machine has its own core, colour and top part, so you can tell them apart from across the room.
 
-<p align="center"><img src="media/screenshot-machines.png" alt="The machines" width="800"></p>
-
-Every machine is built on the same Grim Industries frame as Grim Soul Industries: gunmetal corner posts, a glowing line around the base, and a lit core that moves.
-
+<p align="center"><img src="media/shot-machines.jpg" alt="Stock Keeper, Soul Infuser, Redstone Emitter and Network Interface" width="800"></p>
 - **Network Controller:** pulsing purple lens, antenna on top.
 - **Soul Drive:** eight bays with blinking lights, two data plugs on top.
 - **Soul Terminal:** scrolling cyan screen, small antenna.
@@ -29,8 +29,6 @@ Every machine is built on the same Grim Industries frame as Grim Soul Industries
 - **Quantum Link:** a cyan ring with orbiting light, a cyan crystal and two antennas.
 - **Buses and Chest Link:** the same frame, each with a glowing icon in its colour (green import, orange export, violet machine bus, cyan chest link).
 
-
-<p align="center"><img src="media/showcase.gif" alt="Showcase" width="800"></p>
 
 ## Getting started
 
@@ -99,6 +97,8 @@ corner to switch to light mode; panel opacity is in the mod's Config screen (mod
 
 ## Autocrafting
 
+<p align="center"><img src="media/shot-crafting.jpg" alt="The plan, before anything is made" width="800"></p>
+
 Put Recipe Cards in a Soul Assembler on the network. Craftable items show in the terminal with a "Craft" label.
 Click one (or ctrl-click a craftable item you already have), type an amount, and the network works out the
 whole tree: it uses what is stored, crafts what is missing (including sub-recipes), and tells you exactly
@@ -166,11 +166,13 @@ its Pull switch for a resource to let pipes take it back out.
 
 ## Import and Export Buses
 
+<p align="center"><img src="media/shot-buses.jpg" alt="Import Bus, Export Bus and Chest Link" width="800"></p>
+
 - **On cable:** run Soul Cable up to a chest or machine and use the bus on that block (or on the cable). The bus
   goes onto that side of the cable, facing the block. Right-click it for its screen; break it to take just the bus off.
   One bus per cable side, and the network never passes through a side with a bus.
 - **On its own:** use the bus on a block with no cable next to it and it places as its own block on that face.
-- **Import Bus (cyan)** takes things out of the block into the network; **Export Bus (orange)** sends things from the
+- **Import Bus (green)** takes things out of the block into the network; **Export Bus (orange)** sends things from the
   network into the block, only what you pick. Placed the wrong one? The direction button in its screen switches it.
 
 - Place against the block you want to use; the bus sticks to that face. Run cable to its back. The network never connects
@@ -203,7 +205,7 @@ and chemical or Source cells are hidden when Mekanism or Ars Nouveau is not inst
 
 - Quantum Links do not keep chunks loaded; the far side must be loaded (or chunk-loaded) to connect.
 - Processing Cards hold items only. Fluid and chemical steps come from what a Machine Bus learns from the machine.
-- You order items. A fluid or chemical can't be ordered on its own, only made as a step towards an item.
+- "How many?" orders items. To make a fluid or chemical on its own, use "What can it make?" on an item it is made from.
 - Ars Nouveau recipes that need items on pedestals are not learned (the network can't place those).
 - New Mekanism tanks start with their chemical sides closed. Open the side a bus touches with a Configurator, the same as
   for any pipe. (A Machine Bus on a Mekanism machine opens the sides it needs by itself, only ones you haven't set.)
