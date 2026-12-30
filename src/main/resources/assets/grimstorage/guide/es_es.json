@@ -688,10 +688,25 @@
           "title": "Bus de exportación",
           "text": [
             "Por defecto manda **solo los objetos que elijas** en su filtro, así nunca vacía tu almacenamiento por error.",
-            "Activa fluidos, energía, experiencia, químicos o Fuente para mandarlos también. La energía, la Fuente y la experiencia no necesitan filtro.",
+            "Manda **energía** por sí solo a las máquinas que la usan. Activa fluidos, experiencia, químicos o Fuente para mandarlos también. La energía, la Fuente y la experiencia no necesitan filtro.",
             "Ejemplo: un bus de exportación en un horno con carbón en el filtro lo mantiene con combustible."
           ],
           "recipe": "grimstorage:export_bus"
+        },
+        {
+          "title": "Mover energía",
+          "text": [
+            "- **Bus de importación en un generador o batería:** su energía entra en tu red.",
+            "- **Bus de exportación en una máquina o batería:** recibe energía de tu red.",
+            "La red guarda la energía en **celdas de energía**, así que pon primero una en una unidad de almas. Sin ella, el bus dice **Falta celda de energía**. **Sin energía** significa que las celdas están vacías.",
+            "Los buses inalámbricos hacen lo mismo, así que puedes alimentar una máquina lejana sin ningún cable.",
+            "¿No quieres que un bus mueva energía? Ábrelo y desactiva el icono de energía."
+          ],
+          "items": [
+            "grimstorage:import_bus",
+            "grimstorage:export_bus",
+            "grimstorage:energy_cell_copper"
+          ]
         },
         {
           "title": "Tuberías de cualquier mod",
@@ -764,7 +779,7 @@
         {
           "title": "Buses inalámbricos",
           "text": [
-            "Los **buses inalámbricos de importación, exportación y máquina** funcionan como los normales, pero sin cable. Los cables no se conectan a ellos.",
+            "Los **buses inalámbricos de importación, exportación y máquina** funcionan como los normales, pero sin cable. Los cables no se conectan a ellos. Se distinguen por la pequeña **antena parabólica** de atrás.",
             "- Haz clic derecho en tu **controlador de red** con una **llave de red**.",
             "- Haz clic derecho en el bus inalámbrico con la misma llave para **vincularlo**.",
             "- Abre el bus y pon una **tarjeta de alcance** en su ranura de **alcance**.",

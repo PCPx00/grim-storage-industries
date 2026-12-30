@@ -30,7 +30,7 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
         this.inventoryLabelY = 124;
     }
 
-    private record Toggle(GrimButton button, Component name) {}
+    private record Toggle(GrimButton button, Component name, boolean energy) {}
 
     /** What the resource buttons' tooltips say now; which way the bus moves things arrives after the screen opens. */
     private Boolean tipsExport;
@@ -82,14 +82,21 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
                         on ? t.ok() : Theme.withAlpha(t.textFaint(), 0x80));
             }
         };
-        toggles.add(new Toggle(addRenderableWidget(b), name));
+        toggles.add(new Toggle(addRenderableWidget(b), name, bit == 1 + BulkKind.ENERGY.ordinal()));
     }
 
     private void refreshLabels() {
         if (tipsExport == null || tipsExport != menu.isExport()) {
             tipsExport = menu.isExport();
             String key = tipsExport ? "gui.grimstorage.bus.toggle.export" : "gui.grimstorage.bus.toggle.import";
-            toggles.forEach(tg -> tg.button().setTooltip(Tooltip.create(Component.translatable(key, tg.name()))));
+            toggles.forEach(tg -> {
+                net.minecraft.network.chat.MutableComponent tip = Component.translatable(key, tg.name());
+                if (tg.energy()) {
+                    tip.append("\n").append(Component.translatable(tipsExport ? "gui.grimstorage.bus.energy.export" : "gui.grimstorage.bus.energy.import")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+                tg.button().setTooltip(Tooltip.create(tip));
+            });
         }
         direction.setMessage(Component.translatable(menu.isExport() ? "gui.grimstorage.bus.direction.export" : "gui.grimstorage.bus.direction.import"));
         mode.setMessage(Component.translatable(menu.blacklist() ? "gui.grimstorage.bus.blacklist" : "gui.grimstorage.bus.whitelist"));
@@ -112,7 +119,7 @@ public class BusScreen extends GrimScreen<BlockMenus.Bus> {
         int color = switch (s) {
             case WORKING -> t.ok();
             case IDLE -> t.textDim();
-            case FULL, NO_FILTER -> t.warn();
+            case FULL, NO_FILTER, NO_ENERGY_CELL, NO_ENERGY -> t.warn();
             default -> t.danger();
         };
         Component text = Component.translatable("gui.grimstorage.bus.status." + s.name().toLowerCase(java.util.Locale.ROOT));

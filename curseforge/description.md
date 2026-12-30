@@ -101,7 +101,7 @@ Buses clip onto the end of a cable, have nine filter slots, and take up to ten S
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-wireless.gif?v=2" alt="Going wireless" width="1200"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-wireless.jpg?v=2" alt="A furnace and a chest on wireless buses" width="900"></p>
 
-- **Wireless Import, Export and Machine Buses** need no cable. Bind one with a Network Wrench and add a range card, up to any distance in any dimension.
+- **Wireless Import, Export and Machine Buses** need no cable. Bind one with a Network Wrench and add a range card, up to any distance in any dimension. They move energy too, so a far-off machine can run with no wires at all.
 - **Wireless Terminal:** your storage from up to 128 blocks away.
 - **Singularity Terminal:** your storage from anywhere, in any dimension.
 - **Quantum Link:** joins two places into one network, even across dimensions.

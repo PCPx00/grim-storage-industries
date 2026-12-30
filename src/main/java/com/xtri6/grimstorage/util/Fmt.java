@@ -15,17 +15,22 @@ public final class Fmt {
     public static String amount(com.xtri6.grimstorage.storage.BulkKind kind, long n) {
         return switch (kind) {
             case FLUID, CHEMICAL -> n < 1000 ? n + " mB" : compact(n / 1000) + " B";
-            case ENERGY -> compact(n) + " FE";
+            case ENERGY -> (endless(kind, n) ? "\u221e" : compact(n)) + " FE";
             case SOURCE -> compact(n) + " Source";
             case EXPERIENCE -> compact(n) + " XP";
         };
+    }
+
+    /** The supply of a creative energy battery, which never runs out. */
+    public static boolean endless(com.xtri6.grimstorage.storage.BulkKind kind, long n) {
+        return kind == com.xtri6.grimstorage.storage.BulkKind.ENERGY && n >= com.xtri6.grimstorage.item.CreativeEnergyBatteryItem.SUPPLY;
     }
 
     /** Short amount for a terminal slot (no unit for fluids/chemicals below 1 B shows mB). */
     public static String shortAmount(com.xtri6.grimstorage.storage.BulkKind kind, long n) {
         return switch (kind) {
             case FLUID, CHEMICAL -> n < 1000 ? n + "m" : compact(n / 1000) + "B";
-            default -> compact(n);
+            default -> endless(kind, n) ? "\u221e" : compact(n);
         };
     }
 

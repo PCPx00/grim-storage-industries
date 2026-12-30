@@ -50,6 +50,27 @@ public final class MekanismSides {
         }
     }
 
+    /** Lets energy through the side an Import or Export Bus touches, if that side is still off. */
+    public static void openEnergy(Level level, BlockPos pos, Direction touched, boolean intoBlock) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be == null || !isMekanism(be.getClass())) {
+            return;
+        }
+        try {
+            Object config = be.getClass().getMethod("getConfig").invoke(be);
+            if (config == null) {
+                return;
+            }
+            Direction front = (Direction) be.getClass().getMethod("getDirection").invoke(be);
+            if (set(config, "ENERGY", RelativeSide.fromDirections(front, touched), intoBlock ? "INPUT" : "OUTPUT")) {
+                be.setChanged();
+                level.invalidateCapabilities(pos);
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            GrimStorage.LOGGER.debug("Bus could not open the energy side of {}", be, e);
+        }
+    }
+
     /** Mekanism's own machines, and add-ons' machines built on them. */
     private static boolean isMekanism(Class<?> cls) {
         for (Class<?> c = cls; c != null; c = c.getSuperclass()) {

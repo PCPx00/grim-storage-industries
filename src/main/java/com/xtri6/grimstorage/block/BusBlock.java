@@ -27,6 +27,7 @@ public class BusBlock extends FacingDeviceBlock.All {
             net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, VoxelShape> ARMS = new EnumMap<>(Direction.class);
+    private static final Map<Direction, VoxelShape> DISHES = new EnumMap<>(Direction.class);
     private static final Map<BlockState, VoxelShape> SHAPE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     static {
@@ -34,6 +35,8 @@ public class BusBlock extends FacingDeviceBlock.All {
             // plate, collar and a neck out to the middle of the block
             SHAPES.put(d, Shapes.or(box(d, 1, 1, 0, 15, 15, 2), box(d, 4, 4, 2, 12, 12, 5), box(d, 6, 6, 5, 10, 10, 10)));
             ARMS.put(d, box(d, 6, 6, 0, 10, 10, 6));
+            // wireless: the plate, its housing and the dish on the back
+            DISHES.put(d, Shapes.or(box(d, 1, 1, 0, 15, 15, 2), box(d, 5, 5, 2, 11, 11, 5), box(d, 2, 2, 5, 14, 14, 11)).optimize());
         }
     }
 
@@ -116,6 +119,9 @@ public class BusBlock extends FacingDeviceBlock.All {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+        if (wireless) {
+            return DISHES.get(state.getValue(FACING));
+        }
         return SHAPE_CACHE.computeIfAbsent(state, st -> {
             VoxelShape shape = SHAPES.get(st.getValue(FACING));
             for (Direction d : Direction.values()) {

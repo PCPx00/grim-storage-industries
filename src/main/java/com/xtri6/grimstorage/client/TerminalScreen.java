@@ -571,7 +571,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         long used = mode == null ? menu.clientUsed : menu.clientBulkStats[mode.ordinal() * 2];
         long cap = mode == null ? menu.clientCapacity : menu.clientBulkStats[mode.ordinal() * 2 + 1];
         float fill = cap <= 0 ? 0 : (float) used / cap;
-        int color = fill > 0.95f ? t.danger() : fill > 0.8f ? t.warn() : t.accent();
+        boolean endless = mode != null && Fmt.endless(mode, used);
+        int color = endless ? t.accent() : fill > 0.95f ? t.danger() : fill > 0.8f ? t.warn() : t.accent();
         Ui.bar(g, t, leftPos + RIGHT_X, topPos + 152, W - RIGHT_X - 8, 6, fill, color);
     }
 
@@ -595,7 +596,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             long used = menu.clientBulkStats[mode.ordinal() * 2];
             long cap = menu.clientBulkStats[mode.ordinal() * 2 + 1];
             g.drawString(font, Fmt.amount(mode, used), RIGHT_X, 162, t.text(), false);
-            g.drawString(font, Component.translatable("gui.grimstorage.of", Fmt.amount(mode, cap)), RIGHT_X, 172, t.textFaint(), false);
+            if (!Fmt.endless(mode, used)) {
+                g.drawString(font, Component.translatable("gui.grimstorage.of", Fmt.amount(mode, cap)), RIGHT_X, 172, t.textFaint(), false);
+            }
             if (!jobs) {
                 g.drawString(font, modeName(mode), RIGHT_X, 190, t.accent(), false);
             }
@@ -789,7 +792,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         }
         int color = kind == BulkKind.ENERGY ? 0xFFFF5A4A : xp ? 0xFF7FE03A : t.purple();
         Ui.bar(g, t, x + 12, y + barY, w - 24, 10, f, color);
-        String amount = Fmt.amount(kind, used) + " / " + Fmt.amount(kind, cap);
+        String amount = Fmt.endless(kind, used) ? Fmt.amount(kind, used) : Fmt.amount(kind, used) + " / " + Fmt.amount(kind, cap);
         g.drawString(font, amount, x + (w - font.width(amount)) / 2, y + amountY, t.textDim(), false);
         String pct = cap <= 0 ? Component.translatable("gui.grimstorage.bulk.no_cells").getString() : Math.round(f * 100) + "%";
         if (xp && cap > 0) {

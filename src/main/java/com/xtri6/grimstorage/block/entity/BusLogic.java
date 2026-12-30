@@ -25,6 +25,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -87,8 +90,14 @@ public final class BusLogic implements PipePort {
     /** Speed Upgrades stacked in the one speed slot. Each one adds the base speed again, so 10 make it 11x as fast. */
     public static final int SPEED_STACK = 10;
 
-    /** NO_FILTER: an Export Bus with nothing picked to send. */
-    public enum Status { WORKING, IDLE, NO_NETWORK, NOTHING_ATTACHED, OWN_NETWORK, FULL, NO_FILTER, NO_RANGE_CARD, OUT_OF_RANGE, NO_POWER }
+    /** How often a bus on something powered looks at its energy while it is otherwise resting, so small buffers never run dry. */
+    private static final int ENERGY_INTERVAL = 4;
+
+    /**
+     * NO_FILTER: an Export Bus with nothing picked to send. NO_ENERGY_CELL: there is energy to move but no Energy Cell in
+     * the network. NO_ENERGY: the block wants power and the cells are empty.
+     */
+    public enum Status { WORKING, IDLE, NO_NETWORK, NOTHING_ATTACHED, OWN_NETWORK, FULL, NO_FILTER, NO_RANGE_CARD, OUT_OF_RANGE, NO_POWER, NO_ENERGY_CELL, NO_ENERGY }
 
     private boolean export;
     private boolean blacklist;
@@ -102,6 +111,16 @@ public final class BusLogic implements PipePort {
     private int keyCursor;
     private int age;
     private Status status = Status.IDLE;
+    /** The block in front gives or takes energy and the network can do its part, so keep checking it often. */
+    private boolean powered;
+    /** A new bus, or one just switched to energy: open the block's energy side once (Mekanism's start closed). */
+    private boolean openEnergySide = true;
+    /** The block in front on the last run (null until the first one), to notice a machine placed after the bus. */
+    @Nullable
+    private Block lastFront;
+    /** Why no energy moved on the last try, or null. */
+    @Nullable
+    private Status energyProblem;
     @Nullable
     private Direction linkedFacing;
     @Nullable
@@ -125,7 +144,12 @@ public final class BusLogic implements PipePort {
         this.export = export;
         // An Import Bus takes everything by default; an Export Bus only sends out the items you pick.
         this.blacklist = !export;
-        this.resources = export ? 1 << ITEMS_BIT : (1 << RESOURCES) - 1;
+        this.resources = defaultResources(export);
+    }
+
+    /** An Import Bus takes every resource. An Export Bus sends the items you pick, and energy to anything that runs on it. */
+    private static int defaultResources(boolean export) {
+        return export ? 1 << ITEMS_BIT | 1 << (1 + BulkKind.ENERGY.ordinal()) : (1 << RESOURCES) - 1;
     }
 
     public GhostContainer filters() {
@@ -209,9 +233,9 @@ public final class BusLogic implements PipePort {
         return true;
     }
 
-    /** An Export Bus set to "only these" with nothing picked, and no filter-free resource (energy, Source, XP) on. */
-    private boolean needsFilter() {
-        return export && !blacklist && filtersEmpty() && !moves(BulkKind.ENERGY) && !moves(BulkKind.SOURCE) && !moves(BulkKind.EXPERIENCE);
+    /** An Export Bus set to "only these" with nothing picked, and nothing filter-free (energy, Source, XP) to send. */
+    private boolean needsFilter(boolean takesEnergy) {
+        return export && !blacklist && filtersEmpty() && !takesEnergy && !moves(BulkKind.SOURCE) && !moves(BulkKind.EXPERIENCE);
     }
 
     /**
@@ -223,11 +247,12 @@ public final class BusLogic implements PipePort {
         export = !export;
         if (fresh) {
             blacklist = !export;
-            resources = export ? 1 << ITEMS_BIT : (1 << RESOURCES) - 1;
+            resources = defaultResources(export);
         }
         slotCursor = 0;
         keyCursor = 0;
         exportSnapshot = List.of();
+        openEnergySide = true;
         changed();
     }
 
@@ -282,6 +307,7 @@ public final class BusLogic implements PipePort {
     public void toggleResource(int bit) {
         if (bit >= 0 && bit < RESOURCES) {
             resources ^= 1 << bit;
+            openEnergySide |= bit == 1 + BulkKind.ENERGY.ordinal() && moves(BulkKind.ENERGY);
             changedSettings();
         }
     }
@@ -348,6 +374,9 @@ public final class BusLogic implements PipePort {
         snapshotAge++;
         if (wait > 0) {
             wait--;
+            if (powered && age % ENERGY_INTERVAL == 0 && energyRun()) {
+                status = Status.WORKING;
+            }
             return;
         }
         boolean moved = run(sl);
@@ -362,6 +391,8 @@ public final class BusLogic implements PipePort {
     /** One run. Returns true if anything moved. */
     private boolean run(ServerLevel level) {
         StorageNetwork net = network();
+        powered = false;
+        energyProblem = null;
         if (net == null) {
             // a bound wireless device that isn't in a network says why: no range card, or the controller is out of reach
             boolean bound = host instanceof WirelessDevice w && w.boundNetwork() != null;
@@ -371,12 +402,21 @@ public final class BusLogic implements PipePort {
         }
         link(level);
         BlockPos target = host.pos().relative(facing());
-        if (level.getBlockEntity(target) instanceof NetworkBlockEntity other && other.network() == net) {
+        BlockEntity front = level.getBlockEntity(target);
+        if (front instanceof NetworkBlockEntity other && other.network() == net) {
             status = Status.OWN_NETWORK;
             return false;
         }
+        Block frontBlock = level.getBlockState(target).getBlock();
+        if (front != null && (openEnergySide || lastFront != null && lastFront != frontBlock) && moves(BulkKind.ENERGY)
+                && ModList.get().isLoaded("mekanism")) {
+            com.xtri6.grimstorage.compat.MekanismSides.openEnergy(level, target, facing().getOpposite(), export);
+        }
+        openEnergySide = false;
+        lastFront = frontBlock;
         boolean attached = false;
         boolean full = false;
+        boolean takesEnergy = false;
         long moved = 0;
 
         if (moves(ITEMS_BIT)) {
@@ -399,7 +439,9 @@ public final class BusLogic implements PipePort {
             IEnergyStorage h = energy.getCapability();
             if (h != null) {
                 attached = true;
+                takesEnergy = export && h.canReceive();
                 moved += export ? exportEnergy(net, h) : importEnergy(net, h);
+                full |= energyProblem == Status.FULL;
             }
         }
         if (moves(BulkKind.CHEMICAL) && chemicals != null) {
@@ -422,7 +464,7 @@ public final class BusLogic implements PipePort {
         boolean piped = pipeMovedSinceRun > 0;
         pipeMovedSinceRun = 0;
         status = moved > 0 || piped ? Status.WORKING : !attached ? Status.NOTHING_ATTACHED : full ? Status.FULL
-                : needsFilter() ? Status.NO_FILTER : Status.IDLE;
+                : energyProblem != null ? energyProblem : needsFilter(takesEnergy) ? Status.NO_FILTER : Status.IDLE;
         return moved > 0;
     }
 
@@ -712,13 +754,25 @@ public final class BusLogic implements PipePort {
 
     // ------------------------------------------------------------------ energy
 
-    private static long importEnergy(StorageNetwork net, IEnergyStorage h) {
+    /** Just the energy, for a bus that is resting between full runs. */
+    private boolean energyRun() {
+        StorageNetwork net = network();
+        IEnergyStorage h = net == null || energy == null || !moves(BulkKind.ENERGY) ? null : energy.getCapability();
+        return h != null && (export ? exportEnergy(net, h) : importEnergy(net, h)) > 0;
+    }
+
+    private long importEnergy(StorageNetwork net, IEnergyStorage h) {
         if (!h.canExtract()) {
             return 0;
         }
+        powered = true;
         int can = h.extractEnergy(Integer.MAX_VALUE, true);
         long fits = can <= 0 ? 0 : net.insertBulk(BulkKey.flat(BulkKind.ENERGY), can, true);
         if (fits <= 0) {
+            if (can > 0) {
+                powered = false;
+                energyProblem = net.bulkStats(BulkKind.ENERGY)[1] <= 0 ? Status.NO_ENERGY_CELL : Status.FULL;
+            }
             return 0;
         }
         int got = h.extractEnergy((int) fits, false);
@@ -726,13 +780,20 @@ public final class BusLogic implements PipePort {
         return got;
     }
 
-    private static long exportEnergy(StorageNetwork net, IEnergyStorage h) {
+    private long exportEnergy(StorageNetwork net, IEnergyStorage h) {
         if (!h.canReceive()) {
             return 0;
         }
         BulkKey key = BulkKey.flat(BulkKind.ENERGY);
         long have = net.extractBulk(key, Integer.MAX_VALUE, true);
-        int accepted = have <= 0 ? 0 : h.receiveEnergy((int) have, true);
+        if (have <= 0) {
+            if (h.receiveEnergy(Integer.MAX_VALUE, true) > 0) {
+                energyProblem = net.bulkStats(BulkKind.ENERGY)[1] <= 0 ? Status.NO_ENERGY_CELL : Status.NO_ENERGY;
+            }
+            return 0;
+        }
+        powered = true;
+        int accepted = h.receiveEnergy((int) have, true);
         if (accepted <= 0) {
             return 0;
         }
@@ -1096,6 +1157,7 @@ public final class BusLogic implements PipePort {
             blacklist = tag.getBoolean("blacklist");
             matchComponents = tag.getBoolean("matchComponents");
             resources = tag.getInt("resources");
+            openEnergySide = false;
         }
         if (tag.contains("upgrades")) {
             loadUpgrades(tag.getCompound("upgrades"), registries);

@@ -688,10 +688,25 @@
           "title": "Export-Bus",
           "text": [
             "Schickt standardmäßig **nur die Gegenstände, die du in seinem Filter auswählst**, damit er nie aus Versehen deinen Speicher leert.",
-            "Schalte Flüssigkeiten, Energie, Erfahrung, Chemikalien oder Quelle ein, um auch die zu schicken. Energie, Quelle und Erfahrung brauchen keinen Filter.",
+            "Schickt **Energie** von selbst an Maschinen, die Strom brauchen. Schalte Flüssigkeiten, Erfahrung, Chemikalien oder Quelle ein, um auch die zu schicken. Energie, Quelle und Erfahrung brauchen keinen Filter.",
             "Beispiel: ein Export-Bus an einem Ofen mit Kohle im Filter hält ihn befeuert."
           ],
           "recipe": "grimstorage:export_bus"
+        },
+        {
+          "title": "Energie übertragen",
+          "text": [
+            "- **Import-Bus an einem Generator oder Akku:** sein Strom fließt in dein Netzwerk.",
+            "- **Export-Bus an einer Maschine oder einem Akku:** sie wird aus deinem Netzwerk versorgt.",
+            "Das Netzwerk lagert Strom in **Energiezellen**, also steck zuerst eine in ein Seelenlaufwerk. Ohne sie zeigt der Bus **Braucht Energiezelle**. **Keine Energie mehr** heißt, die Zellen sind leer.",
+            "Die drahtlosen Busse können das auch: so versorgst du weit entfernte Maschinen ganz ohne Kabel.",
+            "Soll ein Bus keine Energie bewegen? Öffne ihn und schalte das Energie-Symbol aus."
+          ],
+          "items": [
+            "grimstorage:import_bus",
+            "grimstorage:export_bus",
+            "grimstorage:energy_cell_copper"
+          ]
         },
         {
           "title": "Rohre aus jedem Mod",
@@ -764,7 +779,7 @@
         {
           "title": "Drahtlose Busse",
           "text": [
-            "**Drahtlose Import-, Export- und Maschinenbusse** arbeiten wie die mit Kabel, brauchen aber keins. Kabel verbinden sich nicht mit ihnen.",
+            "**Drahtlose Import-, Export- und Maschinenbusse** arbeiten wie die mit Kabel, brauchen aber keins. Kabel verbinden sich nicht mit ihnen. Du erkennst sie an der kleinen **Satellitenschüssel** auf der Rückseite.",
             "- Rechtsklick mit einem **Netzwerkschlüssel** auf deinen **Netzwerk-Controller**.",
             "- Rechtsklick mit demselben Schlüssel auf den drahtlosen Bus, um ihn zu **verbinden**.",
             "- Öffne den Bus und leg eine **Reichweitenkarte** in seinen **Reichweitenplatz**.",

@@ -83,6 +83,18 @@ public final class ScreenshotCheck {
         SHOTS.add(new Shot("w02_machines_close", false, sp -> gallery(sp, true), () -> {}));
         SHOTS.add(new Shot("w03_machines_dusk", false, sp -> showcase(sp, 13400L), () -> {}));
         SHOTS.add(new Shot("w04_machines_day", false, sp -> showcase(sp, 6000L), () -> {}));
+        SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
+            sp.teleportTo(sp.serverLevel(), 2.5, 220.6, 4.5, 200f, 15f);
+            var net = com.xtri6.grimstorage.storage.NetworkManager.get(sp.serverLevel(), BASE.offset(5, 0, 0));
+            if (net != null && sp.serverLevel().getBlockEntity(BASE.offset(1, 0, 0)) instanceof com.xtri6.grimstorage.block.entity.DriveBlockEntity d) {
+                d.cells().setStackInSlot(7, new ItemStack(com.xtri6.grimstorage.Registration.CREATIVE_ENERGY_BATTERY.get()));
+            }
+            Menus.openTerminal(sp, BASE.offset(5, 0, 0));
+        }, () -> {
+            setField("mode", BulkKind.ENERGY);
+            setField("all", false);
+        }));
+        SHOTS.add(new Shot("w05_guide_energy", true, sp -> {}, () -> book(9, 5)));
         SHOTS.add(new Shot("w05_plates", false, ScreenshotCheck::plates, () -> {}));
         SHOTS.add(new Shot("g17_recipe_card", true, sp -> {
             sp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.xtri6.grimstorage.Registration.RECIPE_CARD.get()));
@@ -338,24 +350,30 @@ public final class ScreenshotCheck {
         sp.teleportTo(lvl, o.getX() + 5.5, o.getY() + 3.4, o.getZ() + 6.0, 180f, 30f);
     }
 
-    /** The bus plates and the Chest Link side by side, facing the camera. */
+    /** The wired and wireless buses side by side, their backs to the camera. */
     private static void plates(ServerPlayer sp) {
         var lvl = sp.serverLevel();
         lvl.setDayTime(6000);
         BlockPos o = BASE.offset(30, 10, 44);
-        net.minecraft.world.level.block.Block[] row = {com.xtri6.grimstorage.Registration.IMPORT_BUS.get(),
-                com.xtri6.grimstorage.Registration.EXPORT_BUS.get(), com.xtri6.grimstorage.Registration.MACHINE_BUS.get(),
-                com.xtri6.grimstorage.Registration.CHEST_LINK.get(), com.xtri6.grimstorage.Registration.WIRELESS_MACHINE_BUS.get()};
-        for (int x = -2; x <= 10; x++) {
-            for (int z = -2; z <= 3; z++) {
+        net.minecraft.world.level.block.Block[] row = {com.xtri6.grimstorage.Registration.IMPORT_BUS.get(), com.xtri6.grimstorage.Registration.WIRELESS_IMPORT_BUS.get(),
+                com.xtri6.grimstorage.Registration.EXPORT_BUS.get(), com.xtri6.grimstorage.Registration.WIRELESS_EXPORT_BUS.get(),
+                com.xtri6.grimstorage.Registration.MACHINE_BUS.get(), com.xtri6.grimstorage.Registration.WIRELESS_MACHINE_BUS.get()};
+        for (int i = 0; i < row.length; i++) {
+            sp.getInventory().setItem(i + 1, new ItemStack(row[i]));
+        }
+        for (int x = -2; x <= 14; x++) {
+            for (int z = -2; z <= 1; z++) {
                 lvl.setBlockAndUpdate(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE.defaultBlockState());
                 lvl.removeBlock(o.offset(x, 0, z), false);
             }
         }
         for (int i = 0; i < row.length; i++) {
-            lvl.setBlockAndUpdate(o.offset(i * 2, 0, 0), facingSouth(row[i]));
+            // stuck on a machine, seen from behind: the side a player looks at
+            lvl.setBlockAndUpdate(o.offset(i, 0, -1), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState());
+            lvl.setBlockAndUpdate(o.offset(i, 0, 0), row[i].defaultBlockState()
+                    .setValue(com.xtri6.grimstorage.block.FacingDeviceBlock.All.FACING, net.minecraft.core.Direction.NORTH));
         }
-        sp.teleportTo(lvl, o.getX() + 4.5, o.getY() + 1.6, o.getZ() + 4.5, 180f, 18f);
+        sp.teleportTo(lvl, o.getX() + 3.0, o.getY() - 0.6, o.getZ() + 3.2, 180f, 8f);
     }
 
     private static void pipes(ServerPlayer sp) {

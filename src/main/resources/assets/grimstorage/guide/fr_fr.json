@@ -688,10 +688,25 @@
           "title": "Bus d'exportation",
           "text": [
             "Par défaut, il n'envoie **que les objets choisis** dans son filtre, pour ne jamais vider votre stockage par accident.",
-            "Activez fluides, énergie, expérience, produits chimiques ou Source pour les envoyer aussi. L'énergie, la Source et l'expérience n'ont pas besoin de filtre.",
+            "Envoie de lui-même de l'**énergie** aux machines qui en ont besoin. Activez fluides, expérience, produits chimiques ou Source pour les envoyer aussi. L'énergie, la Source et l'expérience n'ont pas besoin de filtre.",
             "Exemple : un bus d'exportation sur un four avec du charbon dans son filtre le garde alimenté."
           ],
           "recipe": "grimstorage:export_bus"
+        },
+        {
+          "title": "Transférer de l'énergie",
+          "text": [
+            "- **Bus d'importation sur un générateur ou une batterie :** son énergie part dans votre réseau.",
+            "- **Bus d'exportation sur une machine ou une batterie :** elle est alimentée par votre réseau.",
+            "Le réseau garde l'énergie dans des **cellules d'énergie** : mettez-en d'abord une dans un lecteur des âmes. Sans elle, le bus affiche **Cellule d'énergie requise**. **Plus d'énergie** veut dire que les cellules sont vides.",
+            "Les bus sans fil font pareil : vous pouvez alimenter une machine lointaine sans aucun câble.",
+            "Vous ne voulez pas qu'un bus touche à l'énergie ? Ouvrez-le et désactivez l'icône Énergie."
+          ],
+          "items": [
+            "grimstorage:import_bus",
+            "grimstorage:export_bus",
+            "grimstorage:energy_cell_copper"
+          ]
         },
         {
           "title": "Tuyaux de n'importe quel mod",
@@ -764,7 +779,7 @@
         {
           "title": "Bus sans fil",
           "text": [
-            "Les **bus sans fil d'importation, d'exportation et de machine** marchent comme les bus câblés, mais sans câble. Les câbles ne s'y connectent pas.",
+            "Les **bus sans fil d'importation, d'exportation et de machine** marchent comme les bus câblés, mais sans câble. Les câbles ne s'y connectent pas. On les reconnaît à la petite **antenne parabolique** à l'arrière.",
             "- Faites un clic droit sur votre **contrôleur de réseau** avec une **clé réseau**.",
             "- Faites un clic droit sur le bus sans fil avec la même clé pour le **lier**.",
             "- Ouvrez le bus et mettez une **carte de portée** dans son emplacement de **portée**.",

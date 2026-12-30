@@ -688,10 +688,25 @@
           "title": "Export Bus",
           "text": [
             "Sends out **only the items you pick** in its filter by default, so it never empties your storage by accident.",
-            "Switch on fluids, energy, XP, chemicals or Source to send those too. Energy, Source and XP do not need a filter.",
+            "Sends **energy** to powered machines by itself. Switch on fluids, XP, chemicals or Source to send those too. Energy, Source and XP do not need a filter.",
             "Example: an Export Bus on a furnace with coal in its filter keeps it fuelled."
           ],
           "recipe": "grimstorage:export_bus"
+        },
+        {
+          "title": "Moving energy",
+          "text": [
+            "- **Import Bus on a generator or battery:** its power goes into your network.",
+            "- **Export Bus on a machine or battery:** it is powered from your network.",
+            "The network keeps power in **Energy Cells**, so put one in a Soul Drive first. Without one the bus says **Needs an Energy Cell**. **Out of energy** means the cells are empty.",
+            "The wireless buses do the same, so you can power a far-off machine with no wires at all.",
+            "Don't want a bus to touch energy? Open it and click the Energy icon off."
+          ],
+          "items": [
+            "grimstorage:import_bus",
+            "grimstorage:export_bus",
+            "grimstorage:energy_cell_copper"
+          ]
         },
         {
           "title": "Pipes from any mod",
@@ -764,7 +779,7 @@
         {
           "title": "Wireless buses",
           "text": [
-            "**Wireless Import, Export and Machine Buses** work like the wired ones, but need no cable. Cables don't connect to them.",
+            "**Wireless Import, Export and Machine Buses** work like the wired ones, but need no cable. Cables don't connect to them. You can tell them apart by the little **satellite dish** on the back.",
             "- Right-click your **Network Controller** with a **Network Wrench**.",
             "- Right-click the wireless bus with the same wrench to **bind** it.",
             "- Open the bus and put a **range card** in its **Range** slot.",

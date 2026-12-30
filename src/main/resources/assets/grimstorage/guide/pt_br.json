@@ -688,10 +688,25 @@
           "title": "Barramento de Exportação",
           "text": [
             "Por padrão manda **só os itens que você escolher** no filtro, então nunca esvazia seu armazenamento por acidente.",
-            "Ligue fluidos, energia, XP, químicos ou Fonte para mandar esses também. Energia, Fonte e XP não precisam de filtro.",
+            "Manda **energia** sozinho para as máquinas que usam. Ligue fluidos, XP, químicos ou Fonte para mandar esses também. Energia, Fonte e XP não precisam de filtro.",
             "Exemplo: um Barramento de Exportação em uma fornalha com carvão no filtro a mantém abastecida."
           ],
           "recipe": "grimstorage:export_bus"
+        },
+        {
+          "title": "Mover energia",
+          "text": [
+            "- **Barramento de Importação em um gerador ou bateria:** a energia vai para a sua rede.",
+            "- **Barramento de Exportação em uma máquina ou bateria:** ela é alimentada pela sua rede.",
+            "A rede guarda energia em **Células de Energia**, então coloque uma em um Drive das Almas primeiro. Sem ela, o barramento mostra **Falta célula de energia**. **Sem energia** quer dizer que as células estão vazias.",
+            "Os barramentos sem fio fazem o mesmo, então dá para alimentar uma máquina distante sem nenhum cabo.",
+            "Não quer que um barramento mexa com energia? Abra-o e desligue o ícone de Energia."
+          ],
+          "items": [
+            "grimstorage:import_bus",
+            "grimstorage:export_bus",
+            "grimstorage:energy_cell_copper"
+          ]
         },
         {
           "title": "Canos de qualquer mod",
@@ -764,7 +779,7 @@
         {
           "title": "Barramentos sem fio",
           "text": [
-            "Os **Barramentos Sem Fio de Importação, Exportação e Máquina** funcionam como os comuns, mas sem cabo. Cabos não se conectam a eles.",
+            "Os **Barramentos Sem Fio de Importação, Exportação e Máquina** funcionam como os comuns, mas sem cabo. Cabos não se conectam a eles. Dá para reconhecê-los pela pequena **antena parabólica** atrás.",
             "- Clique com o botão direito no seu **Controlador de Rede** com uma **Chave de rede**.",
             "- Clique com o botão direito no barramento sem fio com a mesma chave para **vinculá-lo**.",
             "- Abra o barramento e coloque um **cartão de alcance** no slot de **Alcance**.",

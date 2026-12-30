@@ -764,7 +764,9 @@ public final class StorageNetwork {
     /** Everything of one kind, merged across cells. */
     public Map<BulkKey, Long> bulkContents(BulkKind kind) {
         Map<BulkKey, Long> map = new java.util.LinkedHashMap<>();
-        if (isActive()) {
+        if (isActive() && creativeEnergy(kind)) {
+            map.put(BulkKey.flat(kind), CreativeEnergyBatteryItem.SUPPLY);
+        } else if (isActive()) {
             for (BulkRef c : bulkCells(kind)) {
                 c.contents().view().forEach((k, v) -> map.merge(k, v, Long::sum));
             }
@@ -772,8 +774,11 @@ public final class StorageNetwork {
         return map;
     }
 
-    /** {used, capacity} for one kind. */
+    /** {used, capacity} for one kind. With a creative energy battery in, energy is always full. */
     public long[] bulkStats(BulkKind kind) {
+        if (isActive() && creativeEnergy(kind)) {
+            return new long[] {CreativeEnergyBatteryItem.SUPPLY, CreativeEnergyBatteryItem.SUPPLY};
+        }
         long used = 0, cap = 0;
         if (isActive()) {
             for (BulkRef c : bulkCells(kind)) {

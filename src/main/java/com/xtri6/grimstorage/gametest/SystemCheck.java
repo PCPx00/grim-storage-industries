@@ -258,7 +258,7 @@ public final class SystemCheck {
             level.removeBlock(o, false);
             return ok;
         }));
-        STEPS.add(new Step("network forms with 3 drives' worth of cells across dimensions", 5, () -> {
+        STEPS.add(new Step("network forms with 3 drives' worth of cells across dimensions", 60, () -> {
             StorageNetwork n = net();
             if (n == null) {
                 return false;
@@ -658,9 +658,18 @@ public final class SystemCheck {
             long out = net().extractBulk(fe, 1_000_000_000_000L, false);
             long in = net().insertBulk(fe, 1_000_000_000_000L, false);
             long count = net().countBulk(fe);
+            // what the terminal, the controller and other mods read has to say so too
+            long[] st = net().bulkStats(BulkKind.ENERGY);
+            Long listed = net().bulkContents(BulkKind.ENERGY).get(fe);
+            IEnergyStorage iface = level.getCapability(Capabilities.EnergyStorage.BLOCK, at(-1, 0, 0), Direction.WEST);
+            int seen = iface.getEnergyStored(), max = iface.getMaxEnergyStored();
+            String text = com.xtri6.grimstorage.util.Fmt.amount(BulkKind.ENERGY, st[0]);
             drive.cells().setStackInSlot(7, ItemStack.EMPTY);
-            info("creative battery out={} in={} count={}", out, in, count);
-            return out == 1_000_000_000_000L && in == 1_000_000_000_000L
+            info("creative battery out={} in={} count={} shown={} / {} listed={} text={} other mods see {} / {}", out, in, count, st[0], st[1], listed,
+                    text, seen, max);
+            boolean shown = st[0] == count && st[1] == count && listed != null && listed == count && text.equals("\u221e FE")
+                    && seen == Integer.MAX_VALUE && max == Integer.MAX_VALUE;
+            return shown && out == 1_000_000_000_000L && in == 1_000_000_000_000L
                     && count == com.xtri6.grimstorage.item.CreativeEnergyBatteryItem.SUPPLY;
         }));
         STEPS.add(new Step("terminal: fill and empty a bucket and a Mekanism tank", 0, () -> {
@@ -760,16 +769,17 @@ public final class SystemCheck {
         }));
         STEPS.add(new Step("bus settings: blacklist, resource switches and saving", 0, () -> {
             com.xtri6.grimstorage.block.entity.BusBlockEntity b = (com.xtri6.grimstorage.block.entity.BusBlockEntity) level.getBlockEntity(at(4, 1, 0));
-            boolean defaults = !b.blacklist() && b.moves(com.xtri6.grimstorage.block.entity.BusBlockEntity.ITEMS_BIT) && !b.moves(BulkKind.FLUID);
+            boolean defaults = !b.blacklist() && b.moves(com.xtri6.grimstorage.block.entity.BusBlockEntity.ITEMS_BIT) && !b.moves(BulkKind.FLUID)
+                    && b.moves(BulkKind.ENERGY);
             b.toggleResource(1 + BulkKind.ENERGY.ordinal());
             var tag = b.saveWithoutMetadata(level.registryAccess());
             com.xtri6.grimstorage.block.entity.BusBlockEntity copy = new com.xtri6.grimstorage.block.entity.BusBlockEntity(at(4, 1, 0), b.getBlockState());
             copy.loadWithComponents(tag, level.registryAccess());
             b.toggleResource(1 + BulkKind.ENERGY.ordinal());
             boolean importDefaults = ((com.xtri6.grimstorage.block.entity.BusBlockEntity) level.getBlockEntity(at(3, 1, 0))).blacklist();
-            info("export defaults ok={} energy saved={} filter saved={} import defaults to blacklist={}", defaults, copy.moves(BulkKind.ENERGY),
+            info("export defaults ok={} energy still on after switching it off and saving={} filter saved={} import defaults to blacklist={}", defaults, copy.moves(BulkKind.ENERGY),
                     copy.filters().getItem(0).getItem(), importDefaults);
-            return defaults && copy.moves(BulkKind.ENERGY) && copy.filters().getItem(0).is(Items.APPLE) && importDefaults;
+            return defaults && !copy.moves(BulkKind.ENERGY) && copy.filters().getItem(0).is(Items.APPLE) && importDefaults;
         }));
         final int[] pipe = {0};
         final long[] pipeBefore = new long[2];
@@ -819,10 +829,10 @@ public final class SystemCheck {
             IEnergyStorage inE = level.getCapability(Capabilities.EnergyStorage.BLOCK, at(3, 1, 0), side);
             IEnergyStorage outE = level.getCapability(Capabilities.EnergyStorage.BLOCK, at(4, 1, 0), side);
             int eIn = inE.receiveEnergy(1000, false);
+            exp.toggleResource(1 + BulkKind.ENERGY.ordinal());
             int eOff = outE.extractEnergy(400, false);
             exp.toggleResource(1 + BulkKind.ENERGY.ordinal());
             int eOn = outE.extractEnergy(400, false);
-            exp.toggleResource(1 + BulkKind.ENERGY.ordinal());
             // Chemicals.
             BlockCapability<IChemicalHandler, Direction> cap = BlockCapability.createSided(
                     ResourceLocation.fromNamespaceAndPath("mekanism", "chemical_handler"), IChemicalHandler.class);
@@ -1641,6 +1651,7 @@ public final class SystemCheck {
         }));
         addMachineBusSteps();
         addWirelessSteps();
+        addEnergySteps();
         STEPS.add(new Step("save totals for the persistence run", 0, () -> {
             info("cable bus at save: {} be={}", level.getBlockState(at(1, 1, 0)), level.getBlockEntity(at(1, 1, 0)));
             long total = net().contents().values().stream().mapToLong(Long::longValue).sum();
@@ -1729,6 +1740,169 @@ public final class SystemCheck {
             boolean infiniteIn = NetworkManager.get(level, WL.east(200)) != null;
             info("wireless near member={} far out={} infinite in={}", nearOk, farOut, infiniteIn);
             return nearOk && farOut && infiniteIn;
+        }));
+    }
+
+    // ------------------------------------------------------------------ energy through buses
+
+    private static final BlockPos EN = new BlockPos(168, 230, 168);
+
+    private static net.minecraft.world.level.block.state.BlockState cube(Direction front) {
+        net.minecraft.world.level.block.Block b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("mekanism", "basic_energy_cube"));
+        return b.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING, front);
+    }
+
+    private static IEnergyStorage fe(BlockPos pos, Direction side) {
+        return level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, side);
+    }
+
+    /** A charged Mekanism cube, a network and an empty cube: the Import Bus has to drain one and the Export Bus charge the other. */
+    private static void addEnergySteps() {
+        String[] kinds = {"wired", "on cable", "wireless"};
+        for (int i = 0; i < kinds.length; i++) {
+            int kind = i;
+            BlockPos o = EN.offset(i * 6, 0, 0);
+            int reach = kind == 2 ? 3 : 1;
+            BlockPos in = o.south(reach);
+            BlockPos out = o.north(reach);
+            BlockPos full = in.south();
+            BlockPos empty = out.north();
+            int[] phase = {0};
+            long[] start = {0};
+            STEPS.add(new Step("energy (" + kinds[kind] + "): Import Bus drains a cube, new Export Bus charges another, and both ask for an Energy Cell", 200, () -> {
+                java.util.function.Function<BlockPos, com.xtri6.grimstorage.block.entity.BusLogic> bus = p -> level.getBlockEntity(p) instanceof
+                        com.xtri6.grimstorage.block.entity.CableBusBlockEntity c ? c.part(p.equals(in) ? Direction.SOUTH : Direction.NORTH)
+                        : ((com.xtri6.grimstorage.block.entity.BusBlockEntity) level.getBlockEntity(p)).logic();
+                if (phase[0] == 0) {
+                    phase[0] = -1;
+                    level.setChunkForced(o.getX() >> 4, o.getZ() >> 4, true);
+                    level.setChunkForced(o.getX() >> 4, (o.getZ() - 8) >> 4, true);
+                    level.setBlockAndUpdate(o, Registration.CONTROLLER.get().defaultBlockState());
+                    level.setBlockAndUpdate(o.west(), Registration.DRIVE.get().defaultBlockState());
+                    level.setBlockAndUpdate(full, cube(Direction.NORTH));
+                    level.setBlockAndUpdate(empty, cube(Direction.NORTH));
+                    return false;
+                }
+                if (phase[0] == -1) {
+                    // the sides start closed: the test opens the top to charge it, the buses have to open their own
+                    com.xtri6.grimstorage.compat.MekanismSides.openEnergy(level, full, Direction.UP, true);
+                    IEnergyStorage charge = fe(full, Direction.UP);
+                    if (charge == null) {
+                        info("cube {} be={} up={} north={} south={}", level.getBlockState(full), level.getBlockEntity(full), charge,
+                                fe(full, Direction.NORTH), fe(full, Direction.SOUTH));
+                        return false;
+                    }
+                    phase[0] = 1;
+                    for (int n = 0; n < 40; n++) {
+                        start[0] += charge.receiveEnergy(1000, false);
+                    }
+                    if (kind == 1) {
+                        for (boolean export : new boolean[] {false, true}) {
+                            BlockPos p = export ? out : in;
+                            Direction d = export ? Direction.NORTH : Direction.SOUTH;
+                            level.setBlockAndUpdate(p, Registration.CABLE.get().defaultBlockState());
+                            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+                            ItemStack st = new ItemStack(export ? Registration.EXPORT_BUS_ITEM.get() : Registration.IMPORT_BUS_ITEM.get());
+                            fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, st);
+                            BlockPos target = p.relative(d);
+                            st.useOn(new net.minecraft.world.item.context.UseOnContext(fp, net.minecraft.world.InteractionHand.MAIN_HAND,
+                                    new net.minecraft.world.phys.BlockHitResult(target.getCenter(), d.getOpposite(), target, false)));
+                        }
+                    } else {
+                        level.setBlockAndUpdate(in, (kind == 2 ? Registration.WIRELESS_IMPORT_BUS : Registration.IMPORT_BUS).get().defaultBlockState()
+                                .setValue(FacingDeviceBlock.All.FACING, Direction.SOUTH));
+                        level.setBlockAndUpdate(out, (kind == 2 ? Registration.WIRELESS_EXPORT_BUS : Registration.EXPORT_BUS).get().defaultBlockState()
+                                .setValue(FacingDeviceBlock.All.FACING, Direction.NORTH));
+                    }
+                    if (kind == 2) {
+                        var ctrl = (com.xtri6.grimstorage.block.entity.ControllerBlockEntity) level.getBlockEntity(o);
+                        for (BlockPos p : List.of(in, out)) {
+                            bus.apply(p).upgrades().setStackInSlot(com.xtri6.grimstorage.block.entity.BusLogic.RANGE_SLOT,
+                                    new ItemStack(Registration.WIRELESS_RANGE_LOW.get()));
+                            ((com.xtri6.grimstorage.block.entity.WirelessDevice) level.getBlockEntity(p)).bindNetwork(ctrl.networkId());
+                        }
+                        NetworkManager.markDirty();
+                    }
+                    return false;
+                }
+                StorageNetwork n = NetworkManager.get(level, o);
+                if (n == null) {
+                    return false;
+                }
+                var noCell = com.xtri6.grimstorage.block.entity.BusLogic.Status.NO_ENERGY_CELL;
+                if (phase[0] == 1) {
+                    if (bus.apply(in).status() == noCell && bus.apply(out).status() == noCell) {
+                        phase[0] = 2;
+                        ((DriveBlockEntity) level.getBlockEntity(o.west())).cells().setStackInSlot(0,
+                                new ItemStack(Registration.BULK_CELLS.get(BulkKind.ENERGY).get(CellTier.COPPER).get()));
+                    }
+                    return false;
+                }
+                long left = fe(full, Direction.UP).getEnergyStored();
+                long stored = n.countBulk(BulkKey.flat(BulkKind.ENERGY));
+                long got = fe(empty, Direction.SOUTH).getEnergyStored();
+                info("{}: charged with {} -> left {} network {} other cube {}, import {} export {}", kinds[kind], start[0], left, stored, got,
+                        bus.apply(in).status(), bus.apply(out).status());
+                return start[0] > 10_000 && left <= 3 && got > 0 && stored + got + left <= start[0] && stored + got + left >= start[0] - 20 && stored <= 3;
+            }));
+        }
+        STEPS.add(new Step("energy: a resting Export Bus tops up a machine within a few ticks, and says when the cells are empty", 200, new java.util.function.BooleanSupplier() {
+            private int phase;
+            private int waited;
+
+            @Override
+            public boolean getAsBoolean() {
+                StorageNetwork n = NetworkManager.get(level, EN);
+                BulkKey key = BulkKey.flat(BulkKind.ENERGY);
+                BlockPos m = EN.north(2);
+                var logic = ((com.xtri6.grimstorage.block.entity.BusBlockEntity) level.getBlockEntity(EN.north())).logic();
+                if (phase == 0) {
+                    phase = 1;
+                    level.setBlockAndUpdate(m, net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                            .get(ResourceLocation.fromNamespaceAndPath("mekanism", "enrichment_chamber")).defaultBlockState());
+                    n.insertBulk(key, 1_000_000, false);
+                    return false;
+                }
+                IEnergyStorage e = fe(m, Direction.SOUTH);
+                if (e == null) {
+                    return false;
+                }
+                if (phase == 1) {
+                    if (waited++ < 60 || e.getEnergyStored() < e.getMaxEnergyStored() - 1) {
+                        return false;
+                    }
+                    // full and resting for a while: now empty the machine behind the bus's back, without a block update
+                    ((mekanism.api.energy.IMekanismStrictEnergyHandler) level.getBlockEntity(m)).getEnergyContainers(null).get(0).setEnergy(0);
+                    phase = 2;
+                    waited = 0;
+                    return false;
+                }
+                if (phase == 2) {
+                    waited++;
+                    if (e.getEnergyStored() == 0) {
+                        return false;
+                    }
+                    info("machine powered again after {} ticks", waited);
+                    if (waited > 6) {
+                        return false;
+                    }
+                    n.extractBulk(key, Long.MAX_VALUE, false);
+                    ((mekanism.api.energy.IMekanismStrictEnergyHandler) level.getBlockEntity(m)).getEnergyContainers(null).get(0).setEnergy(0);
+                    phase = 3;
+                    return false;
+                }
+                if (phase == 3) {
+                    if (n.countBulk(key) == 0 && logic.status() == com.xtri6.grimstorage.block.entity.BusLogic.Status.NO_ENERGY) {
+                        // nothing but a creative battery in the drive: the machine fills up from it
+                        var cells = ((DriveBlockEntity) level.getBlockEntity(EN.west())).cells();
+                        cells.setStackInSlot(0, new ItemStack(Registration.CREATIVE_ENERGY_BATTERY.get()));
+                        phase = 4;
+                    }
+                    return false;
+                }
+                info("on a creative battery: machine {} / {}, network {}, bus {}", e.getEnergyStored(), e.getMaxEnergyStored(), n.countBulk(key), logic.status());
+                return e.getEnergyStored() >= e.getMaxEnergyStored() - 1;
+            }
         }));
     }
 

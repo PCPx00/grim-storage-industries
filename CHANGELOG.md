@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.1.0
+Update your server and clients together.
+
+---
+
+### Energy
+
+- Export Buses and Wireless Export Buses power machines from your Energy Cells as soon as you place them
+
+- Export Buses you already placed keep their old setting, click the Energy icon in their screen to turn it on
+
+- Import and Export Buses open the energy side of a Mekanism block when you place them on it
+
+- Buses now say "Needs an Energy Cell" or "Out of energy" instead of just Idle
+
+- Buses check energy more often, so machines with a small buffer don't stall
+
+---
+
+### Wireless buses
+
+- New model with a small satellite dish, so you can tell them apart from the wired ones
+
+---
+
+### Fixes
+
+- Creative Energy Battery showed 0 FE, the network now shows infinite energy while it is in a drive
+
+---
+
+### Guide book
+
+- New page on moving energy
+
+---
+
 ## 2.0.0
 Changes since 1.17.18. Update your server and clients together.
 
