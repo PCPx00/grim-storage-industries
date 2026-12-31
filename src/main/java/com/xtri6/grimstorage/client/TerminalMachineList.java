@@ -42,7 +42,7 @@ final class TerminalMachineList {
         if (picked == null) {
             return null;
         }
-        for (TerminalMenu.Machine m : menu.clientMachines) {
+        for (TerminalMenu.Machine m : TableList.machines(menu)) {
             if (m.id().equals(picked)) {
                 return m;
             }
@@ -56,7 +56,7 @@ final class TerminalMachineList {
 
     /** Next or previous machine, with "all machines" between the last and the first. */
     void cycle(int step) {
-        List<TerminalMenu.Machine> all = menu.clientMachines;
+        List<TerminalMenu.Machine> all = TableList.machines(menu);
         TerminalMenu.Machine now = selected();
         int i = Math.floorMod((now == null ? 0 : all.indexOf(now) + 1) + step, all.size() + 1);
         pick(i == 0 ? null : all.get(i - 1));
@@ -69,7 +69,7 @@ final class TerminalMachineList {
         if (q.isEmpty() || q.startsWith("@")) {
             out.add(null);
         }
-        for (TerminalMenu.Machine m : menu.clientMachines) {
+        for (TerminalMenu.Machine m : TableList.machines(menu)) {
             if (q.isEmpty() || q.startsWith("@") || m.name().getString().toLowerCase(Locale.ROOT).contains(q)) {
                 out.add(m);
             }

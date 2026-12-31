@@ -81,6 +81,11 @@ public final class BalanceConfig {
                     "0 means wireless buses need no power. If the network can't pay for all of them, they stop until it can.")
             .defineInRange("wirelessBusEnergyPerTick", 0, 0, 1_000_000);
 
+    public static final ModConfigSpec.BooleanValue TABLE_CRAFTING = BUILDER
+            .comment("Whether networks can craft every crafting table recipe without a Recipe Card, straight from the terminal.",
+                    "Off: only Recipe Cards in a Soul Assembler and machines can be used.")
+            .define("craftingTableRecipes", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private BalanceConfig() {}
@@ -110,6 +115,10 @@ public final class BalanceConfig {
     /** The capacity setting of one kind of resource cell. */
     public static ModConfigSpec.ConfigValue<List<? extends Long>> bulkCells(BulkKind kind) {
         return BULK_CELLS.get(kind);
+    }
+
+    public static boolean tableCrafting() {
+        return !SPEC.isLoaded() || TABLE_CRAFTING.get();
     }
 
     public static double assemblerSpeed() {

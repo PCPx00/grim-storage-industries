@@ -400,7 +400,20 @@
       "icon": "grimstorage:soul_assembler",
       "pages": [
         {
-          "title": "Cómo funciona",
+          "title": "Sin tarjetas",
+          "text": [
+            "El terminal lleva una mesa de trabajo dentro, así que tu red ya conoce **todas las recetas de la mesa de trabajo**. Sin tarjeta de receta ni ensamblador de almas.",
+            "Abre la pestaña **Fabricable** y haz clic en un objeto para pedirlo. Lo que puedes hacer con lo que tienes sale **primero**. Elige **Mesa de trabajo** en la lista de máquinas para ver solo estas.",
+            "También hace los pasos intermedios: un cofre a partir de troncos o un cubo a partir de un bloque de hierro. La vista previa muestra cada paso antes de empezar.",
+            "**Cuándo conviene una tarjeta de receta:** para elegir exactamente qué receta se usa (las tarjetas van siempre primero), para un **guardián de existencias** y para ir más rápido. Un ensamblador de almas con mejoras de velocidad es mucho más rápido."
+          ],
+          "items": [
+            "minecraft:crafting_table",
+            "grimstorage:soul_terminal"
+          ]
+        },
+        {
+          "title": "Con tarjetas de receta",
           "text": [
             "Enséñale una receta a la red con una **tarjeta de receta** y luego pon la tarjeta en un **ensamblador de almas** de la red.",
             "Ahora ese objeto aparece en el terminal con la etiqueta **Fabricar**. Haz clic, escribe cuántos y la red hace el resto. Usa lo que tiene, fabrica los ingredientes que puede y te dice exactamente qué falta si no puede."

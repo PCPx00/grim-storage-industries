@@ -37,8 +37,8 @@ final class CraftingQueue {
     }
 
     /** Plans and starts a job; returns the plan so callers can report what is missing. */
-    CraftingPlanner.Plan request(ItemKey key, long amount, String source) {
-        CraftingPlanner.Plan plan = CraftingPlanner.plan(net, key, amount);
+    CraftingPlanner.Plan request(ItemKey key, long amount, String source, boolean table) {
+        CraftingPlanner.Plan plan = CraftingPlanner.plan(net, key, amount, table);
         if (plan.ok() && canStartJob(source)) {
             CraftingJob job = new CraftingJob(key, amount, source, plan);
             jobs.add(job);

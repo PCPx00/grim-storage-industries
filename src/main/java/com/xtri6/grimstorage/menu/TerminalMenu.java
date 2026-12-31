@@ -391,7 +391,7 @@ public class TerminalMenu extends GrimMenu {
             com.xtri6.grimstorage.storage.Pattern p = st.pattern();
             Component by;
             if (p.kind() == com.xtri6.grimstorage.storage.Pattern.Kind.CRAFTING) {
-                by = Registration.ASSEMBLER.get().getName();
+                by = p.crafter().getHoverName();
                 crafts += st.times();
             } else {
                 Component name = null;
@@ -453,8 +453,8 @@ public class TerminalMenu extends GrimMenu {
             ItemStack icon = ItemStack.EMPTY;
             int machines = 0;
             if (p.kind() == com.xtri6.grimstorage.storage.Pattern.Kind.CRAFTING) {
-                machine = Registration.ASSEMBLER.get().getName();
-                icon = new ItemStack(Registration.ASSEMBLER.get());
+                icon = p.crafter();
+                machine = icon.getHoverName();
                 machines = 1;
             } else {
                 // machines of different kinds can share a recipe (a furnace and a smelter): name each kind
@@ -642,7 +642,7 @@ public class TerminalMenu extends GrimMenu {
                 boolean processing = p.kind() == com.xtri6.grimstorage.storage.Pattern.Kind.PROCESSING;
                 Component machine;
                 if (!processing) {
-                    machine = Registration.ASSEMBLER.get().getName();
+                    machine = p.crafter().getHoverName();
                 } else {
                     Component name = null;
                     int count = 0;

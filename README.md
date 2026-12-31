@@ -101,7 +101,11 @@ corner to switch to light mode; panel opacity is in the mod's Config screen (mod
 
 <p align="center"><img src="media/shot-crafting.jpg" alt="The plan, before anything is made" width="800"></p>
 
-Put Recipe Cards in a Soul Assembler on the network. Craftable items show in the terminal with a "Craft" label.
+Every crafting table recipe works straight away: the terminal has a crafting table built in, so nothing has to be taught.
+They are in the Craftable tab under **Crafting Table**, with what you can make from storage first. (Packs can switch this
+off with `craftingTableRecipes`.)
+
+Recipe Cards in a Soul Assembler choose the exact recipe (they always go first), feed Stock Keepers, and craft much faster. Craftable items show in the terminal with a "Craft" label.
 Click one (or ctrl-click a craftable item you already have), type an amount, and the network works out the
 whole tree: it uses what is stored, crafts what is missing (including sub-recipes), and tells you exactly
 what it is missing if it cannot. Machine steps use Processing Cards in a Processing Interface or Machine Bus, and a Machine Bus on a furnace learns its recipes by itself. When an item can be made more than one way, the network picks a way it has the ingredients for.

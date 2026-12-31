@@ -67,7 +67,7 @@ public class StockKeeperBlockEntity extends NetworkBlockEntity {
             if (now < retryAt[i] || !network.canStartJob()) {
                 continue;
             }
-            CraftingPlanner.Plan plan = network.request(key, Math.min(BATCH, targets[i] - have), "Stock Keeper");
+            CraftingPlanner.Plan plan = network.requestFromCards(key, Math.min(BATCH, targets[i] - have), "Stock Keeper");
             if (plan.ok()) {
                 state[i] = 1;
             } else {

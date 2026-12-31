@@ -37,6 +37,8 @@ public final class GrimStorageClient {
             e.register(WIRELESS_KEY);
         });
         NeoForge.EVENT_BUS.addListener(GrimStorageClient::tick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> TableList.tick());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> com.xtri6.grimstorage.storage.TableRecipes.forget());
         NeoForge.EVENT_BUS.addListener(MachineExport::register);
     }
 

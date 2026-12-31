@@ -20,6 +20,8 @@ public final class ItemUses {
     public static final long MAX_RUNS = 1_000_000;
     /** How many recipes short of another ingredient are checked for whether the network can make it. */
     private static final int MAX_CHECKS = 40;
+    /** Most crafting table recipes looked at (iron goes into thousands in a big pack); the ones that can be made come first. */
+    private static final int MAX_TABLE = 400;
 
     private ItemUses() {}
 
@@ -45,7 +47,12 @@ public final class ItemUses {
         Set<Object> shown = new HashSet<>();
         List<Use> uses = new ArrayList<>();
         long free = free(net, key);
-        for (List<Pattern> list : net.allPatterns()) {
+        List<List<Pattern>> known = net.allPatterns();
+        TableRecipes table = net.tableRecipes();
+        if (table != null) {
+            known.add(table.using(key.item(), net.reach(table), MAX_TABLE));
+        }
+        for (List<Pattern> list : known) {
             for (Pattern p : list) {
                 if (!takes(p, key) || !seen.add(p)) {
                     continue;

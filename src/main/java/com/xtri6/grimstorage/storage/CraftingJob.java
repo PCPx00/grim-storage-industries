@@ -214,7 +214,7 @@ public final class CraftingJob {
                     }
                     step.remaining--;
                 }
-                if (step.remaining > 0 && waiting == null && !network.hasAssemblers()) {
+                if (step.remaining > 0 && waiting == null && network.craftsPerSecond() <= 0) {
                     waiting = Component.translatable("gui.grimstorage.job.no_assembler");
                 }
             } else {

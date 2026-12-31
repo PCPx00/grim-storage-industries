@@ -400,7 +400,20 @@
       "icon": "grimstorage:soul_assembler",
       "pages": [
         {
-          "title": "How it works",
+          "title": "No cards needed",
+          "text": [
+            "The terminal has a crafting table built in, so your network already knows **every crafting table recipe**. No Recipe Card, no Soul Assembler.",
+            "Open the **Craftable** tab and click any item to order it. What you can make from your storage comes **first**. Pick **Crafting Table** in the machine list to see only these.",
+            "It makes the steps in between too: a chest from logs, or a bucket from an iron block. The preview shows every step before you start.",
+            "**When a Recipe Card is still better:** to choose exactly which recipe is used (cards always go first), for a **Stock Keeper**, and for speed. A Soul Assembler with Speed Upgrades is much faster."
+          ],
+          "items": [
+            "minecraft:crafting_table",
+            "grimstorage:soul_terminal"
+          ]
+        },
+        {
+          "title": "With Recipe Cards",
           "text": [
             "Teach the network a recipe with a **Recipe Card**, then put the card in a **Soul Assembler** on the network.",
             "Now that item shows in the terminal with a **Craft** label. Click it, type how many, and the network does the rest. It uses what it has, crafts any ingredients it can, and tells you exactly what is missing if it cannot."

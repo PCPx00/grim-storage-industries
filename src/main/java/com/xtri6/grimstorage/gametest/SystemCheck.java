@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 
 import com.xtri6.grimstorage.GrimStorage;
@@ -367,7 +368,7 @@ public final class SystemCheck {
         }));
         STEPS.add(new Step("plan reports missing items", 0, () -> {
             CraftingPlanner.Plan p = net().plan(key(Items.DIAMOND_BLOCK), 1);
-            return !p.ok() && p.missing().containsKey(key(Items.DIAMOND_BLOCK));
+            return !p.ok() && p.missing().getOrDefault(key(Items.DIAMOND), 0L) == 9;
         }));
         STEPS.add(new Step("autocraft 16 sticks from logs (two-level chain)", 0, () -> {
             CraftingPlanner.Plan p = net().request(key(Items.STICK), 16, "test");
@@ -1412,7 +1413,7 @@ public final class SystemCheck {
             com.xtri6.grimstorage.net.Payloads.Preview bad = menu.preview(key(Items.DIAMOND_BLOCK), 1);
             boolean stepsOk = ok != null && ok.ok() && ok.steps().size() == 2 && ok.steps().get(0).item().is(Items.STICK)
                     && ok.steps().get(0).by().getString().contains("Assembler") && ok.used().stream().anyMatch(l -> l.item().is(Items.OAK_LOG));
-            boolean badOk = bad != null && !bad.ok() && bad.missing().stream().anyMatch(l -> l.item().is(Items.DIAMOND_BLOCK));
+            boolean badOk = bad != null && !bad.ok() && bad.missing().stream().anyMatch(l -> l.item().is(Items.DIAMOND) && l.amount() == 9);
             info("preview sticks: ok={} steps={} used={} seconds={}; diamond block missing={}", ok == null ? "-" : ok.ok(),
                     ok == null ? "-" : ok.steps().stream().map(l -> l.amount() + "x" + l.item().getItem() + " by " + l.by().getString()).toList(),
                     ok == null ? "-" : ok.used().stream().map(l -> l.amount() + "x" + l.item().getItem()).toList(), ok == null ? -1 : ok.seconds(),
@@ -1652,6 +1653,7 @@ public final class SystemCheck {
         addMachineBusSteps();
         addWirelessSteps();
         addEnergySteps();
+        addTableSteps();
         STEPS.add(new Step("save totals for the persistence run", 0, () -> {
             info("cable bus at save: {} be={}", level.getBlockState(at(1, 1, 0)), level.getBlockEntity(at(1, 1, 0)));
             long total = net().contents().values().stream().mapToLong(Long::longValue).sum();
@@ -1903,6 +1905,156 @@ public final class SystemCheck {
                 info("on a creative battery: machine {} / {}, network {}, bus {}", e.getEnergyStored(), e.getMaxEnergyStored(), n.countBulk(key), logic.status());
                 return e.getEnergyStored() >= e.getMaxEnergyStored() - 1;
             }
+        }));
+    }
+
+    // ------------------------------------------------------------------ crafting table recipes without cards
+
+    /** Uses the energy test's network: a controller and a drive, no Soul Assembler and no cards. */
+    private static void addTableSteps() {
+        int[] phase = {0};
+        STEPS.add(new Step("table recipes: a chest and a crafting table from logs, with no card and no Soul Assembler", 300, () -> {
+            StorageNetwork n = NetworkManager.get(level, EN);
+            if (n == null) {
+                return false;
+            }
+            if (phase[0] == 0) {
+                ((DriveBlockEntity) level.getBlockEntity(EN.west())).cells().setStackInSlot(1,
+                        new ItemStack(Registration.CELLS.get(CellTier.NETHERITE).get()));
+                phase[0] = 1;
+                return false;
+            }
+            if (phase[0] == 1) {
+                if (n.insert(key(Items.BIRCH_LOG), 3, false) != 3) {
+                    return false;
+                }
+                CraftingPlanner.Plan cards = CraftingPlanner.plan(n, key(Items.CHEST), 1, false);
+                CraftingPlanner.Plan chest = n.request(key(Items.CHEST), 1, "test");
+                info("no cards on the network: assemblers {} chest from cards only ok={} with the table ok={} missing={} steps={}", n.hasAssemblers(), cards.ok(),
+                        chest.ok(), chest.missing(), chest.steps().size());
+                if (cards.ok() || !chest.ok() || n.hasAssemblers() || n.craftables().contains(key(Items.CHEST))) {
+                    return false;
+                }
+                phase[0] = 2;
+                return false;
+            }
+            if (phase[0] == 2) {
+                if (n.count(key(Items.CHEST)) == 1 && n.request(key(Items.CRAFTING_TABLE), 1, "test").ok()) {
+                    phase[0] = 3;
+                }
+                return false;
+            }
+            long left = n.count(key(Items.BIRCH_LOG)) * 4 + n.count(key(Items.BIRCH_PLANKS));
+            info("chest {} table {} planks' worth left {} jobs {}", n.count(key(Items.CHEST)), n.count(key(Items.CRAFTING_TABLE)), left, n.jobs().size());
+            return n.count(key(Items.CHEST)) == 1 && n.count(key(Items.CRAFTING_TABLE)) == 1 && left == 0 && n.jobs().isEmpty();
+        }));
+        STEPS.add(new Step("table recipes: a saved job finds its recipe again after a restart", 0, () -> {
+            StorageNetwork n = NetworkManager.get(level, EN);
+            n.insert(key(Items.BIRCH_LOG), 2, false);
+            try {
+                Class<?> ref = Class.forName("com.xtri6.grimstorage.storage.PatternRef");
+                var save = ref.getDeclaredMethod("save", com.xtri6.grimstorage.storage.Pattern.class, net.minecraft.core.HolderLookup.Provider.class);
+                var find = ref.getDeclaredMethod("find", StorageNetwork.class, net.minecraft.nbt.CompoundTag.class);
+                save.setAccessible(true);
+                find.setAccessible(true);
+                boolean same = true;
+                CraftingPlanner.Plan p = n.plan(key(Items.CHEST), 1);
+                for (CraftingPlanner.Step st : p.steps()) {
+                    var back = (com.xtri6.grimstorage.storage.Pattern) find.invoke(null, n, save.invoke(null, st.pattern(), level.registryAccess()));
+                    info("saved {} -> found {}", st.pattern().inputs(), back == null ? null : back.inputs());
+                    same &= back != null && back.sameRecipe(st.pattern()) && back.isTable();
+                }
+                return p.ok() && p.steps().size() == 2 && same;
+            } catch (ReflectiveOperationException e) {
+                info("{}", e.toString());
+                return false;
+            } finally {
+                n.extract(key(Items.BIRCH_LOG), 2, false);
+            }
+        }));
+        STEPS.add(new Step("table recipes: missing items are named, ingots and blocks don't go round in circles", 0, () -> {
+            StorageNetwork n = NetworkManager.get(level, EN);
+            CraftingPlanner.Plan none = n.plan(key(Items.DIAMOND_PICKAXE), 1);
+            n.insert(key(Items.IRON_BLOCK), 1, false);
+            CraftingPlanner.Plan bucket = n.plan(key(Items.BUCKET), 3);
+            CraftingPlanner.Plan tooMany = n.plan(key(Items.BUCKET), 4);
+            CraftingPlanner.Plan block = n.plan(key(Items.IRON_BLOCK), 1);
+            CraftingPlanner.Plan blocks = n.plan(key(Items.IRON_BLOCK), 2);
+            n.extract(key(Items.IRON_BLOCK), 1, false);
+            info("pickaxe missing {} loop {}; 3 buckets from a block ok={}; 4 missing {} loop {}; block ok={} loop {}; 2 blocks missing {} loop {}", none.missing(),
+                    none.loop(), bucket.ok(), tooMany.missing(), tooMany.loop(), block.ok(), block.loop(), blocks.missing(), blocks.loop());
+            return !none.ok() && !none.loop() && none.missing().getOrDefault(key(Items.DIAMOND), 0L) == 3 && bucket.ok() && !tooMany.ok()
+                    && !tooMany.loop() && !tooMany.missing().isEmpty() && !blocks.ok() && !blocks.loop();
+        }));
+        STEPS.add(new Step("table recipes: what a log can become lists planks without a card, and orders run", 200, new java.util.function.BooleanSupplier() {
+            private boolean ordered;
+
+            @Override
+            public boolean getAsBoolean() {
+                StorageNetwork n = NetworkManager.get(level, EN);
+                if (!ordered) {
+                    n.insert(key(Items.CHERRY_LOG), 5, false);
+                    var uses = com.xtri6.grimstorage.storage.ItemUses.find(n, key(Items.CHERRY_LOG));
+                    var planks = uses.stream().filter(u -> u.pattern().primaryKey().equals(key(Items.CHERRY_PLANKS))).findFirst().orElse(null);
+                    info("a cherry log goes into {} recipes, {} ready, planks runs {}", uses.size(), uses.stream().filter(u -> u.ready()).count(),
+                            planks == null ? -1 : planks.runs());
+                    if (planks == null || !planks.ready() || planks.runs() != 5 || !planks.pattern().isTable()) {
+                        return false;
+                    }
+                    n.start(CraftingPlanner.plan(n, planks.pattern(), 5), key(Items.CHERRY_PLANKS), 20, "test");
+                    ordered = true;
+                    return false;
+                }
+                return n.count(key(Items.CHERRY_PLANKS)) == 20 && n.count(key(Items.CHERRY_LOG)) == 0;
+            }
+        }));
+        STEPS.add(new Step("table recipes: planning every one of them stays quick, and the plans add up", 0, () -> {
+            var all = com.xtri6.grimstorage.storage.TableRecipes.of(level);
+            StorageNetwork n = NetworkManager.get(level, EN);
+            // a well filled network: 64 of every third item in the pack
+            int types = 0;
+            List<ItemKey> put = new ArrayList<>();
+            for (Item i : BuiltInRegistries.ITEM) {
+                if (i != Items.AIR && ++types % 3 == 0 && n.insert(key(i), 64, false) == 64) {
+                    put.add(key(i));
+                }
+            }
+            long total = 0, worst = 0;
+            int ok = 0, wrong = 0, count = 0;
+            ItemKey slow = null;
+            for (ItemKey k : all.items()) {
+                long t = System.nanoTime();
+                CraftingPlanner.Plan p = n.plan(k, 64);
+                t = System.nanoTime() - t;
+                total += t;
+                count++;
+                if (t > worst) {
+                    worst = t;
+                    slow = k;
+                }
+                if (p.ok()) {
+                    ok++;
+                    // run the steps on paper: nothing may be used that isn't there by then
+                    Map<ItemKey, Long> have = new java.util.HashMap<>(n.contents());
+                    for (CraftingPlanner.Step st : p.steps()) {
+                        for (Map.Entry<ItemKey, Long> in : st.pattern().inputs().entrySet()) {
+                            if (have.merge(in.getKey(), -in.getValue() * st.times(), Long::sum) < 0) {
+                                wrong++;
+                            }
+                        }
+                        st.pattern().outputs().forEach((o, c) -> have.merge(o, c * st.times(), Long::sum));
+                    }
+                } else if (p.missing().isEmpty() && p.missingBulk().isEmpty()) {
+                    wrong++;
+                }
+            }
+            info("table recipes={} items={} stored types={} planned={} can be made={} wrong={} average {} us, slowest {} ms ({})", all.size(), all.items().size(),
+                    n.contents().size(), count, ok, wrong, total / Math.max(1, count) / 1000, worst / 1_000_000, slow);
+            long t = System.nanoTime();
+            int uses = com.xtri6.grimstorage.storage.ItemUses.find(n, key(Items.IRON_INGOT)).size();
+            info("what iron can become: {} recipes in {} ms", uses, (System.nanoTime() - t) / 1_000_000);
+            put.forEach(k -> n.extract(k, Long.MAX_VALUE, false));
+            return count > 500 && ok > 100 && wrong == 0 && worst < 250_000_000L;
         }));
     }
 

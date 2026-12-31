@@ -62,7 +62,8 @@ final class TerminalList {
         }
     }
 
-    private record Row(TerminalMenu.Entry entry, Info info, int pin) {}
+    /** {@code away}: 1 for something that can't be made right now, listed after what can. */
+    private record Row(TerminalMenu.Entry entry, Info info, int pin, int away) {}
 
     private final java.util.Map<ItemKey, Info> infos = new java.util.HashMap<>();
 
@@ -98,7 +99,7 @@ final class TerminalList {
         List<Row> rows = new ArrayList<>();
         storedTypes = 0;
         long now = System.currentTimeMillis();
-        if (infos.size() > 1000 && infos.size() > menu.clientEntries.size() * 2) {
+        if (infos.size() > 1000 && infos.size() > (menu.clientEntries.size() + TableList.items().size()) * 2) {
             infos.clear();
         }
         // pinned items (Alt-click) always come first, in the order they were pinned
@@ -108,7 +109,17 @@ final class TerminalList {
         }
         ItemCategories.Category[] tabs = ItemCategories.Category.values();
         boolean craftTab = !all && category == ItemCategories.Category.CRAFTABLE;
-        for (TerminalMenu.Entry e : menu.clientEntries) {
+        com.xtri6.grimstorage.storage.TableRecipes.Reach reach = craftTab ? TableList.reach(menu) : null;
+        java.util.Set<ItemKey> listed = craftTab ? new java.util.HashSet<>() : java.util.Set.of();
+        int tableOnly = TableList.items().size();
+        for (TerminalMenu.Entry sent : menu.clientEntries) {
+            TerminalMenu.Entry e = TableList.mark(sent);
+            if (TableList.makes(e.key())) {
+                tableOnly--;
+            }
+            if (craftTab) {
+                listed.add(e.key());
+            }
             Info info = infos.computeIfAbsent(e.key(), k -> new Info(k.stack()));
             if (e.count() > 0) {
                 info.stocked = now;
@@ -125,7 +136,22 @@ final class TerminalList {
                 continue;
             }
             if (needle.isEmpty() || found(e.key(), info, q, needle, byMod)) {
-                rows.add(new Row(e, info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE)));
+                rows.add(new Row(e, info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE), sent.craftable() || reach == null
+                        || reach.has(e.key().item()) ? 0 : 1));
+            }
+        }
+        categoryCounts[ItemCategories.Category.CRAFTABLE.ordinal()] += tableOnly;
+        if (craftTab) {
+            // what a crafting table makes and the network has none of
+            for (ItemKey k : TableList.items()) {
+                if (listed.contains(k) || machine != null && !machine.items().contains(k)) {
+                    continue;
+                }
+                Info info = infos.computeIfAbsent(k, key -> new Info(key.stack()));
+                if (needle.isEmpty() || found(k, info, q, needle, byMod)) {
+                    rows.add(new Row(new TerminalMenu.Entry(k, 0, true, true), info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE),
+                            reach == null || reach.has(k.item()) ? 0 : 1));
+                }
             }
         }
         Comparator<Row> byName = Comparator.comparing(r -> r.info().name);
@@ -133,7 +159,7 @@ final class TerminalList {
             case 1 -> byName;
             case 2 -> Comparator.<Row, String>comparing(r -> r.info().id);
             case 3 -> Comparator.<Row>comparingLong(r -> r.entry().added()).reversed().thenComparing(byName);
-            default -> Comparator.<Row>comparingLong(r -> r.entry().count()).reversed().thenComparing(byName);
+            default -> Comparator.<Row>comparingLong(r -> r.entry().count()).reversed().thenComparingInt(Row::away).thenComparing(byName);
         };
         rows.sort(Comparator.comparingInt(Row::pin).thenComparing(cmp));
         List<TerminalMenu.Entry> out = new ArrayList<>(rows.size());

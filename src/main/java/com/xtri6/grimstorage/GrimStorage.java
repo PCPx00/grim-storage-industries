@@ -32,12 +32,25 @@ public final class GrimStorage {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> GuideBookItem.giveIfFirstJoin(e.getEntity()));
         modBus.addListener(Payloads::register);
         modBus.addListener(GrimStorage::registerCapabilities);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> NetworkManager.clearAll());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
+            NetworkManager.clearAll();
+            com.xtri6.grimstorage.storage.TableRecipes.forget();
+        });
         NeoForge.EVENT_BUS.addListener(com.xtri6.grimstorage.storage.NetworkAccess::onBreak);
         NeoForge.EVENT_BUS.addListener(com.xtri6.grimstorage.command.DebugCommand::register);
         NeoForge.EVENT_BUS.addListener(com.xtri6.grimstorage.storage.NetworkAccess::onPlace);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.AddReloadListenerEvent e) ->
                 e.addListener(com.xtri6.grimstorage.storage.MachineRecipes.INSTANCE));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TagsUpdatedEvent e) -> com.xtri6.grimstorage.storage.TableRecipes.forget());
+        // a little each tick, so nobody waits for it when a terminal is first opened
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> {
+            if (BalanceConfig.tableCrafting()) {
+                com.xtri6.grimstorage.storage.TableRecipes all = com.xtri6.grimstorage.storage.TableRecipes.of(e.getServer().overworld());
+                if (!all.ready()) {
+                    all.read(5_000_000);
+                }
+            }
+        });
 
         if (FMLEnvironment.dist.isClient()) {
             com.xtri6.grimstorage.client.GrimStorageClient.init(modBus, container);

@@ -95,27 +95,53 @@ public final class Pattern {
         Map<ItemKey, Long> outs = new LinkedHashMap<>();
         outs.put(out, (long) result.getCount());
         Pattern p = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), found.get(), null, false);
-        p.alternatives = craftingAlternatives(found.get().value(), in.keySet());
+        p.alternatives = craftingAlternatives(found.get().value(), in.keySet(), MAX_ALTERNATIVES);
         return p;
+    }
+
+    /** A crafting table recipe the network knows without a card. The grid is known to match. */
+    static Pattern table(RecipeHolder<CraftingRecipe> recipe, List<ItemStack> grid, ItemStack result) {
+        Map<ItemKey, Long> in = new LinkedHashMap<>();
+        for (ItemStack s : grid) {
+            ItemKey k = ItemKey.of(s);
+            if (k != null) {
+                in.merge(k, 1L, Long::sum);
+            }
+        }
+        Map<ItemKey, Long> outs = new LinkedHashMap<>();
+        outs.put(ItemKey.of(result), (long) result.getCount());
+        Pattern p = new Pattern(Kind.CRAFTING, in, outs, grid, recipe, null, true);
+        // nobody picked the items, so any of them has to do ("any planks" in a big pack is a long list)
+        p.alternatives = craftingAlternatives(recipe.value(), in.keySet(), 512);
+        return p;
+    }
+
+    /** Known from the crafting table's own recipes, not from a Recipe Card. */
+    public boolean isTable() {
+        return kind == Kind.CRAFTING && learned;
+    }
+
+    /** What runs a crafting recipe: the terminal's own crafting table, or a Soul Assembler for a Recipe Card. */
+    public ItemStack crafter() {
+        return new ItemStack(isTable() ? net.minecraft.world.item.Items.CRAFTING_TABLE : Registration.ASSEMBLER.get());
     }
 
     /** Most stand-ins kept for one ingredient. */
     private static final int MAX_ALTERNATIVES = 32;
 
     /** For each card item, the other items the recipe's ingredient in that spot takes. */
-    private static Map<ItemKey, List<ItemKey>> craftingAlternatives(CraftingRecipe recipe, java.util.Set<ItemKey> inputs) {
+    private static Map<ItemKey, List<ItemKey>> craftingAlternatives(CraftingRecipe recipe, java.util.Set<ItemKey> inputs, int max) {
         Map<ItemKey, List<ItemKey>> out = new LinkedHashMap<>();
         for (ItemKey k : inputs) {
             for (net.minecraft.world.item.crafting.Ingredient ing : recipe.getIngredients()) {
                 if (ing.isEmpty() || !ing.test(k.stack())) {
                     continue;
                 }
-                List<ItemKey> alts = new ArrayList<>();
+                java.util.Set<ItemKey> alts = new java.util.LinkedHashSet<>();
                 for (ItemStack s : ing.getItems()) {
                     ItemKey a = ItemKey.of(s);
-                    if (a != null && !a.equals(k) && !alts.contains(a)) {
-                        alts.add(a);
-                        if (alts.size() >= MAX_ALTERNATIVES) {
+                    if (a != null && !a.equals(k) && alts.add(a)) {
+                        if (alts.size() >= max) {
                             break;
                         }
                     }
@@ -197,7 +223,7 @@ public final class Pattern {
             Map<ItemKey, Long> outs = new LinkedHashMap<>();
             outs.put(base.primary(), (long) result.getCount());
             Pattern v = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), base.recipe, null, false);
-            v.alternatives = craftingAlternatives(recipe, in.keySet());
+            v.alternatives = craftingAlternatives(recipe, in.keySet(), MAX_ALTERNATIVES);
             out.add(v);
             if (out.size() >= MAX_VARIANTS) {
                 break;

@@ -400,7 +400,20 @@
       "icon": "grimstorage:soul_assembler",
       "pages": [
         {
-          "title": "Como funciona",
+          "title": "Sem cartões",
+          "text": [
+            "O terminal tem uma bancada de trabalho embutida, então a sua rede já conhece **todas as receitas da bancada**. Sem Cartão de Receita e sem Montador das Almas.",
+            "Abra a aba **Fabricável** e clique em um item para pedir. O que dá para fazer com o seu estoque aparece **primeiro**. Escolha **Bancada de Trabalho** na lista de máquinas para ver só essas.",
+            "Ela também faz as etapas do meio: um baú a partir de troncos ou um balde a partir de um bloco de ferro. A prévia mostra cada etapa antes de começar.",
+            "**Quando um Cartão de Receita ainda é melhor:** para escolher exatamente qual receita usar (os cartões sempre vêm primeiro), para um **Guardião de Estoque** e para ganhar velocidade. Um Montador das Almas com melhorias de velocidade é muito mais rápido."
+          ],
+          "items": [
+            "minecraft:crafting_table",
+            "grimstorage:soul_terminal"
+          ]
+        },
+        {
+          "title": "Com Cartões de Receita",
           "text": [
             "Ensine uma receita à rede com um **Cartão de Receita** e coloque o cartão em um **Montador das Almas** na rede.",
             "Agora esse item aparece no terminal com o rótulo **Fabricar**. Clique, digite quantos, e a rede faz o resto. Ela usa o que tem, fabrica os ingredientes que puder e diz exatamente o que falta se não conseguir."

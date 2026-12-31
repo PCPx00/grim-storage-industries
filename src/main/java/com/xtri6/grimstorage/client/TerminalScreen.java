@@ -291,6 +291,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     // ------------------------------------------------------------------ data
 
     private boolean held;
+    private int seenTable;
     /** The item under the mouse in the grid this frame, for the R key (recipes). */
     @Nullable
     private TerminalMenu.Entry hoverEntry;
@@ -301,6 +302,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
 
     private void refresh(boolean keepOrder) {
         seenRevision = menu.clientRevision;
+        seenTable = TableList.revision;
         seenSearch = search.getValue();
         list.refresh(menu, seenSearch, category, mode, all, sort, keepOrder, machines.selected());
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
@@ -434,7 +436,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 lastJei = typed;
             }
             refresh();
-        } else if (menu.clientRevision != seenRevision) {
+        } else if (menu.clientRevision != seenRevision || TableList.revision != seenTable) {
             // counts changed (a craft, a job step): keep the order, so the item under the cursor does not jump
             refresh(true);
         } else if (held && !shift) {
@@ -608,7 +610,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                     RIGHT_X, 190, t.accent(), false);
             g.drawString(font, Component.translatable("gui.grimstorage.jobs.running", menu.clientJobs.size()), RIGHT_X, 200, t.textFaint(), false);
         } else if (mode == null || mode.typed()) {
-            g.drawString(font, machinesOpen() ? Component.translatable("gui.grimstorage.machines.count", menu.clientMachines.size())
+            g.drawString(font, machinesOpen() ? Component.translatable("gui.grimstorage.machines.count", TableList.machines(menu).size())
                     : Component.translatable("gui.grimstorage.showing", shownCount()), RIGHT_X, 200, t.textFaint(), false);
         }
     }

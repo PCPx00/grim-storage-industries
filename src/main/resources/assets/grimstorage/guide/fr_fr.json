@@ -400,7 +400,20 @@
       "icon": "grimstorage:soul_assembler",
       "pages": [
         {
-          "title": "Comment ça marche",
+          "title": "Sans aucune carte",
+          "text": [
+            "Le terminal contient un établi : votre réseau connaît donc déjà **toutes les recettes de l'établi**. Ni carte de recette, ni assembleur des âmes.",
+            "Ouvrez l'onglet **Fabricable** et cliquez sur un objet pour le commander. Ce que vous pouvez faire avec votre stock vient **en premier**. Choisissez **Établi** dans la liste des machines pour ne voir que ces recettes.",
+            "Il fait aussi les étapes intermédiaires : un coffre à partir de bûches, ou un seau à partir d'un bloc de fer. L'aperçu montre chaque étape avant de lancer.",
+            "**Quand une carte de recette reste utile :** pour choisir exactement la recette utilisée (les cartes passent toujours en premier), pour un **gardien de stock** et pour la vitesse. Un assembleur des âmes avec des améliorations de vitesse est bien plus rapide."
+          ],
+          "items": [
+            "minecraft:crafting_table",
+            "grimstorage:soul_terminal"
+          ]
+        },
+        {
+          "title": "Avec des cartes de recette",
           "text": [
             "Apprenez une recette au réseau avec une **carte de recette**, puis mettez la carte dans un **assembleur des âmes** du réseau.",
             "Cet objet apparaît maintenant dans le terminal avec l'étiquette **Fabriquer**. Cliquez dessus, tapez combien, et le réseau fait le reste. Il utilise ce qu'il a, fabrique les ingrédients qu'il peut et vous dit exactement ce qui manque s'il ne peut pas."

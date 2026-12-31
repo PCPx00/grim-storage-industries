@@ -400,7 +400,20 @@
       "icon": "grimstorage:soul_assembler",
       "pages": [
         {
-          "title": "So funktioniert es",
+          "title": "Ganz ohne Karten",
+          "text": [
+            "Im Terminal steckt eine Werkbank, also kennt dein Netzwerk schon **jedes Werkbank-Rezept**. Keine Rezeptkarte, kein Seelenmonteur.",
+            "Öffne den Tab **Herstellbar** und klick auf einen Gegenstand, um ihn zu bestellen. Was du mit deinem Lager herstellen kannst, steht **zuerst**. Wähle in der Maschinenliste **Werkbank**, um nur diese zu sehen.",
+            "Zwischenschritte macht es auch: eine Truhe aus Stämmen oder einen Eimer aus einem Eisenblock. Die Vorschau zeigt jeden Schritt, bevor du startest.",
+            "**Wann eine Rezeptkarte besser ist:** um genau festzulegen, welches Rezept benutzt wird (Karten kommen immer zuerst), für einen **Lagerhalter** und für Tempo. Ein Seelenmonteur mit Tempo-Upgrades ist viel schneller."
+          ],
+          "items": [
+            "minecraft:crafting_table",
+            "grimstorage:soul_terminal"
+          ]
+        },
+        {
+          "title": "Mit Rezeptkarten",
           "text": [
             "Bring dem Netzwerk mit einer **Rezeptkarte** ein Rezept bei, dann steck die Karte in einen **Seelenmonteur** im Netzwerk.",
             "Jetzt zeigt das Terminal diesen Gegenstand mit dem Hinweis **Herstellen**. Klick darauf, gib die Menge ein, und das Netzwerk erledigt den Rest. Es nutzt, was da ist, stellt Zutaten her, wo es kann, und sagt dir genau, was fehlt, wenn es nicht geht."

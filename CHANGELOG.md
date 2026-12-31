@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.2.0
+Update your server and clients together.
+
+---
+
+### Autocrafting
+
+- Every crafting table recipe can now be ordered from the terminal, no Recipe Card or Soul Assembler needed
+
+- New "Crafting Table" entry in the Craftable tab's machine list
+
+- What you can make from your storage is listed first
+
+- Steps in between are made too, like planks and sticks from logs
+
+- Recipe Cards and machines are still used first when you have them
+
+- "What can it make?" also shows crafting table recipes
+
+- Stock Keepers still only use Recipe Cards and machines
+
+- Faster planning on networks with a lot of items
+
+---
+
+### Config
+
+- `craftingTableRecipes` turns this off for packs that want Recipe Cards only
+
+---
+
+### Guide book
+
+- New page on crafting without cards
+
+---
+
 ## 2.1.0
 Update your server and clients together.
 

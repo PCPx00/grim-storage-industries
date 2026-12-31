@@ -67,7 +67,7 @@ The same network stores **fluids, energy and experience**, plus **chemicals** wi
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/title-crafting.gif?v=2" alt="Autocrafting" width="1200"></p>
 <p align="center"><img src="https://raw.githubusercontent.com/PCPx00/grim-storage-industries/main/media/shot-crafting.jpg?v=2" alt="The plan, before anything is made" width="900"></p>
 
-Write a recipe on a **Recipe Card**, put it in a **Soul Assembler**, and it's craftable from the terminal. Press **+** in EMI, JEI or REI and the card writes itself.
+Every crafting table recipe works from the terminal straight away, steps in between included. For speed, or to pick the exact recipe, write it on a **Recipe Card** and put it in a **Soul Assembler**. Press **+** in EMI, JEI or REI and the card writes itself.
 
 - **See the plan first:** every step, what it takes from storage, and what's missing and why.
 - **Any planks will do:** recipes take whichever variant you have, and big orders are split across several.

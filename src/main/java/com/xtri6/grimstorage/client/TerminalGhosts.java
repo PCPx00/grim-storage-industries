@@ -85,7 +85,7 @@ final class TerminalGhosts {
             storedRevision = menu.clientRevision;
             stored = new HashMap<>();
             for (TerminalMenu.Entry e : menu.clientEntries) {
-                stored.put(e.key(), e);
+                stored.put(e.key(), TableList.mark(e));
             }
         }
         boolean arrived = false;
@@ -113,7 +113,11 @@ final class TerminalGhosts {
     private TerminalMenu.Entry best(List<ItemStack> options) {
         TerminalMenu.Entry craftable = null;
         for (ItemStack o : options) {
-            TerminalMenu.Entry e = stored.get(ItemKey.of(o));
+            ItemKey key = ItemKey.of(o);
+            TerminalMenu.Entry e = stored.get(key);
+            if (e == null && key != null && TableList.makes(key)) {
+                e = new TerminalMenu.Entry(key, 0, true, true);
+            }
             if (e != null && e.count() > 0) {
                 return e;
             }

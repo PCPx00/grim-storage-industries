@@ -92,13 +92,19 @@ public final class StorageNetwork {
 
     /** Crafts the Soul Assemblers manage per second, all together. */
     public double craftsPerSecond() {
+        return craftSpeed() * 20.0 / CRAFT_COST;
+    }
+
+    /** Crafting points a tick: the Soul Assemblers, or the terminal's own crafting table (as fast as a plain one). */
+    private long craftSpeed() {
         long speed = 0;
         for (AssemblerBlockEntity a : assemblers) {
             if (!a.isRemoved()) {
                 speed += a.speed();
             }
         }
-        return speed * 20.0 / CRAFT_COST;
+        return speed > 0 || !com.xtri6.grimstorage.BalanceConfig.tableCrafting() ? speed
+                : Math.max(1, Math.round(com.xtri6.grimstorage.BalanceConfig.assemblerSpeed()));
     }
 
     /** Tells the player who ordered a job that it is done (or stuck), with a toast. */
@@ -290,6 +296,38 @@ public final class StorageNetwork {
 
     public List<Pattern> patternsFor(ItemKey key) {
         return recipes.items().getOrDefault(key, List.of());
+    }
+
+    /** Every crafting table recipe, or null when the pack has them switched off. */
+    @Nullable
+    TableRecipes tableRecipes() {
+        if (server == null || !com.xtri6.grimstorage.BalanceConfig.tableCrafting()) {
+            return null;
+        }
+        TableRecipes all = TableRecipes.of(server.overworld());
+        if (!all.ready()) {
+            all.read(Long.MAX_VALUE);
+        }
+        return all;
+    }
+
+    @Nullable
+    private TableRecipes.Reach reach;
+    @Nullable
+    private TableRecipes reachOf;
+    private long reachVersion = -1;
+    private long reachEpoch = -1;
+
+    /** What can be made from what is stored right now, with crafting table recipes, cards and machines. */
+    TableRecipes.Reach reach(TableRecipes all) {
+        long version = contentVersion();
+        if (reach == null || reachOf != all || reachVersion != version || reachEpoch != builtEpoch) {
+            reach = all.reach(contents().keySet(), recipes.items().values());
+            reachOf = all;
+            reachVersion = version;
+            reachEpoch = builtEpoch;
+        }
+        return reach;
     }
 
     /** Machine recipes that make this fluid or chemical. */
@@ -822,7 +860,12 @@ public final class StorageNetwork {
 
     /** Plans and starts a job; returns the plan so callers can report what is missing. */
     public CraftingPlanner.Plan request(ItemKey key, long amount, String source) {
-        return queue.request(key, amount, source);
+        return queue.request(key, amount, source, true);
+    }
+
+    /** The same with Recipe Cards and machines only: for jobs no player looked at first. */
+    public CraftingPlanner.Plan requestFromCards(ItemKey key, long amount, String source) {
+        return queue.request(key, amount, source, false);
     }
 
     public boolean canStartJob() {
@@ -958,12 +1001,7 @@ public final class StorageNetwork {
             overflow.addAll(keep);
         }
 
-        long speed = 0;
-        for (AssemblerBlockEntity a : assemblers) {
-            if (!a.isRemoved()) {
-                speed += a.speed();
-            }
-        }
+        long speed = craftSpeed();
         craftBudget = Math.min(craftBudget + speed, Math.max(CRAFT_COST, speed * 20));
 
         if (tickCount % 20 == 0) {

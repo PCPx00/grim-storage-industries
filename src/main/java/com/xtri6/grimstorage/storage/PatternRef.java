@@ -55,7 +55,12 @@ final class PatternRef {
         }
         List<Pattern> candidates;
         if (!out.isEmpty()) {
-            candidates = network.patternsFor(out.keySet().iterator().next());
+            ItemKey made = out.keySet().iterator().next();
+            candidates = new java.util.ArrayList<>(network.patternsFor(made));
+            TableRecipes table = tag.getString("kind").equals(Pattern.Kind.CRAFTING.name()) ? network.tableRecipes() : null;
+            if (table != null) {
+                candidates.addAll(table.making(made));
+            }
         } else if (!bulkOut.isEmpty()) {
             candidates = network.patternsFor(bulkOut.keySet().iterator().next());
         } else {

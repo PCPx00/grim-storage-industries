@@ -83,6 +83,40 @@ public final class ScreenshotCheck {
         SHOTS.add(new Shot("w02_machines_close", false, sp -> gallery(sp, true), () -> {}));
         SHOTS.add(new Shot("w03_machines_dusk", false, sp -> showcase(sp, 13400L), () -> {}));
         SHOTS.add(new Shot("w04_machines_day", false, sp -> showcase(sp, 6000L), () -> {}));
+        java.util.function.Consumer<ServerPlayer> atTerminal = sp -> {
+            sp.teleportTo(sp.serverLevel(), 2.5, 220.6, 4.5, 200f, 15f);
+            Menus.openTerminal(sp, BASE.offset(5, 0, 0));
+        };
+        Runnable craftTab = () -> {
+            setField("all", false);
+            setField("mode", null);
+            setField("category", com.xtri6.grimstorage.client.ItemCategories.Category.CRAFTABLE);
+            setField("seenRevision", -5);
+        };
+        SHOTS.add(new Shot("w06_craft_tab", true, atTerminal, craftTab));
+        SHOTS.add(new Shot("w06_machines", true, atTerminal, () -> {
+            craftTab.run();
+            try {
+                var screen = Minecraft.getInstance().screen;
+                java.lang.reflect.Method m = screen.getClass().getDeclaredMethod("toggleMachines");
+                m.setAccessible(true);
+                m.invoke(screen);
+            } catch (ReflectiveOperationException ex) {
+                GrimStorage.LOGGER.error("[Shots] machines", ex);
+            }
+        }));
+        SHOTS.add(new Shot("w06_order", true, atTerminal, () -> {
+            craftTab.run();
+            try {
+                var screen = Minecraft.getInstance().screen;
+                java.lang.reflect.Method m = screen.getClass().getDeclaredMethod("openCraft", TerminalMenu.Entry.class);
+                m.setAccessible(true);
+                m.invoke(screen, new TerminalMenu.Entry(ItemKey.of(new ItemStack(Items.CHEST)), 0, true, true));
+            } catch (ReflectiveOperationException ex) {
+                GrimStorage.LOGGER.error("[Shots] order", ex);
+            }
+        }));
+        SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
             sp.teleportTo(sp.serverLevel(), 2.5, 220.6, 4.5, 200f, 15f);
             var net = com.xtri6.grimstorage.storage.NetworkManager.get(sp.serverLevel(), BASE.offset(5, 0, 0));
