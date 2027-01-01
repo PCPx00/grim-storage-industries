@@ -100,6 +100,11 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
 
     private final TerminalJobs jobList;
     private final TerminalMachineList machines;
+    private final TerminalCraftView sections;
+    private GrimButton readyButton;
+    private int sinceCanMake = 1000;
+    @Nullable
+    private java.util.Set<?> seenCanMake;
     private GrimButton machineButton;
     private TerminalCraftPopup craft;
     private TerminalUsesPopup uses;
@@ -114,6 +119,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         this.inventoryLabelY = 129;
         this.jobList = new TerminalJobs(this);
         this.machines = new TerminalMachineList(this);
+        this.sections = new TerminalCraftView(this);
         this.ghosts = new TerminalGhosts(this);
     }
 
@@ -196,6 +202,13 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         machineButton = new GrimButton(leftPos + RIGHT_X, topPos + 184, W - RIGHT_X - 8, 14, Component.empty(), b -> toggleMachines());
         machineButton.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.machines.button")));
         addRenderableWidget(machineButton);
+        readyButton = new GrimButton(leftPos + RIGHT_X, topPos + 200, W - RIGHT_X - 8, 14, Component.empty(), b -> {
+            ClientConfig.setOnlyCanMake(!ClientConfig.onlyCanMake());
+            scroll = 0;
+            refresh();
+        });
+        readyButton.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.sections.button")));
+        addRenderableWidget(readyButton);
         updateMachineButton();
         if (craft == null) {
             craft = new TerminalCraftPopup(this);
@@ -233,6 +246,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     /** The button under the storage gauge, in the Craftable tab: the machine shown, or all of them. */
     private void updateMachineButton() {
         machineButton.visible = craftTab();
+        readyButton.visible = craftTab() && !machines.open;
+        readyButton.setMessage(Component.literal(Ui.fit(font, Component.translatable(ClientConfig.onlyCanMake() ? "gui.grimstorage.sections.only"
+                : "gui.grimstorage.sections.all").getString(), W - RIGHT_X - 14)));
         TerminalMenu.Machine m = machines.selected();
         String name = (m == null ? Component.translatable("gui.grimstorage.machines.all") : m.name()).getString();
         String arrow = machines.open ? " \u25b4" : " \u25be";
@@ -311,6 +327,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         seenTable = TableList.revision;
         seenSearch = search.getValue();
         list.refresh(menu, seenSearch, category, mode, all, sort, keepOrder, machines.selected());
+        if (craftTab()) {
+            sections.build(list, seenSearch, keepOrder);
+        }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         if (sortButton != null) {
             sortButton.setTooltip(Tooltip.create(Component.translatable(SORTS[sort])));
@@ -328,6 +347,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         if (machinesOpen()) {
             return machines.maxScroll();
         }
+        if (craftTab()) {
+            return sections.maxScroll();
+        }
         return Math.max(0, (shownCount() + COLS - 1) / COLS - rows);
     }
 
@@ -337,6 +359,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         int row = (int) Math.floor((my - topPos - GY) / 18.0);
         if (col < 0 || col >= COLS || row < 0 || row >= rows) {
             return null;
+        }
+        if (craftTab()) {
+            return sections.bulk(scroll + row, col);
         }
         int idx = (scroll + row) * COLS + col;
         return idx < list.bulkView.size() ? list.bulkView.get(idx) : null;
@@ -424,6 +449,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         updateCraftMissing();
         swapRecipe.update();
         updateMachineButton();
+        if (craftTab() && ++sinceCanMake >= 30) {
+            sinceCanMake = 0;
+            PacketDistributor.sendToServer(new Payloads.CanMakeRequest(menu.containerId));
+        }
         boolean shift = hasShiftDown();
         String typed = search.getValue();
         if (syncing() && typed.equals(seenSearch)) {
@@ -443,6 +472,11 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 lastJei = typed;
             }
             refresh();
+        } else if (craftTab() && seenCanMake != menu.clientCanMake) {
+            // the first answer puts what can be made first; later ones leave everything where it is
+            boolean first = seenCanMake == null;
+            seenCanMake = menu.clientCanMake;
+            refresh(!first);
         } else if (menu.clientRevision != seenRevision || TableList.revision != seenTable) {
             // counts changed (a craft, a job step): keep the order, so the item under the cursor does not jump
             refresh(true);
@@ -461,7 +495,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         if (col < 0 || col >= COLS || row < 0 || row >= rows) {
             return null;
         }
-        int idx = (scroll + row) * COLS + col - (all || craftTab() ? list.bulkView.size() : 0);
+        if (craftTab()) {
+            return sections.item(scroll + row, col);
+        }
+        int idx = (scroll + row) * COLS + col - (all ? list.bulkView.size() : 0);
         return idx >= 0 && idx < list.view.size() ? list.view.get(idx) : null;
     }
 
@@ -517,7 +554,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         g.setColor(1f, 1f, 1f, 1f);
     }
 
-    private static final ResourceLocation TAB_ICONS = ResourceLocation.fromNamespaceAndPath(com.xtri6.grimstorage.GrimStorage.MODID,
+    static final ResourceLocation TAB_ICONS = ResourceLocation.fromNamespaceAndPath(com.xtri6.grimstorage.GrimStorage.MODID,
             "textures/gui/terminal_tabs.png");
 
     @Override
@@ -532,6 +569,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         Theme t = t();
         // buttons are drawn after this, so one that no longer belongs is gone the moment the tab changes
         machineButton.visible = craftTab();
+        readyButton.visible = craftTab() && !machines.open;
         List<BulkKind> modes = modes();
         int selectedTop = jobs ? jobsTab() : all ? 0 : modes.indexOf(mode) + 1;
         for (int i = 0; i <= modes.size() + 1; i++) {
@@ -563,6 +601,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             g.fill(leftPos + GX - 1, topPos + GY - 1, leftPos + GX + COLS * 18 - 1, topPos + GY + rows * 18 - 1, t.slot());
         } else {
             for (int r = 0; r < rows; r++) {
+                if (craftTab() && !sections.itemLine(scroll + r)) {
+                    g.fill(leftPos + GX - 1, topPos + GY - 1 + r * 18, leftPos + GX + COLS * 18 - 1, topPos + GY + 17 + r * 18, t.slot());
+                    continue;
+                }
                 for (int c = 0; c < COLS; c++) {
                     Ui.slot(g, t, leftPos + GX + c * 18, topPos + GY + r * 18);
                 }
@@ -616,7 +658,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             g.drawString(font, Ui.fit(font, Component.translatable("gui.grimstorage.kind.jobs").getString(), W - RIGHT_X - 8),
                     RIGHT_X, 190, t.accent(), false);
             g.drawString(font, Component.translatable("gui.grimstorage.jobs.running", menu.clientJobs.size()), RIGHT_X, 200, t.textFaint(), false);
-        } else if (mode == null || mode.typed()) {
+        } else if (!craftTab() && (mode == null || mode.typed()) || machinesOpen()) {
             g.drawString(font, machinesOpen() ? Component.translatable("gui.grimstorage.machines.count", TableList.machines(menu).size())
                     : Component.translatable("gui.grimstorage.showing", shownCount()), RIGHT_X, 200, t.textFaint(), false);
         }
@@ -636,13 +678,18 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             scroll = Math.max(0, Math.min(scroll, maxScroll()));
             jobTip = machines.draw(g, t, mouseX, mouseY, scroll, list.categoryCounts[ItemCategories.Category.CRAFTABLE.ordinal()]);
         } else if (all || craftTab() || (mode != null && mode.typed())) {
+            if (craftTab()) {
+                scroll = Math.max(0, Math.min(scroll, maxScroll()));
+                sections.draw(g, t, leftPos + GX - 1, topPos + GY - 1, scroll,
+                        !popupOpen() && inGrid(mouseX, mouseY) ? scroll + (mouseY - topPos - GY + 1) / 18 : -1);
+            }
             for (int r = 0; r < rows; r++) {
                 for (int c = 0; c < COLS; c++) {
                     int idx = (scroll + r) * COLS + c;
-                    if (idx >= list.bulkView.size()) {
+                    TerminalMenu.BulkEntry e = craftTab() ? sections.bulk(scroll + r, c) : idx < list.bulkView.size() ? list.bulkView.get(idx) : null;
+                    if (e == null) {
                         break;
                     }
-                    TerminalMenu.BulkEntry e = list.bulkView.get(idx);
                     int x = leftPos + GX + c * 18;
                     int y = topPos + GY + r * 18;
                     BulkRender.draw(g, e.key(), x, y);
@@ -663,7 +710,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         } else if (mode != null) {
             drawPool(g, t, mode);
         }
-        int offset = all || craftTab() ? list.bulkView.size() : 0;
+        boolean crafts = craftTab();
+        int offset = all ? list.bulkView.size() : 0;
         java.util.List<String> pins = ClientConfig.pinned();
         for (int r = 0; r < rows && mode == null && !jobs && !machinesOpen(); r++) {
             for (int c = 0; c < COLS; c++) {
@@ -671,10 +719,13 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 if (idx < 0) {
                     continue;
                 }
-                if (idx >= list.view.size()) {
+                TerminalMenu.Entry e = crafts ? sections.item(scroll + r, c) : idx < list.view.size() ? list.view.get(idx) : null;
+                if (e == null) {
+                    if (crafts) {
+                        continue;
+                    }
                     break;
                 }
-                TerminalMenu.Entry e = list.view.get(idx);
                 int x = leftPos + GX + c * 18;
                 int y = topPos + GY + r * 18;
                 g.renderItem(e.key().stack(), x, y);
@@ -684,16 +735,17 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                     g.fill(x - 1, y - 1, x + 3, y + 3, t.accent());
                     g.pose().popPose();
                 }
-                boolean ghost = e.count() == 0 && !e.craftable();
+                boolean ghost = crafts ? !sections.can(e) : e.count() == 0 && !e.craftable();
                 if (ghost) {
                     // ran out while shift is held: its spot stays, faded, until shift is let go
                     g.pose().pushPose();
                     g.pose().translate(0, 0, 300);
                     g.fill(x, y, x + 16, y + 16, Theme.withAlpha(t.panelBottom() & 0xFFFFFF, 0xB0));
                     g.pose().popPose();
-                } else if (e.count() > 0) {
+                }
+                if (e.count() > 0) {
                     Ui.cornerText(g, font, Fmt.compact(e.count()), x + 17, y + 16, 0xFFFFFFFF, 2f / 3f);
-                } else {
+                } else if (!ghost && !crafts) {
                     Ui.cornerText(g, font, Component.translatable("gui.grimstorage.craft.short").getString(), x + 17, y + 16, t.accent(), 0.5f);
                 }
                 if (!popupOpen() && mouseX >= x - 1 && mouseX < x + 17 && mouseY >= y - 1 && mouseY < y + 17) {
@@ -765,6 +817,9 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             if (hovered.craftable()) {
                 lines.add(Component.translatable(hovered.count() > 0 ? "gui.grimstorage.terminal.craft_more" : "gui.grimstorage.terminal.craft_click")
                         .withStyle(ChatFormatting.AQUA));
+                if (craftTab() && !sections.can(hovered)) {
+                    lines.add(Component.translatable("gui.grimstorage.sections.missing").withStyle(ChatFormatting.GOLD));
+                }
             }
             if (hovered.count() > 0) {
                 lines.add(Component.translatable(hovered.craftable() ? "gui.grimstorage.uses.open" : "gui.grimstorage.uses.open_ctrl")
@@ -990,6 +1045,12 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 refresh();
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.6f));
             }
+            return true;
+        }
+        if (craftTab() && inGrid(mx, my) && menu.getCarried().isEmpty() && sections.click(scroll + (int) ((my - topPos - GY + 1) / 18))) {
+            search.setFocused(false);
+            scroll = Math.max(0, Math.min(scroll, maxScroll()));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.6f));
             return true;
         }
         if (inGrid(mx, my)) {

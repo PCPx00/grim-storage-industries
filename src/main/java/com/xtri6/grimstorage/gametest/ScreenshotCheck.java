@@ -157,6 +157,52 @@ public final class ScreenshotCheck {
                 r.setGhosts(true, List.of(0, 1, 2, 3, 4, 5), java.util.Collections.nCopies(6, new ItemStack(Items.IRON_INGOT)));
             }
         }, overSwap));
+        // JEI's own + button on recipes that share their items: each has to give the recipe it was pressed on
+        SHOTS.add(new Shot("w08_0_recipes", true, twoRecipes, () -> {}));
+        for (String want : List.of("bucket", "iron_bars", "cauldron")) {
+            SHOTS.add(new Shot("w08_jei_" + want, true, atTerminal, () -> JeiShots.transfer("grimstorage:shot_" + want, mezz.jei.api.constants.RecipeTypes.CRAFTING)));
+        }
+        SHOTS.add(new Shot("w08_jei_card", true, sp -> {
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.xtri6.grimstorage.Registration.RECIPE_CARD.get()));
+            sp.getMainHandItem().use(sp.serverLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }, () -> JeiShots.transfer("grimstorage:shot_bucket", mezz.jei.api.constants.RecipeTypes.CRAFTING)));
+        SHOTS.add(new Shot("w08_z_hover", true, sp -> {
+            atTerminal.accept(sp);
+            TerminalMenu m = (TerminalMenu) sp.containerMenu;
+            for (int i = 0; i < 6; i++) {
+                m.getSlot(m.gridStart + i).set(new ItemStack(Items.IRON_INGOT));
+            }
+        }, () -> {
+            var mc = Minecraft.getInstance();
+            for (var w : mc.screen.children()) {
+                if (w instanceof com.xtri6.grimstorage.client.ui.GrimButton b && "\u21c4".equals(b.getMessage().getString())) {
+                    try {
+                        for (String axis : List.of("xpos", "ypos")) {
+                            var field = net.minecraft.client.MouseHandler.class.getDeclaredField(axis);
+                            field.setAccessible(true);
+                            field.setDouble(mc.mouseHandler, ((axis.equals("xpos") ? b.getX() : b.getY()) + 8) * mc.getWindow().getGuiScale());
+                        }
+                    } catch (ReflectiveOperationException ex) {
+                        GrimStorage.LOGGER.error("[Shots] hover", ex);
+                    }
+                }
+            }
+        }));
+        SHOTS.add(new Shot("w09_1_shut", true, atTerminal, () -> craftSections(null, true)));
+        SHOTS.add(new Shot("w09_2_open", true, atTerminal, () -> craftSections("Weapons & Tools", true)));
+        SHOTS.add(new Shot("w09_3_all", true, atTerminal, () -> craftSections("Weapons & Tools", false)));
+        SHOTS.add(new Shot("w09_4_light", false, atTerminal, () -> craftSections("Weapons & Tools", false)));
+        SHOTS.add(new Shot("w09_5_search", true, atTerminal, () -> {
+            craftSections(null, true);
+            try {
+                var box = Minecraft.getInstance().screen.getClass().getDeclaredField("search");
+                box.setAccessible(true);
+                ((net.minecraft.client.gui.components.EditBox) box.get(Minecraft.getInstance().screen)).setValue("iron");
+            } catch (ReflectiveOperationException ex) {
+                GrimStorage.LOGGER.error("[Shots] search", ex);
+            }
+        }));
+        SHOTS.add(new Shot("w09_6_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w07_guide", true, sp -> {}, () -> book(3, 7)));
         SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
@@ -498,6 +544,38 @@ public final class ScreenshotCheck {
     }
 
     /** Sets a field on the open screen (dev only, for screenshots). */
+    /** Opens the Craftable tab with every section shut but one. */
+    private static void craftSections(String open, boolean only) {
+        setField("all", false);
+        setField("mode", null);
+        setField("category", com.xtri6.grimstorage.client.ItemCategories.Category.CRAFTABLE);
+        ClientConfig.setOnlyCanMake(only);
+        var mc = Minecraft.getInstance();
+        try {
+            var type = mc.screen.getClass();
+            var refresh = type.getDeclaredMethod("refresh");
+            refresh.setAccessible(true);
+            refresh.invoke(mc.screen);
+            var field = type.getDeclaredField("sections");
+            field.setAccessible(true);
+            Object view = field.get(mc.screen);
+            var fold = view.getClass().getDeclaredMethod("foldAll", boolean.class);
+            fold.setAccessible(true);
+            fold.invoke(view, false);
+            var names = view.getClass().getDeclaredMethod("names");
+            names.setAccessible(true);
+            List<?> all = List.copyOf((java.util.Collection<?>) names.invoke(view));
+            GrimStorage.LOGGER.info("[Shots] sections {}", all);
+            var click = view.getClass().getDeclaredMethod("click", int.class);
+            click.setAccessible(true);
+            if (open != null) {
+                click.invoke(view, all.indexOf(open));
+            }
+        } catch (ReflectiveOperationException ex) {
+            GrimStorage.LOGGER.error("[Shots] sections", ex);
+        }
+    }
+
     private static void setField(String name, Object value) {
         var screen = Minecraft.getInstance().screen;
         if (screen == null) {

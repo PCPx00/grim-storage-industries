@@ -55,6 +55,8 @@ public final class Payloads {
         r.playToClient(Preview.TYPE, Preview.CODEC, Payloads::onPreview);
         r.playToClient(Uses.TYPE, Uses.CODEC, Payloads::onUses);
         r.playToServer(UsesRequest.TYPE, UsesRequest.CODEC, Payloads::onUsesRequest);
+        r.playToServer(CanMakeRequest.TYPE, CanMakeRequest.CODEC, Payloads::onCanMakeRequest);
+        r.playToClient(CanMake.TYPE, CanMake.CODEC, Payloads::onCanMake);
         r.playToServer(UseCraft.TYPE, UseCraft.CODEC, Payloads::onUseCraft);
         r.playToClient(CraftAlert.TYPE, CraftAlert.CODEC, Payloads::onCraftAlert);
         r.playToServer(PreviewRequest.TYPE, PreviewRequest.CODEC, Payloads::onPreviewRequest);
@@ -584,6 +586,45 @@ public final class Payloads {
         @Override
         public Type<? extends CustomPacketPayload> type() {
             return TYPE;
+        }
+    }
+
+    /** The Craftable tab is open: what can be made right now? Answered only when that changed. */
+    public record CanMakeRequest(int containerId) implements CustomPacketPayload {
+        public static final Type<CanMakeRequest> TYPE = id("can_make_request");
+        public static final StreamCodec<RegistryFriendlyByteBuf, CanMakeRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CanMakeRequest::containerId, CanMakeRequest::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record CanMake(int containerId, List<net.minecraft.world.item.Item> items) implements CustomPacketPayload {
+        public static final Type<CanMake> TYPE = id("can_make");
+        public static final StreamCodec<RegistryFriendlyByteBuf, CanMake> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CanMake::containerId,
+                ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM).apply(ByteBufCodecs.list()), CanMake::items, CanMake::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static void onCanMakeRequest(CanMakeRequest p, IPayloadContext ctx) {
+        if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            java.util.Set<net.minecraft.world.item.Item> now = m.canMake();
+            if (now != null) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new CanMake(p.containerId(), List.copyOf(now)));
+            }
+        }
+    }
+
+    private static void onCanMake(CanMake p, IPayloadContext ctx) {
+        if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.clientCanMake = new java.util.HashSet<>(p.items());
         }
     }
 

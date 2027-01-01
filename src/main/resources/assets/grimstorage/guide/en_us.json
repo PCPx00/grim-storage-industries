@@ -405,6 +405,8 @@
           "text": [
             "The terminal has a crafting table built in, so your network already knows **every crafting table recipe**. No Recipe Card, no Soul Assembler.",
             "Open the **Craftable** tab and click any item to order it. What you can make from your storage comes **first**. Pick **Crafting Table** in the machine list to see only these.",
+            "The Craftable tab is split into **sections**: tools, armor, food, building blocks and one for each mod. **Click a heading** to fold it open or shut. Your pinned items are always on top.",
+            "The **Can make** button on the right lists only what you have the ingredients for, or can craft them. Press it for **All recipes**: what you can't make yet is dimmed. A **search** always looks through everything.",
             "It makes the steps in between too: a chest from logs, or a bucket from an iron block. The preview shows every step before you start.",
             "**When a Recipe Card is still better:** to choose exactly which recipe is used (cards always go first), for a **Stock Keeper**, and for speed. A Soul Assembler with Speed Upgrades is much faster."
           ],

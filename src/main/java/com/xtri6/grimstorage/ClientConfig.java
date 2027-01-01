@@ -52,6 +52,10 @@ public final class ClientConfig {
             .comment("Soul Terminal: items pinned to the top of the list (Alt-click an item to pin or unpin it).")
             .defineListAllowEmpty("pinnedItems", java.util.List.of(), () -> "minecraft:stone", o -> o instanceof String);
 
+    public static final ModConfigSpec.BooleanValue ONLY_CAN_MAKE = BUILDER
+            .comment("Soul Terminal: the Craftable tab lists only what you have (or can make) the ingredients for.")
+            .define("craftableOnlyCanMake", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private ClientConfig() {}
@@ -84,6 +88,17 @@ public final class ClientConfig {
         if (SPEC.isLoaded()) {
             PINNED.set(ids);
             PINNED.save();
+        }
+    }
+
+    public static boolean onlyCanMake() {
+        return !SPEC.isLoaded() || ONLY_CAN_MAKE.get();
+    }
+
+    public static void setOnlyCanMake(boolean on) {
+        if (SPEC.isLoaded()) {
+            ONLY_CAN_MAKE.set(on);
+            ONLY_CAN_MAKE.save();
         }
     }
 

@@ -2281,6 +2281,48 @@ public final class SystemCheck {
             info("choices that failed: {}", bad);
             return tried > 5_000 && failed == 0 && skipped == 0;
         }));
+        STEPS.add(new Step("craftable tab: what it says can be made matches what an order says, and stays quick", 0, () -> {
+            var all = com.xtri6.grimstorage.storage.TableRecipes.of(level);
+            StorageNetwork n = NetworkManager.get(level, EN);
+            boolean fine = true;
+            for (int fill : new int[] {0, 40, 3}) {
+                int types = 0;
+                List<ItemKey> put = new ArrayList<>();
+                for (Item i : BuiltInRegistries.ITEM) {
+                    if (fill > 0 && i != Items.AIR && ++types % fill == 0 && n.count(key(i)) == 0 && n.insert(key(i), 64, false) == 64) {
+                        put.add(key(i));
+                    }
+                }
+                long t = System.nanoTime();
+                java.util.Set<Item> can = n.canMake();
+                double first = (System.nanoTime() - t) / 1e6;
+                t = System.nanoTime();
+                n.canMake();
+                double again = (System.nanoTime() - t) / 1e6;
+                int lost = 0, short_ = 0;
+                for (ItemKey k : all.items()) {
+                    boolean ok = n.plan(k, 1).ok();
+                    lost += ok && !can.contains(k.item()) ? 1 : 0;
+                    short_ += !ok && can.contains(k.item()) ? 1 : 0;
+                }
+                info("can make: {} kinds stored, {} of {} items can be made, {} ms then {} ms; missed {}, short of amounts {}", put.size(), can.size(),
+                        all.items().size(), String.format("%.1f", first), String.format("%.3f", again), lost, short_);
+                fine &= lost == 0 && first < 100;
+                put.forEach(k -> n.extract(k, Long.MAX_VALUE, false));
+            }
+            // cards and machines, on the network that has them
+            java.util.Set<Item> can = net().canMake();
+            int lost = 0, machine = 0;
+            for (ItemKey k : net().craftables()) {
+                machine++;
+                lost += net().plan(k, 1).ok() && !can.contains(k.item()) ? 1 : 0;
+            }
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            TerminalMenu menu = new TerminalMenu(978, fp.getInventory(), () -> net(), p -> true);
+            boolean once = menu.canMake() != null && menu.canMake() == null;
+            info("can make: cards and machines {} items, missed {}; sent once={}", machine, lost, once);
+            return fine && lost == 0 && once;
+        }));
         STEPS.add(new Step("table recipes: planning every one of them stays quick, and the plans add up", 0, () -> {
             var all = com.xtri6.grimstorage.storage.TableRecipes.of(level);
             StorageNetwork n = NetworkManager.get(level, EN);

@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.4.0
+
+---
+
+### Added
+
+- The Craftable tab is split into sections that fold open and shut: tools, armor, food, building blocks, and one for each mod
+
+- Every section shows how many things you can make from it
+
+- A button to switch between Can make and All recipes. Can make lists only what you have the ingredients for, or can craft them
+
+---
+
+### Changed
+
+- Sections start closed, so the tab opens as a short list. Your pinned items stay open at the top
+
+- The Craft label on every icon is gone. In All recipes, things you can't make yet are dimmed
+
+- Searching opens every section and looks through all recipes
+
+- Fluids and chemicals count as ingredients too when it works out what you can make
+
+- The guide book explains the new layout
+
+---
+
 ## 2.3.0
 
 ---

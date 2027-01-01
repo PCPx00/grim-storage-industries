@@ -109,6 +109,23 @@ public class TerminalMenu extends GrimMenu {
 
     /** Client copy of the network's machines, filled by {@link Payloads.TerminalMachines}. */
     public List<Machine> clientMachines = List.of();
+    /** Client: items whose every ingredient is stored or can be made; null until the server said. */
+    @Nullable
+    public java.util.Set<net.minecraft.world.item.Item> clientCanMake;
+    @Nullable
+    private java.util.Set<net.minecraft.world.item.Item> sentCanMake;
+
+    /** Server: what can be made right now, or null if the client already knows. */
+    @Nullable
+    public java.util.Set<net.minecraft.world.item.Item> canMake() {
+        StorageNetwork net = net();
+        java.util.Set<net.minecraft.world.item.Item> now = net == null ? java.util.Set.of() : net.canMake();
+        if (now.equals(sentCanMake)) {
+            return null;
+        }
+        sentCanMake = now;
+        return now;
+    }
     /** Client copy of the running crafting jobs, filled by {@link Payloads.TerminalJobs}. */
     public List<Payloads.JobView> clientJobs = List.of();
     /** The last craft preview the server sent. */

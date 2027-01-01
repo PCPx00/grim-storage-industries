@@ -237,6 +237,15 @@ public final class TableRecipes {
         return out;
     }
 
+    /** Adds every item some recipe makes from what can be had. */
+    void addMakeable(Reach reach, Set<Item> out) {
+        for (int i = 0; i < reach.left.length; i++) {
+            if (reach.left[i] <= 0) {
+                out.add(tables.get(i).out.item());
+            }
+        }
+    }
+
     /** Recipes that take an item: first those whose other ingredients can be had, then others up to {@code max} in all. */
     List<Pattern> using(Item item, Reach reach, int max) {
         List<Pattern> out = new ArrayList<>();

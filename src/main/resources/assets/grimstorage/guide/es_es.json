@@ -405,6 +405,8 @@
           "text": [
             "El terminal lleva una mesa de trabajo dentro, así que tu red ya conoce **todas las recetas de la mesa de trabajo**. Sin tarjeta de receta ni ensamblador de almas.",
             "Abre la pestaña **Fabricable** y haz clic en un objeto para pedirlo. Lo que puedes hacer con lo que tienes sale **primero**. Elige **Mesa de trabajo** en la lista de máquinas para ver solo estas.",
+            "La pestaña de fabricables está dividida en **secciones**: herramientas, armadura, comida, bloques de construcción y una por cada mod. **Haz clic en un título** para abrirla o cerrarla. Lo fijado siempre va arriba.",
+            "El botón **Se puede hacer** de la derecha muestra solo aquello para lo que tienes los ingredientes o puedes fabricarlos. Púlsalo para ver **Todas**: lo que aún no puedes hacer sale atenuado. La **búsqueda** siempre mira en todo.",
             "También hace los pasos intermedios: un cofre a partir de troncos o un cubo a partir de un bloque de hierro. La vista previa muestra cada paso antes de empezar.",
             "**Cuándo conviene una tarjeta de receta:** para elegir exactamente qué receta se usa (las tarjetas van siempre primero), para un **guardián de existencias** y para ir más rápido. Un ensamblador de almas con mejoras de velocidad es mucho más rápido."
           ],

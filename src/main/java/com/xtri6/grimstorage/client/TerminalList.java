@@ -27,6 +27,8 @@ final class TerminalList {
     /** Item types in each tab, in tab order. */
     final int[] categoryCounts = new int[ItemCategories.Category.values().length];
     int storedTypes;
+    /** In the Craftable tab: what is missing an ingredient that can't be made either. */
+    java.util.Set<ItemKey> away = java.util.Set.of();
 
     /** Item order from the last refresh, kept while shift is held. */
     @Nullable
@@ -109,7 +111,7 @@ final class TerminalList {
         }
         ItemCategories.Category[] tabs = ItemCategories.Category.values();
         boolean craftTab = !all && category == ItemCategories.Category.CRAFTABLE;
-        com.xtri6.grimstorage.storage.TableRecipes.Reach reach = craftTab ? TableList.reach(menu) : null;
+        com.xtri6.grimstorage.storage.TableRecipes.Reach reach = craftTab ? menu.clientCanMake == null ? TableList.reach(menu) : null : null;
         java.util.Set<ItemKey> listed = craftTab ? new java.util.HashSet<>() : java.util.Set.of();
         int tableOnly = TableList.items().size();
         for (TerminalMenu.Entry sent : menu.clientEntries) {
@@ -136,8 +138,7 @@ final class TerminalList {
                 continue;
             }
             if (needle.isEmpty() || found(e.key(), info, q, needle, byMod)) {
-                rows.add(new Row(e, info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE), sent.craftable() || reach == null
-                        || reach.has(e.key().item()) ? 0 : 1));
+                rows.add(new Row(e, info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE), !craftTab || can(menu, reach, e.key(), sent.craftable()) ? 0 : 1));
             }
         }
         categoryCounts[ItemCategories.Category.CRAFTABLE.ordinal()] += tableOnly;
@@ -150,7 +151,7 @@ final class TerminalList {
                 Info info = infos.computeIfAbsent(k, key -> new Info(key.stack()));
                 if (needle.isEmpty() || found(k, info, q, needle, byMod)) {
                     rows.add(new Row(new TerminalMenu.Entry(k, 0, true, true), info, pins.isEmpty() ? 0 : pins.getOrDefault(info.id, Integer.MAX_VALUE),
-                            reach == null || reach.has(k.item()) ? 0 : 1));
+                            can(menu, reach, k, false) ? 0 : 1));
                 }
             }
         }
@@ -161,7 +162,16 @@ final class TerminalList {
             case 3 -> Comparator.<Row>comparingLong(r -> r.entry().added()).reversed().thenComparing(byName);
             default -> Comparator.<Row>comparingLong(r -> r.entry().count()).reversed().thenComparingInt(Row::away).thenComparing(byName);
         };
+        if (craftTab) {
+            cmp = Comparator.comparingInt(Row::away).thenComparing(cmp);
+        }
         rows.sort(Comparator.comparingInt(Row::pin).thenComparing(cmp));
+        away = new java.util.HashSet<>();
+        for (Row r : rows) {
+            if (r.away() > 0) {
+                away.add(r.entry().key());
+            }
+        }
         List<TerminalMenu.Entry> out = new ArrayList<>(rows.size());
         rows.forEach(r -> out.add(r.entry()));
         list(out, keepOrder);
@@ -198,6 +208,11 @@ final class TerminalList {
             bulk.sort(Comparator.comparing(e -> BulkRender.name(e.key()).getString()));
         }
         bulkView = bulk;
+    }
+
+    /** As the server worked it out; a guess from the crafting table's recipes until it has. */
+    private static boolean can(TerminalMenu menu, @Nullable com.xtri6.grimstorage.storage.TableRecipes.Reach reach, ItemKey key, boolean machine) {
+        return menu.clientCanMake != null ? menu.clientCanMake.contains(key.item()) : machine || reach == null || reach.has(key.item());
     }
 
     /** Takes the sorted items as the new list. */

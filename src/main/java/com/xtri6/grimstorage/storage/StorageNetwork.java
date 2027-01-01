@@ -330,6 +330,68 @@ public final class StorageNetwork {
         return reach;
     }
 
+    private Set<net.minecraft.world.item.Item> canMake = Set.of();
+    private long canMakeVersion = -1;
+    private long canMakeEpoch = -1;
+
+    /**
+     * Items the network can make right now: every ingredient of some recipe is stored or can be made in turn. It does
+     * not look at amounts; the order window does that.
+     */
+    public Set<net.minecraft.world.item.Item> canMake() {
+        long version = allContentVersion();
+        if (canMakeVersion == version && canMakeEpoch == builtEpoch) {
+            return canMake;
+        }
+        Set<net.minecraft.world.item.Item> out = new HashSet<>();
+        Set<net.minecraft.world.item.Item> had = new HashSet<>();
+        contents().keySet().forEach(k -> had.add(k.item()));
+        TableRecipes table = tableRecipes();
+        java.util.function.Predicate<net.minecraft.world.item.Item> has;
+        if (table != null) {
+            TableRecipes.Reach r = reach(table);
+            table.addMakeable(r, out);
+            has = r::has;
+        } else {
+            has = i -> had.contains(i) || out.contains(i);
+        }
+        Set<Pattern> waiting = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        recipes.items().values().forEach(waiting::addAll);
+        // one pass is enough with the crafting table's reach; without it, until nothing new turns up
+        boolean more = true;
+        while (more) {
+            more = waiting.removeIf(p -> {
+                if (!hasInputs(p, has)) {
+                    return false;
+                }
+                p.outputs().keySet().forEach(k -> out.add(k.item()));
+                return true;
+            }) && table == null;
+        }
+        canMake = out;
+        canMakeVersion = version;
+        canMakeEpoch = builtEpoch;
+        return out;
+    }
+
+    private boolean hasInputs(Pattern p, java.util.function.Predicate<net.minecraft.world.item.Item> has) {
+        for (ItemKey in : p.inputs().keySet()) {
+            if (!has.test(in.item()) && p.alternatives().getOrDefault(in, List.of()).stream().noneMatch(a -> has.test(a.item()))) {
+                return false;
+            }
+        }
+        for (BulkKey in : p.bulkInputs().keySet()) {
+            if (!hasBulk(in) && p.bulkAlternatives().getOrDefault(in, List.of()).stream().noneMatch(this::hasBulk)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean hasBulk(BulkKey key) {
+        return !patternsFor(key).isEmpty() || countBulk(key) > 0;
+    }
+
     /** Machine recipes that make this fluid or chemical. */
     public List<Pattern> patternsFor(BulkKey key) {
         return recipes.bulk().getOrDefault(key, List.of());
