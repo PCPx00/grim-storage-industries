@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2.1
+
+---
+
+### Fixes
+
+- Mekanism infusing only accepted one mod's dust, like Diamond Grit, and ignored the others, now any dust that works in the machine counts
+
+- Dusts from different mods can be mixed in one order
+
+- Enriched items, like Enriched Diamond, can be used for infusing too
+
+- Machine recipes that accept a lot of different items no longer ignore everything past the first 32
+
+- When nothing is stored, the missing list shows Mekanism's own dust instead of another mod's
+
+---
+
 ## 2.2.0
 Update your server and clients together.
 

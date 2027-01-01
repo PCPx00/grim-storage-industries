@@ -170,43 +170,91 @@ public final class MekanismRecipeReader {
         return conversions;
     }
 
+    /** Most runs put together so that an item worth a lot of chemical (an enriched one) is used up exactly. */
+    private static final int MAX_BATCH = 8;
+
     /**
      * The same recipe with its chemicals given as the items Mekanism turns into them (20 redstone infuse = 2 redstone
      * dust), so a Metallurgic Infuser can run from the dust in storage. The items go into the machine with the rest
-     * and Mekanism converts them itself. Null if none of its chemicals come from items.
+     * and Mekanism converts them itself. Every item worth the same is a choice of one recipe (any mod's diamond dust);
+     * items worth more get a recipe of their own, in batches that leave nothing over (1 enriched diamond for 4 alloys),
+     * because what is left in the machine would block the next recipe. Empty if none of its chemicals come from items.
      */
-    @Nullable
-    public static RecipeReader.Read withItems(RecipeReader.Read read, net.minecraft.world.level.Level level) {
-        if (read.bulk().isEmpty()) {
-            return null;
-        }
+    public static List<RecipeReader.Read> withItems(RecipeReader.Read read, net.minecraft.world.level.Level level) {
+        List<RecipeReader.Read> out = new java.util.ArrayList<>();
         Map<BulkKey, List<Conversion>> table = conversions(level);
         List<RecipeReader.Input> inputs = new java.util.ArrayList<>(read.inputs());
         Map<BulkKey, Long> left = new LinkedHashMap<>();
-        boolean any = false;
         for (Map.Entry<BulkKey, Long> e : read.bulk().entrySet()) {
-            Conversion best = null;
-            long bestCount = 0;
+            long need = e.getValue();
+            Map<Long, List<ItemKey>> byWorth = new java.util.TreeMap<>();
             for (Conversion c : table.getOrDefault(e.getKey(), List.of())) {
-                long count = (e.getValue() + c.amount() - 1) / c.amount();
-                long waste = count * c.amount() - e.getValue();
-                long bestWaste = best == null ? Long.MAX_VALUE : bestCount * best.amount() - e.getValue();
-                // least left over, then the smallest item (dust rather than a block)
-                if (best == null || waste < bestWaste || (waste == bestWaste && c.amount() < best.amount())) {
-                    best = c;
-                    bestCount = count;
+                byWorth.computeIfAbsent(c.amount(), a -> new java.util.ArrayList<>()).add(c.item());
+            }
+            // least left over, then the smallest item (dust rather than a block)
+            long worth = 0;
+            long waste = Long.MAX_VALUE;
+            for (long w : byWorth.keySet()) {
+                long over = (need + w - 1) / w * w - need;
+                if (over < waste) {
+                    worth = w;
+                    waste = over;
                 }
             }
-            ItemKey item = best == null ? null : best.item();
-            long already = item == null ? 0 : read.inputs().stream().filter(i -> i.options().contains(item)).mapToLong(RecipeReader.Input::count).sum();
-            if (best == null || bestCount + already > 64) {
-                left.put(e.getKey(), e.getValue());
+            RecipeReader.Input single = worth == 0 ? null : choice(read, byWorth.get(worth), (need + worth - 1) / worth, 1);
+            if (single == null) {
+                left.put(e.getKey(), need);
+            } else {
+                inputs.add(single);
+            }
+            if (read.bulk().size() > 1) {
                 continue;
             }
-            inputs.add(new RecipeReader.Input(List.of(best.item()), bestCount));
-            any = true;
+            for (Map.Entry<Long, List<ItemKey>> g : byWorth.entrySet()) {
+                long batch = g.getKey() / java.math.BigInteger.valueOf(need).gcd(java.math.BigInteger.valueOf(g.getKey())).longValue();
+                if (g.getKey() == worth && waste == 0 || batch > MAX_BATCH || read.outCount() * batch > 64
+                        || read.inputs().stream().anyMatch(in -> in.count() * batch > 64)) {
+                    continue;
+                }
+                RecipeReader.Input item = choice(read, g.getValue(), need * batch / g.getKey(), batch);
+                if (item == null) {
+                    continue;
+                }
+                List<RecipeReader.Input> all = new java.util.ArrayList<>();
+                read.inputs().forEach(in -> all.add(new RecipeReader.Input(in.options(), in.count() * batch)));
+                all.add(item);
+                Map<BulkKey, Long> made = new LinkedHashMap<>();
+                read.bulkOut().forEach((k, n) -> made.put(k, n * batch));
+                out.add(new RecipeReader.Read(all, read.output(), read.outCount() * batch, Map.of(), made, read.kept()));
+            }
         }
-        return any ? new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut(), read.kept()) : null;
+        if (inputs.size() > read.inputs().size()) {
+            out.add(0, new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut(), read.kept()));
+        }
+        return out;
+    }
+
+    /** {@code count} of any of these items next to the recipe's own, or null if that is too many for a machine. */
+    @Nullable
+    private static RecipeReader.Input choice(RecipeReader.Read read, List<ItemKey> items, long count, long batch) {
+        // an item the recipe already takes only if there is nothing else
+        List<ItemKey> options = new java.util.ArrayList<>(items.stream().distinct()
+                .filter(k -> read.inputs().stream().noneMatch(in -> in.options().contains(k))).toList());
+        long already = 0;
+        if (options.isEmpty()) {
+            options.add(items.get(0));
+            already = read.inputs().stream().filter(in -> in.options().contains(items.get(0))).mapToLong(RecipeReader.Input::count).sum() * batch;
+        }
+        if (count + already > 64) {
+            return null;
+        }
+        // the first one is what shows as missing when there is none: the game's own or Mekanism's, not some add-on's
+        options.sort(java.util.Comparator.comparingInt(k -> switch (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(k.item()).getNamespace()) {
+            case "minecraft" -> 0;
+            case "mekanism" -> 1;
+            default -> 2;
+        }));
+        return new RecipeReader.Input(List.copyOf(options), count);
     }
 
     /** A recipe whose results are all fluids or chemicals. */

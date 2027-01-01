@@ -3023,6 +3023,61 @@ public final class SystemCheck {
                 }
                 return made >= 2 && dust == circuits[1] - 4 && n.jobs().isEmpty();
             }));
+            // {name, dusts to put in, how many alloys to order}: each has to come out whatever the diamond comes from
+            record Infusing(String name, int alloys, Map<ItemKey, Integer> diamond) {}
+            ItemKey mekDust = modItem("mekanism", "dust_diamond");
+            ItemKey grit = modItem("createaddition", "diamond_grit");
+            ItemKey enriched = modItem("mekanism", "enriched_diamond");
+            for (Infusing c : List.of(new Infusing("Mekanism's diamond dust", 2, Map.of(mekDust, 4)), new Infusing("Create's diamond grit", 2, Map.of(grit, 4)),
+                    new Infusing("some of both dusts", 4, Map.of(mekDust, 4, grit, 4)), new Infusing("one Enriched Diamond", 4, Map.of(enriched, 1)))) {
+                long[] before = {-1};
+                STEPS.add(new Step("Metallurgic Infuser: Reinforced Alloys from " + c.name(), 1600, () -> {
+                    StorageNetwork n = chainNet();
+                    ItemKey reinforced = modItem("mekanism", "alloy_reinforced");
+                    ItemKey infused = modItem("mekanism", "alloy_infused");
+                    if (before[0] < 0) {
+                        n.insert(infused, c.alloys(), false);
+                        CraftingPlanner.Plan none = n.plan(reinforced, c.alloys());
+                        c.diamond().forEach((k, a) -> n.insert(k, a, false));
+                        before[0] = n.count(reinforced);
+                        CraftingPlanner.Plan p = n.request(reinforced, c.alloys(), "test");
+                        info("from {}: without any missing={} {}; plan ok={} missing={} steps={}", c.name(), none.missing(), none.missingBulk(), p.ok(),
+                                p.missing(), p.steps().stream().map(st -> st.times() + "x" + st.pattern().inputs() + "+" + st.pattern().bulkInputs()).toList());
+                        if (none.ok() || !p.ok()) {
+                            before[0] = Long.MAX_VALUE;
+                        }
+                        return false;
+                    }
+                    long made = n.count(reinforced) - before[0];
+                    long left = c.diamond().keySet().stream().mapToLong(n::count).sum() + n.count(infused);
+                    if (stepTicks % 400 == 399 || made >= c.alloys()) {
+                        info("from {}: made {} left over {} jobs={}", c.name(), made, left, n.jobs().isEmpty() ? "none" : n.jobs().get(0).status().getString());
+                    }
+                    return made == c.alloys() && left == 0 && n.jobs().isEmpty();
+                }));
+            }
+            STEPS.add(new Step("a job saved by 2.2.0 with diamond grit still finds the infusing recipe", 0, () -> {
+                StorageNetwork n = chainNet();
+                Map<ItemKey, Long> in = new java.util.LinkedHashMap<>();
+                in.put(modItem("mekanism", "alloy_infused"), 1L);
+                in.put(grit, 2L);
+                try {
+                    var reinforced = modItem("mekanism", "alloy_reinforced");
+                    var old = com.xtri6.grimstorage.storage.Pattern.learned(in, reinforced, 1, n.patternsFor(reinforced).get(0).processor());
+                    Class<?> ref = Class.forName("com.xtri6.grimstorage.storage.PatternRef");
+                    var save = ref.getDeclaredMethod("save", com.xtri6.grimstorage.storage.Pattern.class, net.minecraft.core.HolderLookup.Provider.class);
+                    var find = ref.getDeclaredMethod("find", StorageNetwork.class, net.minecraft.nbt.CompoundTag.class);
+                    save.setAccessible(true);
+                    find.setAccessible(true);
+                    var back = (com.xtri6.grimstorage.storage.Pattern) find.invoke(null, n, save.invoke(null, old, level.registryAccess()));
+                    info("recipes for a Reinforced Alloy: {}; saved job found {}", n.patternsFor(reinforced).stream().map(p -> p.inputs() + "+" + p.bulkInputs() + " -> "
+                            + p.outputs() + " or " + p.alternatives()).toList(), back == null ? null : back.inputs());
+                    return back != null && back.inputs().equals(in) && !back.machines().isEmpty();
+                } catch (ReflectiveOperationException e) {
+                    info("{}", e.toString());
+                    return false;
+                }
+            }));
             STEPS.add(new Step("missing hints: same item with other data, and another mod's look-alike", 0, () -> {
                 StorageNetwork n = chainNet();
                 ItemStack named = new ItemStack(Items.FLINT, 3);

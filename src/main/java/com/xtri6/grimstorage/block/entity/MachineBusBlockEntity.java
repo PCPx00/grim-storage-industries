@@ -839,12 +839,9 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                 if (first == null) {
                     continue;
                 }
-                List<com.xtri6.grimstorage.storage.RecipeReader.Read> reads = new ArrayList<>(2);
+                List<com.xtri6.grimstorage.storage.RecipeReader.Read> reads = new ArrayList<>(3);
                 if (MEKANISM) {
-                    com.xtri6.grimstorage.storage.RecipeReader.Read items = com.xtri6.grimstorage.compat.MekanismRecipeReader.withItems(first, level);
-                    if (items != null) {
-                        reads.add(items);
-                    }
+                    reads.addAll(com.xtri6.grimstorage.compat.MekanismRecipeReader.withItems(first, level));
                 }
                 reads.add(first);
                 for (com.xtri6.grimstorage.storage.RecipeReader.Read read : reads) {

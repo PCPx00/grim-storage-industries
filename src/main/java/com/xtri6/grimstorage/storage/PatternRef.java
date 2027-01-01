@@ -83,6 +83,48 @@ final class PatternRef {
                 return swaps.isEmpty() ? p : p.substitute(swaps, network.server().overworld());
             }
         }
+        return kind.equals(Pattern.Kind.PROCESSING.name()) ? findByChoice(candidates, tag, in, out, bulkIn, bulkOut, registries) : null;
+    }
+
+    /**
+     * A machine recipe whose ingredient is now listed under another of its choices (a mod was added, or this mod was
+     * updated): the job goes on with the items it was planned with.
+     */
+    @Nullable
+    private static Pattern findByChoice(List<Pattern> candidates, CompoundTag tag, Map<ItemKey, Long> in, Map<ItemKey, Long> out,
+                                        Map<BulkKey, Long> bulkIn, Map<BulkKey, Long> bulkOut, HolderLookup.Provider registries) {
+        Map<ItemKey, Long> planned = new LinkedHashMap<>(in);
+        for (Tag t : tag.getList("swaps", Tag.TAG_COMPOUND)) {
+            ItemKey from = key(((CompoundTag) t).getCompound("from"), registries);
+            ItemKey to = key(((CompoundTag) t).getCompound("to"), registries);
+            Long n = from == null ? null : planned.remove(from);
+            if (to == null || n == null) {
+                return null;
+            }
+            planned.merge(to, n, Long::sum);
+        }
+        for (Pattern p : candidates) {
+            if (p.kind() != Pattern.Kind.PROCESSING || p.inputs().size() != planned.size() || !p.outputs().equals(out)
+                    || !p.bulkInputs().equals(bulkIn) || !p.bulkOutputs().equals(bulkOut)) {
+                continue;
+            }
+            Map<ItemKey, Long> rest = new LinkedHashMap<>(planned);
+            Map<ItemKey, ItemKey> swaps = new LinkedHashMap<>();
+            p.inputs().forEach((k, n) -> {
+                if (rest.remove(k, n)) {
+                    return;
+                }
+                for (ItemKey a : p.alternatives().getOrDefault(k, List.of())) {
+                    if (rest.remove(a, n)) {
+                        swaps.put(k, a);
+                        return;
+                    }
+                }
+            });
+            if (rest.isEmpty()) {
+                return swaps.isEmpty() ? p : p.substitute(swaps, null);
+            }
+        }
         return null;
     }
 

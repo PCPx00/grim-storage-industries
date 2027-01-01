@@ -128,6 +128,8 @@ public final class Pattern {
 
     /** Most stand-ins kept for one ingredient. */
     private static final int MAX_ALTERNATIVES = 32;
+    /** The same for recipes learned from machines: nobody picked those items, so none that fits may be left out. */
+    private static final int MAX_LEARNED_ALTERNATIVES = 512;
 
     /** For each card item, the other items the recipe's ingredient in that spot takes. */
     private static Map<ItemKey, List<ItemKey>> craftingAlternatives(CraftingRecipe recipe, java.util.Set<ItemKey> inputs, int max) {
@@ -299,9 +301,9 @@ public final class Pattern {
     public Pattern withAlternatives(Map<ItemKey, List<ItemKey>> alts) {
         Map<ItemKey, List<ItemKey>> clean = new LinkedHashMap<>();
         alts.forEach((k, list) -> {
-            List<ItemKey> l = new ArrayList<>();
+            java.util.Set<ItemKey> l = new java.util.LinkedHashSet<>();
             for (ItemKey a : list) {
-                if (a != null && !a.equals(k) && !outputs.containsKey(a) && !l.contains(a) && l.size() < MAX_ALTERNATIVES) {
+                if (a != null && !a.equals(k) && !outputs.containsKey(a) && l.size() < MAX_LEARNED_ALTERNATIVES) {
                     l.add(a);
                 }
             }
