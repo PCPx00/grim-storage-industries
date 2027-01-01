@@ -986,9 +986,11 @@ public final class BusLogic implements PipePort {
             }
             if (moves(BulkKind.EXPERIENCE)) {
                 long points = net.countBulk(Experience.KEY);
-                List<Fluid> xp = Experience.xpFluids();
-                if (points > 0 && !xp.isEmpty()) {
-                    out.add(new FluidStack(xp.get(0), (int) Math.min(Integer.MAX_VALUE, points * Experience.MB_PER_POINT)));
+                if (points > 0) {
+                    // as every mod's liquid XP, so a pipe finds the one it is looking for
+                    for (Fluid f : Experience.xpFluids()) {
+                        out.add(new FluidStack(f, (int) Math.min(Integer.MAX_VALUE, points * Experience.MB_PER_POINT)));
+                    }
                 }
             }
             return out;

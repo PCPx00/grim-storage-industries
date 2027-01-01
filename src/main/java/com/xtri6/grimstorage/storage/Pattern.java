@@ -51,6 +51,9 @@ public final class Pattern {
     @Nullable
     private Pattern base;
     private Map<ItemKey, ItemKey> swaps = Map.of();
+    /** The same for fluids and chemicals ("any ethanol"). */
+    private Map<BulkKey, List<BulkKey>> bulkAlternatives = Map.of();
+    private Map<BulkKey, BulkKey> bulkSwaps = Map.of();
 
     private Pattern(Kind kind, Map<ItemKey, Long> inputs, Map<ItemKey, Long> outputs, List<ItemStack> grid,
                     @Nullable RecipeHolder<CraftingRecipe> recipe, @Nullable MachineLink processor, boolean learned) {
@@ -95,7 +98,7 @@ public final class Pattern {
         Map<ItemKey, Long> outs = new LinkedHashMap<>();
         outs.put(out, (long) result.getCount());
         Pattern p = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), found.get(), null, false);
-        p.alternatives = craftingAlternatives(found.get().value(), in.keySet(), MAX_ALTERNATIVES);
+        p.alternatives = craftingAlternatives(found.get().value(), in.keySet());
         return p;
     }
 
@@ -112,7 +115,7 @@ public final class Pattern {
         outs.put(ItemKey.of(result), (long) result.getCount());
         Pattern p = new Pattern(Kind.CRAFTING, in, outs, grid, recipe, null, true);
         // nobody picked the items, so any of them has to do ("any planks" in a big pack is a long list)
-        p.alternatives = craftingAlternatives(recipe.value(), in.keySet(), 512);
+        p.alternatives = craftingAlternatives(recipe.value(), in.keySet());
         return p;
     }
 
@@ -127,12 +130,10 @@ public final class Pattern {
     }
 
     /** Most stand-ins kept for one ingredient. */
-    private static final int MAX_ALTERNATIVES = 32;
-    /** The same for recipes learned from machines: nobody picked those items, so none that fits may be left out. */
-    private static final int MAX_LEARNED_ALTERNATIVES = 512;
+    private static final int MAX_ALTERNATIVES = 2048;
 
     /** For each card item, the other items the recipe's ingredient in that spot takes. */
-    private static Map<ItemKey, List<ItemKey>> craftingAlternatives(CraftingRecipe recipe, java.util.Set<ItemKey> inputs, int max) {
+    private static Map<ItemKey, List<ItemKey>> craftingAlternatives(CraftingRecipe recipe, java.util.Set<ItemKey> inputs) {
         Map<ItemKey, List<ItemKey>> out = new LinkedHashMap<>();
         for (ItemKey k : inputs) {
             for (net.minecraft.world.item.crafting.Ingredient ing : recipe.getIngredients()) {
@@ -143,7 +144,7 @@ public final class Pattern {
                 for (ItemStack s : ing.getItems()) {
                     ItemKey a = ItemKey.of(s);
                     if (a != null && !a.equals(k) && alts.add(a)) {
-                        if (alts.size() >= max) {
+                        if (alts.size() >= MAX_ALTERNATIVES) {
                             break;
                         }
                     }
@@ -225,7 +226,7 @@ public final class Pattern {
             Map<ItemKey, Long> outs = new LinkedHashMap<>();
             outs.put(base.primary(), (long) result.getCount());
             Pattern v = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), base.recipe, null, false);
-            v.alternatives = craftingAlternatives(recipe, in.keySet(), MAX_ALTERNATIVES);
+            v.alternatives = craftingAlternatives(recipe, in.keySet());
             out.add(v);
             if (out.size() >= MAX_VARIANTS) {
                 break;
@@ -303,7 +304,7 @@ public final class Pattern {
         alts.forEach((k, list) -> {
             java.util.Set<ItemKey> l = new java.util.LinkedHashSet<>();
             for (ItemKey a : list) {
-                if (a != null && !a.equals(k) && !outputs.containsKey(a) && l.size() < MAX_LEARNED_ALTERNATIVES) {
+                if (a != null && !a.equals(k) && !outputs.containsKey(a) && l.size() < MAX_ALTERNATIVES) {
                     l.add(a);
                 }
             }
@@ -317,6 +318,33 @@ public final class Pattern {
 
     public Map<ItemKey, List<ItemKey>> alternatives() {
         return alternatives;
+    }
+
+    /** Sets the other fluids or chemicals that do as well for each one it takes. */
+    public Pattern withBulkAlternatives(Map<BulkKey, List<BulkKey>> alts) {
+        Map<BulkKey, List<BulkKey>> clean = new LinkedHashMap<>();
+        alts.forEach((k, list) -> {
+            List<BulkKey> l = list.stream().filter(a -> !a.equals(k) && !bulkOutputs.containsKey(a) && !bulkInputs.containsKey(a)).toList();
+            if (!l.isEmpty() && bulkInputs.containsKey(k)) {
+                clean.put(k, l);
+            }
+        });
+        bulkAlternatives = clean.isEmpty() ? Map.of() : clean;
+        return this;
+    }
+
+    public Map<BulkKey, List<BulkKey>> bulkAlternatives() {
+        return bulkAlternatives;
+    }
+
+    /** Fluids and chemicals swapped for alternatives: original to used. */
+    public Map<BulkKey, BulkKey> bulkSwaps() {
+        return bulkSwaps;
+    }
+
+    /** What two machines have to agree on to share a recipe: the recipe, and everything each of them takes for it. */
+    Object shareId() {
+        return List.of(recipeId(), alternatives, bulkAlternatives);
     }
 
     /** The pattern this one was made from by swapping inputs (itself if it wasn't). */
@@ -335,6 +363,11 @@ public final class Pattern {
      */
     @Nullable
     public Pattern substitute(Map<ItemKey, ItemKey> swap, @Nullable Level level) {
+        return substitute(swap, Map.of(), level);
+    }
+
+    @Nullable
+    public Pattern substitute(Map<ItemKey, ItemKey> swap, Map<BulkKey, BulkKey> bulkSwap, @Nullable Level level) {
         Pattern root = root();
         Map<ItemKey, ItemKey> all = new LinkedHashMap<>(swaps);
         all.putAll(swap);
@@ -357,7 +390,12 @@ public final class Pattern {
             grid = List.copyOf(g);
         }
         Pattern p = new Pattern(kind, in, new LinkedHashMap<>(root.outputs), grid, root.recipe, null, root.learned);
-        p.bulkInputs = root.bulkInputs;
+        Map<BulkKey, BulkKey> allBulk = new LinkedHashMap<>(bulkSwaps);
+        allBulk.putAll(bulkSwap);
+        Map<BulkKey, Long> bulkIn = new LinkedHashMap<>();
+        root.bulkInputs.forEach((k, c) -> bulkIn.merge(allBulk.getOrDefault(k, k), c, Long::sum));
+        p.bulkInputs = bulkIn.isEmpty() ? Map.of() : Collections.unmodifiableMap(bulkIn);
+        p.bulkSwaps = Collections.unmodifiableMap(allBulk);
         p.bulkOutputs = root.bulkOutputs;
         p.base = root;
         p.swaps = Collections.unmodifiableMap(all);

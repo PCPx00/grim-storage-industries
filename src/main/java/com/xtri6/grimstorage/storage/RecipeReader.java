@@ -36,7 +36,11 @@ public final class RecipeReader {
      * used up (an AE2 press, a mold): the player puts it there.
      */
     public record Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut,
-                       List<Input> kept) {
+                       List<Input> kept, Map<BulkKey, List<BulkKey>> bulkChoices) {
+        public Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut, List<Input> kept) {
+            this(inputs, output, outCount, bulk, bulkOut, kept, bulk instanceof Needs n ? n.choices : Map.of());
+        }
+
         public Read(List<Input> inputs, @Nullable ItemKey output, long outCount, Map<BulkKey, Long> bulk, Map<BulkKey, Long> bulkOut) {
             this(inputs, output, outCount, bulk, bulkOut, List.of());
         }
@@ -63,6 +67,53 @@ public final class RecipeReader {
     private static final boolean MEKANISM = ModList.get() != null && ModList.get().isLoaded("mekanism");
 
     private RecipeReader() {}
+
+    /**
+     * The fluids and chemicals a recipe takes while it is being read: amounts, and for each the others that do just as
+     * well ("any ethanol": every mod's). Never only the first one, or the network would ignore what it has.
+     */
+    public static final class Needs extends LinkedHashMap<BulkKey, Long> {
+        private static final long serialVersionUID = 1L;
+        private final transient Map<BulkKey, List<BulkKey>> choices = new LinkedHashMap<>();
+
+        /** Adds one ingredient: {@code amount} of any of {@code options}. False if there are none. */
+        public boolean add(List<BulkKey> options, long amount) {
+            if (options.isEmpty()) {
+                return false;
+            }
+            BulkKey first = options.get(0);
+            List<BulkKey> others = options.stream().distinct().filter(k -> !k.equals(first)).toList();
+            if (containsKey(first)) {
+                // the same fluid twice: only what does for both
+                List<BulkKey> before = choices.getOrDefault(first, List.of());
+                others = others.stream().filter(before::contains).toList();
+            }
+            merge(first, Math.max(1, amount), Long::sum);
+            if (others.isEmpty()) {
+                choices.remove(first);
+            } else {
+                choices.put(first, others);
+            }
+            return true;
+        }
+    }
+
+    /** Every fluid in the list, without the flowing forms a tag also holds (nothing stores those). */
+    public static List<BulkKey> fluids(Collection<net.neoforged.neoforge.fluids.FluidStack> stacks) {
+        List<BulkKey> all = new ArrayList<>();
+        List<BulkKey> still = new ArrayList<>();
+        for (net.neoforged.neoforge.fluids.FluidStack f : stacks) {
+            BulkKey k = BulkKey.fluid(f);
+            if (k == null || all.contains(k)) {
+                continue;
+            }
+            all.add(k);
+            if (f.getFluid().isSource(f.getFluid().defaultFluidState()) || !(f.getFluid() instanceof net.minecraft.world.level.material.FlowingFluid)) {
+                still.add(k);
+            }
+        }
+        return still.isEmpty() ? all : still;
+    }
 
     /** What each recipe came to, by the recipe itself (a reload makes new ones). Many machines of a kind share these. */
     private static final Map<Recipe<?>, java.util.Optional<Read>> KNOWN = new com.google.common.collect.MapMaker().weakKeys().makeMap();
@@ -93,7 +144,7 @@ public final class RecipeReader {
                 // items that go on pedestals around the machine (Ars Nouveau): the network can't place those
                 return null;
             }
-            Map<BulkKey, Long> bulk = new LinkedHashMap<>();
+            Needs bulk = new Needs();
             if (!fluidInputs(recipe, bulk)) {
                 return null;
             }
@@ -225,7 +276,7 @@ public final class RecipeReader {
      * Adds the fluids the recipe takes to {@code out}. Returns false if it also takes something the network can't
      * feed a machine (a chemical or gas outside Mekanism's API, say), so the recipe is left out.
      */
-    private static boolean fluidInputs(Recipe<?> recipe, Map<BulkKey, Long> out) {
+    private static boolean fluidInputs(Recipe<?> recipe, Needs out) {
         for (Method m : recipe.getClass().getMethods()) {
             if (m.getParameterCount() != 0 || Modifier.isStatic(m.getModifiers())) {
                 continue;
@@ -264,27 +315,14 @@ public final class RecipeReader {
     }
 
     /** One fluid ingredient (sized ingredient, plain ingredient or stack) into {@code out}; false if it isn't one. */
-    private static boolean fluid(Object o, Map<BulkKey, Long> out) {
-        net.neoforged.neoforge.fluids.FluidStack stack = null;
-        long amount = 1000;
+    private static boolean fluid(Object o, Needs out) {
         if (o instanceof net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient sized) {
-            net.neoforged.neoforge.fluids.FluidStack[] all = sized.getFluids();
-            stack = all.length == 0 ? null : all[0];
-            amount = sized.amount();
-        } else if (o instanceof net.neoforged.neoforge.fluids.crafting.FluidIngredient ing) {
-            net.neoforged.neoforge.fluids.FluidStack[] all = ing.getStacks();
-            stack = all.length == 0 ? null : all[0];
-        } else if (o instanceof net.neoforged.neoforge.fluids.FluidStack fs) {
-            stack = fs;
-            amount = fs.getAmount();
-        } else {
-            return false;
+            return out.add(fluids(List.of(sized.getFluids())), sized.amount());
         }
-        if (stack == null || stack.isEmpty()) {
-            return false;
+        if (o instanceof net.neoforged.neoforge.fluids.crafting.FluidIngredient ing) {
+            return out.add(fluids(List.of(ing.getStacks())), 1000);
         }
-        out.merge(BulkKey.fluid(stack), Math.max(1, amount), Long::sum);
-        return true;
+        return o instanceof net.neoforged.neoforge.fluids.FluidStack fs && out.add(fluids(List.of(fs)), fs.getAmount());
     }
 
     /** A recipe that costs Source (Ars Nouveau's Imbuement Chamber): the Machine Bus feeds it from Source cells. */

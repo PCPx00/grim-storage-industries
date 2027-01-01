@@ -130,7 +130,22 @@ public final class ItemUses {
     private static Pattern with(StorageNetwork net, Pattern p, ItemKey key) {
         boolean direct = p.inputs().containsKey(key);
         Map<ItemKey, ItemKey> swaps = new LinkedHashMap<>();
+        Map<ItemKey, ItemKey> fit = null;
+        long free = free(net, key);
         for (ItemKey in : p.inputs().keySet()) {
+            // the item in each place it fits, until storage covers the rest
+            if (fit == null && (in.equals(key) || p.alternatives().getOrDefault(in, List.of()).contains(key)) && free >= p.inputs().get(in)) {
+                fit = Choices.fit(p, Map.of(in, key), k -> k.equals(key) ? free : net.count(k));
+            }
+        }
+        if (fit != null) {
+            fit.forEach((in, used) -> {
+                if (!in.equals(used)) {
+                    swaps.put(in, used);
+                }
+            });
+        }
+        for (ItemKey in : fit != null ? java.util.Set.<ItemKey>of() : p.inputs().keySet()) {
             List<ItemKey> alts = p.alternatives().getOrDefault(in, List.of());
             if (in.equals(key) || alts.isEmpty()) {
                 continue;
@@ -148,15 +163,39 @@ public final class ItemUses {
                     most = n;
                 }
             }
+            if (most <= 0 && net.patternsFor(in).isEmpty()) {
+                // none stored: one the network can make
+                for (ItemKey a : alts) {
+                    if (!a.equals(key) && !net.patternsFor(a).isEmpty()) {
+                        best = a;
+                        break;
+                    }
+                }
+            }
             if (!best.equals(in)) {
                 swaps.put(in, best);
             }
         }
-        if (swaps.isEmpty()) {
+        Map<BulkKey, BulkKey> bulkSwaps = new LinkedHashMap<>();
+        p.bulkAlternatives().forEach((in, alts) -> {
+            BulkKey best = in;
+            long most = net.countBulk(in);
+            for (BulkKey a : alts) {
+                long n = net.countBulk(a);
+                if (n > most || most <= 0 && net.patternsFor(best).isEmpty() && !net.patternsFor(a).isEmpty()) {
+                    best = a;
+                    most = n;
+                }
+            }
+            if (!best.equals(in)) {
+                bulkSwaps.put(in, best);
+            }
+        });
+        if (swaps.isEmpty() && bulkSwaps.isEmpty()) {
             return p;
         }
         Level level = net.server() == null ? null : net.server().overworld();
-        return p.substitute(swaps, level);
+        return p.substitute(swaps, bulkSwaps, level);
     }
 
     private static long stocked(StorageNetwork net, Pattern p, ItemKey key, long free) {

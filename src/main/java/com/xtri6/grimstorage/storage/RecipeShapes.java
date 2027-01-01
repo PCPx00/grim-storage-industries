@@ -109,7 +109,7 @@ final class RecipeShapes {
     private static final class Sum {
         final List<RecipeReader.Input> items = new ArrayList<>();
         final List<RecipeReader.Input> kept = new ArrayList<>();
-        final Map<BulkKey, Long> bulk = new LinkedHashMap<>();
+        final RecipeReader.Needs bulk = new RecipeReader.Needs();
         final Map<ItemKey, Long> made = new LinkedHashMap<>();
         final Map<BulkKey, Long> madeBulk = new LinkedHashMap<>();
         /** Something in it couldn't be understood, so the recipe is left out rather than sent half complete. */
@@ -194,11 +194,11 @@ final class RecipeShapes {
         } else if (v instanceof Item i) {
             sum.item(RecipeReader.input(List.of(new ItemStack(i))), keep);
         } else if (v instanceof FluidStack f) {
-            fluid(f, f.getAmount(), sum);
+            fluid(List.of(f), f.getAmount(), sum);
         } else if (v instanceof SizedFluidIngredient s) {
-            fluid(first(s.getFluids()), s.amount(), sum);
+            fluid(List.of(s.getFluids()), s.amount(), sum);
         } else if (v instanceof FluidIngredient f) {
-            fluid(first(f.getStacks()), count, sum);
+            fluid(List.of(f.getStacks()), count, sum);
         } else {
             wrapped(v, keep, sum);
         }
@@ -221,15 +221,13 @@ final class RecipeShapes {
                 List<ItemStack> stacks = new ArrayList<>();
                 reps.forEach(o -> stacks.add((ItemStack) o));
                 sum.item(RecipeReader.input(stacks), stays);
-            } else if (reps.get(0) instanceof FluidStack f) {
-                fluid(f, n, sum);
+            } else if (reps.get(0) instanceof FluidStack) {
+                List<FluidStack> stacks = new ArrayList<>();
+                reps.forEach(o -> stacks.add((FluidStack) o));
+                fluid(stacks, n, sum);
             } else {
-                BulkKey chem = MekanismRecipeReader.chemical(reps.get(0));
-                if (chem == null) {
-                    sum.broken = true;
-                } else {
-                    sum.bulk.merge(chem, n, Long::sum);
-                }
+                List<BulkKey> chems = reps.stream().map(MekanismRecipeReader::chemical).filter(java.util.Objects::nonNull).toList();
+                sum.broken |= !sum.bulk.add(chems, n);
             }
             return;
         }
@@ -238,8 +236,7 @@ final class RecipeShapes {
             if (amount instanceof Number a && a.longValue() <= 0) {
                 return;
             }
-            FluidStack f = fluids.isEmpty() ? FluidStack.EMPTY : anyFluid(fluids.get(0));
-            fluid(f, n, sum);
+            fluid(fluids.stream().map(RecipeShapes::anyFluid).toList(), n, sum);
             return;
         }
         Object inner = firstOf(v, "getBaseIngredient", "ingredient", "getIngredient", "fluid");
@@ -250,16 +247,9 @@ final class RecipeShapes {
         }
     }
 
-    private static void fluid(FluidStack f, long amount, Sum sum) {
-        if (f.isEmpty()) {
-            sum.broken = true;
-        } else {
-            sum.bulk.merge(BulkKey.fluid(f), Math.max(1, amount), Long::sum);
-        }
-    }
-
-    private static FluidStack first(FluidStack[] all) {
-        return all.length == 0 ? FluidStack.EMPTY : all[0];
+    /** Any of these fluids. */
+    private static void fluid(List<FluidStack> any, long amount, Sum sum) {
+        sum.broken |= !sum.bulk.add(RecipeReader.fluids(any), amount);
     }
 
     // ------------------------------------------------------------------ what comes out

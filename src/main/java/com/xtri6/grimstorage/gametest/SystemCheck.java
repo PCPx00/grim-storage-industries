@@ -2008,6 +2008,140 @@ public final class SystemCheck {
                 return n.count(key(Items.CHERRY_PLANKS)) == 20 && n.count(key(Items.CHERRY_LOG)) == 0;
             }
         }));
+        STEPS.add(new Step("choices: every item, fluid and chemical every mod's machine recipes accept can be used", 0, () -> {
+            StorageNetwork n = NetworkManager.get(level, EN);
+            DriveBlockEntity d = (DriveBlockEntity) level.getBlockEntity(EN.west());
+            d.cells().setStackInSlot(2, new ItemStack(Registration.BULK_CELLS.get(BulkKind.FLUID).get(CellTier.NETHERITE).get()));
+            d.cells().setStackInSlot(3, new ItemStack(Registration.BULK_CELLS.get(BulkKind.CHEMICAL).get(CellTier.NETHERITE).get()));
+            d.cells().setStackInSlot(4, new ItemStack(Registration.BULK_CELLS.get(BulkKind.SOURCE).get(CellTier.NETHERITE).get()));
+            Map<ItemKey, List<com.xtri6.grimstorage.storage.Pattern>> items;
+            Map<BulkKey, List<com.xtri6.grimstorage.storage.Pattern>> bulk;
+            try {
+                var fr = StorageNetwork.class.getDeclaredField("recipes");
+                fr.setAccessible(true);
+                Object recipes = fr.get(n);
+                var fi = recipes.getClass().getDeclaredField("items");
+                var fb = recipes.getClass().getDeclaredField("bulk");
+                fi.setAccessible(true);
+                fb.setAccessible(true);
+                items = new java.util.HashMap<>();
+                bulk = new java.util.HashMap<>();
+                fi.set(recipes, items);
+                fb.set(recipes, bulk);
+            } catch (ReflectiveOperationException e) {
+                info("{}", e.toString());
+                return false;
+            }
+            int recipes = 0, tried = 0, failed = 0, fluidChoices = 0, mostItems = 0, skipped = 0;
+            long biggest = 0;
+            Map<String, Integer> withFluids = new java.util.TreeMap<>();
+            List<String> bad = new ArrayList<>();
+            for (var type : BuiltInRegistries.RECIPE_TYPE) {
+                if (type == net.minecraft.world.item.crafting.RecipeType.CRAFTING) {
+                    continue;
+                }
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                List<net.minecraft.world.item.crafting.RecipeHolder<?>> all = (List) level.getRecipeManager()
+                        .getAllRecipesFor((net.minecraft.world.item.crafting.RecipeType) type);
+                biggest = Math.max(biggest, all.size());
+                for (var holder : all) {
+                    var first = com.xtri6.grimstorage.storage.RecipeReader.read(holder.value(), level.registryAccess());
+                    if (first == null || !first.usable()) {
+                        continue;
+                    }
+                    List<com.xtri6.grimstorage.storage.RecipeReader.Read> reads = new ArrayList<>(List.of(first));
+                    if (net.neoforged.fml.ModList.get().isLoaded("mekanism")) {
+                        reads.addAll(com.xtri6.grimstorage.compat.MekanismRecipeReader.withItems(first, level));
+                    }
+                    for (var read : reads) {
+                        var p = com.xtri6.grimstorage.block.entity.MachineBusBlockEntity.pattern(read, null);
+                        if (p == null) {
+                            continue;
+                        }
+                        recipes++;
+                        if (!p.bulkAlternatives().isEmpty()) {
+                            fluidChoices++;
+                            withFluids.merge(String.valueOf(BuiltInRegistries.RECIPE_TYPE.getKey(type)), 1, Integer::sum);
+                        }
+                        items.clear();
+                        bulk.clear();
+                        if (p.primaryKey() instanceof ItemKey k) {
+                            items.put(k, List.of(p));
+                        } else {
+                            bulk.put((BulkKey) p.primaryKey(), List.of(p));
+                        }
+                        // the ingredient being varied, and each thing that can stand in it
+                        record Try(ItemKey in, ItemKey as, BulkKey bulkIn, BulkKey bulkAs) {}
+                        List<Try> tries = new ArrayList<>();
+                        for (var input : read.inputs()) {
+                            for (ItemKey option : input.options()) {
+                                if (option.equals(read.output())) {
+                                    continue;
+                                }
+                                ItemKey in = p.inputs().keySet().stream().filter(k -> k.equals(option) || p.alternatives().getOrDefault(k, List.of()).contains(option))
+                                        .findFirst().orElse(null);
+                                if (in == null) {
+                                    // the recipe takes it and the pattern forgot it
+                                    failed++;
+                                    if (bad.size() < 12) {
+                                        bad.add(holder.id() + " lost " + option.item());
+                                    }
+                                } else {
+                                    tries.add(new Try(in, option, null, null));
+                                }
+                            }
+                            mostItems = Math.max(mostItems, input.options().size());
+                        }
+                        read.bulkChoices().forEach((k, l) -> l.forEach(a -> tries.add(new Try(null, null, k, a))));
+                        if (tries.isEmpty()) {
+                            tries.add(new Try(null, null, null, null));
+                        }
+                        for (Try t : tries) {
+                            Map<ItemKey, Long> put = new java.util.HashMap<>();
+                            p.inputs().forEach((k, c) -> put.merge(k.equals(t.in()) ? t.as() : k, c, Long::sum));
+                            Map<BulkKey, Long> putBulk = new java.util.HashMap<>();
+                            p.bulkInputs().forEach((k, c) -> putBulk.merge(k.equals(t.bulkIn()) ? t.bulkAs() : k, c, Long::sum));
+                            boolean room = true;
+                            for (var e : put.entrySet()) {
+                                room &= n.insert(e.getKey(), e.getValue(), false) == e.getValue();
+                            }
+                            for (var e : putBulk.entrySet()) {
+                                room &= n.insertBulk(e.getKey(), e.getValue(), false) == e.getValue();
+                            }
+                            if (!room) {
+                                skipped++;
+                            } else {
+                                tried++;
+                                boolean ok;
+                                if (p.primaryKey() instanceof ItemKey k) {
+                                    ok = CraftingPlanner.plan(n, k, p.primaryAmount(), false).ok();
+                                } else {
+                                    // only fluids or chemicals come out: as the terminal orders those, from "what can it make"
+                                    ItemKey from = t.as() != null ? t.as() : put.isEmpty() ? null : put.keySet().iterator().next();
+                                    ok = from == null || com.xtri6.grimstorage.storage.ItemUses.find(n, from).stream()
+                                            .anyMatch(u -> u.ready() && u.pattern().primaryKey().equals(p.primaryKey()));
+                                }
+                                if (!ok) {
+                                    failed++;
+                                    if (bad.size() < 12) {
+                                        bad.add(holder.id() + " with " + (t.as() != null ? t.as().item() : t.bulkAs() == null ? "its own" : t.bulkAs().name().getString()));
+                                    }
+                                }
+                            }
+                            put.forEach((k, c) -> n.extract(k, Long.MAX_VALUE, false));
+                            putBulk.forEach((k, c) -> n.extractBulk(k, Long.MAX_VALUE, false));
+                        }
+                    }
+                }
+            }
+            items.clear();
+            bulk.clear();
+            NetworkManager.markDirty();
+            info("choices: machine recipes={} ways tried={} failed={} no room={} most items in one ingredient={} longest recipe list={} recipes with a choice of fluids={} {}",
+                    recipes, tried, failed, skipped, mostItems, biggest, fluidChoices, withFluids);
+            info("choices that failed: {}", bad);
+            return tried > 5_000 && failed == 0 && skipped == 0;
+        }));
         STEPS.add(new Step("table recipes: planning every one of them stays quick, and the plans add up", 0, () -> {
             var all = com.xtri6.grimstorage.storage.TableRecipes.of(level);
             StorageNetwork n = NetworkManager.get(level, EN);
@@ -3056,6 +3190,70 @@ public final class SystemCheck {
                     return made == c.alloys() && left == 0 && n.jobs().isEmpty();
                 }));
             }
+        STEPS.add(new Step("choices: two recipes together when neither is enough, and a choice that can be made when none is stored", 0, () -> {
+            StorageNetwork n = chainNet();
+            ItemKey reinforced = modItem("mekanism", "alloy_reinforced");
+            n.insert(modItem("mekanism", "alloy_infused"), 6, false);
+            n.insert(modItem("mekanism", "dust_diamond"), 4, false);
+            n.insert(modItem("mekanism", "enriched_diamond"), 1, false);
+            CraftingPlanner.Plan six = n.plan(reinforced, 6), seven = n.plan(reinforced, 7);
+            info("2 from dust and 4 from an enriched diamond: 6 ok={} steps={}; 7 ok={} missing={}", six.ok(),
+                    six.steps().stream().map(st -> st.times() + "x" + st.pattern().inputs()).toList(), seven.ok(), seven.missing());
+            n.extract(modItem("mekanism", "alloy_infused"), 6, false);
+            n.extract(modItem("mekanism", "dust_diamond"), 4, false);
+            n.extract(modItem("mekanism", "enriched_diamond"), 1, false);
+            return six.ok() && !seven.ok() && !seven.missing().isEmpty();
+        }));
+            final Object[] other = new Object[2];
+            STEPS.add(new Step("choices: a real Chemical Injection Chamber runs on a chemical that isn't the recipe's first", 1200, () -> {
+                StorageNetwork n = chainNet();
+                if (other[0] == null) {
+                    if (stepTicks == 0 || !(level.getBlockEntity(CHAIN.east(10).above()) instanceof com.xtri6.grimstorage.block.entity.MachineBusBlockEntity)) {
+                        level.setChunkForced(CHAIN.east(10).getX() >> 4, CHAIN.getZ() >> 4, true);
+                        level.setBlockAndUpdate(CHAIN.east(9), Registration.CABLE.get().defaultBlockState());
+                        busOn(CHAIN.east(10), "mekanism", "chemical_injection_chamber");
+                        NetworkManager.markDirty();
+                        return false;
+                    }
+                    var bus = (com.xtri6.grimstorage.block.entity.MachineBusBlockEntity) level.getBlockEntity(CHAIN.east(10).above());
+                    for (var p : bus.learnedPatterns()) {
+                        if (p.bulkAlternatives().isEmpty() || p.primary() == null || n.count(p.primary()) > 0 || !n.patternsFor(p.primary()).stream().anyMatch(q -> q.sameRecipe(p))) {
+                            continue;
+                        }
+                        var e = p.bulkAlternatives().entrySet().iterator().next();
+                        BulkKey second = e.getValue().get(0);
+                        if (n.countBulk(e.getKey()) > 0 || n.insertBulk(second, p.bulkInputs().get(e.getKey()) * 4, false) <= 0) {
+                            continue;
+                        }
+                        p.inputs().forEach((k, c) -> n.insert(k, c, false));
+                        CraftingPlanner.Plan plan = n.request(p.primary(), p.primaryAmount(), "test");
+                        var used = plan.steps().isEmpty() ? null : plan.steps().get(0).pattern();
+                        boolean found = false;
+                        try {
+                            Class<?> ref = Class.forName("com.xtri6.grimstorage.storage.PatternRef");
+                            var save = ref.getDeclaredMethod("save", com.xtri6.grimstorage.storage.Pattern.class, net.minecraft.core.HolderLookup.Provider.class);
+                            var find = ref.getDeclaredMethod("find", StorageNetwork.class, net.minecraft.nbt.CompoundTag.class);
+                            save.setAccessible(true);
+                            find.setAccessible(true);
+                            var back = (com.xtri6.grimstorage.storage.Pattern) find.invoke(null, n, save.invoke(null, used, level.registryAccess()));
+                            found = back != null && back.sameRecipe(used);
+                        } catch (ReflectiveOperationException | RuntimeException ex) {
+                            info("{}", ex.toString());
+                        }
+                        info("injection chamber: {} from {} with {} (the recipe lists {} first) ok={} uses it={} found again after saving={}", p.primary().item(),
+                                p.inputs(), second.id(), e.getKey().id(), plan.ok(), used != null && used.bulkInputs().containsKey(second), found);
+                        other[0] = p;
+                        other[1] = plan.ok() && found && used.bulkInputs().containsKey(second);
+                        break;
+                    }
+                    return false;
+                }
+                var p = (com.xtri6.grimstorage.storage.Pattern) other[0];
+                if (stepTicks % 300 == 299 || n.jobs().isEmpty()) {
+                    info("injection chamber made {} jobs={}", n.count(p.primary()), n.jobs().isEmpty() ? "none" : n.jobs().get(0).status().getString());
+                }
+                return (Boolean) other[1] && n.count(p.primary()) >= p.primaryAmount() && n.jobs().isEmpty();
+            }));
             STEPS.add(new Step("a job saved by 2.2.0 with diamond grit still finds the infusing recipe", 0, () -> {
                 StorageNetwork n = chainNet();
                 Map<ItemKey, Long> in = new java.util.LinkedHashMap<>();

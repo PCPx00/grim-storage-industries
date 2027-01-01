@@ -36,6 +36,14 @@ final class PatternRef {
             swaps.add(t);
         });
         tag.put("swaps", swaps);
+        ListTag bulkSwaps = new ListTag();
+        pattern.bulkSwaps().forEach((from, to) -> {
+            CompoundTag t = new CompoundTag();
+            t.put("from", bulk(Map.of(from, 1L), registries));
+            t.put("to", bulk(Map.of(to, 1L), registries));
+            bulkSwaps.add(t);
+        });
+        tag.put("bulkSwaps", bulkSwaps);
         return tag;
     }
 
@@ -67,6 +75,15 @@ final class PatternRef {
             return null;
         }
         String kind = tag.getString("kind");
+        Map<BulkKey, BulkKey> bulkSwaps = new LinkedHashMap<>();
+        for (Tag t : tag.getList("bulkSwaps", Tag.TAG_COMPOUND)) {
+            Map<BulkKey, Long> from = readBulk(((CompoundTag) t).getList("from", Tag.TAG_COMPOUND), registries);
+            Map<BulkKey, Long> to = readBulk(((CompoundTag) t).getList("to", Tag.TAG_COMPOUND), registries);
+            if (from == null || to == null || from.size() != 1 || to.size() != 1) {
+                return null;
+            }
+            bulkSwaps.put(from.keySet().iterator().next(), to.keySet().iterator().next());
+        }
         for (Pattern p : candidates) {
             if (p.kind().name().equals(kind) && p.inputs().equals(in) && p.outputs().equals(out)
                     && p.bulkInputs().equals(bulkIn) && p.bulkOutputs().equals(bulkOut)) {
@@ -80,10 +97,10 @@ final class PatternRef {
                     }
                     swaps.put(from, to);
                 }
-                return swaps.isEmpty() ? p : p.substitute(swaps, network.server().overworld());
+                return swaps.isEmpty() && bulkSwaps.isEmpty() ? p : p.substitute(swaps, bulkSwaps, network.server().overworld());
             }
         }
-        return kind.equals(Pattern.Kind.PROCESSING.name()) ? findByChoice(candidates, tag, in, out, bulkIn, bulkOut, registries) : null;
+        return kind.equals(Pattern.Kind.PROCESSING.name()) ? findByChoice(candidates, tag, in, out, bulkIn, bulkOut, bulkSwaps, registries) : null;
     }
 
     /**
@@ -92,7 +109,8 @@ final class PatternRef {
      */
     @Nullable
     private static Pattern findByChoice(List<Pattern> candidates, CompoundTag tag, Map<ItemKey, Long> in, Map<ItemKey, Long> out,
-                                        Map<BulkKey, Long> bulkIn, Map<BulkKey, Long> bulkOut, HolderLookup.Provider registries) {
+                                        Map<BulkKey, Long> bulkIn, Map<BulkKey, Long> bulkOut, Map<BulkKey, BulkKey> wasSwapped,
+                                        HolderLookup.Provider registries) {
         Map<ItemKey, Long> planned = new LinkedHashMap<>(in);
         for (Tag t : tag.getList("swaps", Tag.TAG_COMPOUND)) {
             ItemKey from = key(((CompoundTag) t).getCompound("from"), registries);
@@ -103,29 +121,45 @@ final class PatternRef {
             }
             planned.merge(to, n, Long::sum);
         }
+        Map<BulkKey, Long> plannedBulk = new LinkedHashMap<>();
+        bulkIn.forEach((k, n) -> plannedBulk.merge(wasSwapped.getOrDefault(k, k), n, Long::sum));
         for (Pattern p : candidates) {
             if (p.kind() != Pattern.Kind.PROCESSING || p.inputs().size() != planned.size() || !p.outputs().equals(out)
-                    || !p.bulkInputs().equals(bulkIn) || !p.bulkOutputs().equals(bulkOut)) {
+                    || p.bulkInputs().size() != plannedBulk.size() || !p.bulkOutputs().equals(bulkOut)) {
                 continue;
             }
-            Map<ItemKey, Long> rest = new LinkedHashMap<>(planned);
+            Map<BulkKey, BulkKey> bulkSwaps = new LinkedHashMap<>();
+            if (!match(p.bulkInputs(), p.bulkAlternatives(), plannedBulk, bulkSwaps)) {
+                continue;
+            }
             Map<ItemKey, ItemKey> swaps = new LinkedHashMap<>();
-            p.inputs().forEach((k, n) -> {
-                if (rest.remove(k, n)) {
-                    return;
-                }
-                for (ItemKey a : p.alternatives().getOrDefault(k, List.of())) {
-                    if (rest.remove(a, n)) {
-                        swaps.put(k, a);
-                        return;
-                    }
-                }
-            });
-            if (rest.isEmpty()) {
-                return swaps.isEmpty() ? p : p.substitute(swaps, null);
+            if (match(p.inputs(), p.alternatives(), planned, swaps)) {
+                return swaps.isEmpty() && bulkSwaps.isEmpty() ? p : p.substitute(swaps, bulkSwaps, null);
             }
         }
         return null;
+    }
+
+    /** Whether {@code wanted} is what these inputs take, each as itself or as one of its choices ({@code swaps} gets which). */
+    private static <K> boolean match(Map<K, Long> inputs, Map<K, List<K>> choices, Map<K, Long> wanted, Map<K, K> swaps) {
+        Map<K, Long> rest = new LinkedHashMap<>(wanted);
+        for (Map.Entry<K, Long> in : inputs.entrySet()) {
+            if (rest.remove(in.getKey(), in.getValue())) {
+                continue;
+            }
+            K used = null;
+            for (K a : choices.getOrDefault(in.getKey(), List.of())) {
+                if (rest.remove(a, in.getValue())) {
+                    used = a;
+                    break;
+                }
+            }
+            if (used == null) {
+                return false;
+            }
+            swaps.put(in.getKey(), used);
+        }
+        return rest.isEmpty();
     }
 
     private static ListTag items(Map<ItemKey, Long> map, HolderLookup.Provider registries) {

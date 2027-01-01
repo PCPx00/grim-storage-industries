@@ -172,27 +172,14 @@ public final class CraftingPlanner {
             ordered.addAll(fromTable);
             for (Pattern option : ordered) {
                 tries++;
-                Map<ItemKey, Long> savedAvailable = new HashMap<>(available);
-                Map<ItemKey, Long> savedMissing = new LinkedHashMap<>(plan.missing);
-                Map<BulkKey, Long> savedBulk = new HashMap<>(availableBulk);
-                Map<BulkKey, Long> savedMissingBulk = new LinkedHashMap<>(plan.missingBulk);
-                int savedSteps = plan.steps.size();
-                boolean savedLoop = plan.loop;
-                if (tryOption(option, key, amount) && plan.missing.equals(savedMissing) && plan.missingBulk.equals(savedMissingBulk) && !plan.loop) {
+                Saved saved = new Saved();
+                if (tryOption(option, key, amount) && saved.nothingNewMissing()) {
                     return true;
                 }
-                availableBulk.clear();
-                availableBulk.putAll(savedBulk);
-                plan.missingBulk.clear();
-                plan.missingBulk.putAll(savedMissingBulk);
-                available.clear();
-                available.putAll(savedAvailable);
-                plan.missing.clear();
-                plan.missing.putAll(savedMissing);
-                while (plan.steps.size() > savedSteps) {
-                    plan.steps.remove(plan.steps.size() - 1);
-                }
-                plan.loop = savedLoop;
+                saved.restore();
+            }
+            if (together(ordered, key, amount)) {
+                return true;
             }
         }
         if (options.isEmpty() && !path.isEmpty() && fromTable.size() > 1) {
@@ -256,58 +243,192 @@ public final class CraftingPlanner {
         for (Map.Entry<BulkKey, Long> in : p.bulkInputs().entrySet()) {
             long n = in.getValue() * times;
             need += n;
-            have += Math.min(n, availableBulk.computeIfAbsent(in.getKey(), network::countBulk));
+            long stock = availableBulk(in.getKey());
+            for (BulkKey alt : p.bulkAlternatives().getOrDefault(in.getKey(), List.of())) {
+                stock = Math.max(stock, availableBulk(alt));
+            }
+            have += Math.min(n, stock);
         }
         return need <= 0 ? 0 : have / need;
     }
 
+    /** The plan as it is now, to go back to when a way doesn't work out. */
+    private final class Saved {
+        private final Map<ItemKey, Long> items = new HashMap<>(available);
+        private final Map<BulkKey, Long> bulk = new HashMap<>(availableBulk);
+        private final Map<ItemKey, Long> missing = new LinkedHashMap<>(plan.missing);
+        private final Map<BulkKey, Long> missingBulk = new LinkedHashMap<>(plan.missingBulk);
+        private final int steps = plan.steps.size();
+        private final boolean loop = plan.loop;
+
+        boolean nothingNewMissing() {
+            return !plan.loop && plan.missing.equals(missing) && plan.missingBulk.equals(missingBulk);
+        }
+
+        void restore() {
+            available.clear();
+            available.putAll(items);
+            availableBulk.clear();
+            availableBulk.putAll(bulk);
+            plan.missing.clear();
+            plan.missing.putAll(missing);
+            plan.missingBulk.clear();
+            plan.missingBulk.putAll(missingBulk);
+            while (plan.steps.size() > steps) {
+                plan.steps.remove(plan.steps.size() - 1);
+            }
+            plan.loop = loop;
+        }
+    }
+
+    /** Working out a split between recipes: what it needs isn't split again. */
+    private boolean splitting;
+    /** After this many tries nothing is split between recipes any more, so a hopeless order is answered quickly. */
+    private static final int MAX_SPLIT_TRIES = 150;
+
+    /**
+     * No single recipe covers the whole amount: as much as each of them can make, one after another (some alloys from
+     * dust, the rest from enriched diamonds). False, with the plan as it was, if that isn't enough either.
+     */
+    private boolean together(List<Pattern> ways, Object key, long amount) {
+        if (splitting || tries > MAX_SPLIT_TRIES) {
+            return false;
+        }
+        Saved before = new Saved();
+        splitting = true;
+        long left = amount;
+        for (Pattern way : ways) {
+            long per = Math.max(1, way.amountOf(key));
+            long low = 0;
+            long high = (left + per - 1) / per;
+            if (high <= 0 || tries > MAX_SPLIT_TRIES || !works(way, key, Math.min(left, per))) {
+                continue;
+            }
+            low = 1;
+            // most of it, by halves
+            while (high - low > 0 && tries <= MAX_SPLIT_TRIES) {
+                long mid = low + (high - low + 1) / 2;
+                if (works(way, key, Math.min(left, per * mid))) {
+                    low = mid;
+                } else {
+                    high = mid - 1;
+                }
+            }
+            long part = Math.min(left, per * low);
+            tryOption(way, key, part);
+            left -= part;
+            if (left <= 0) {
+                break;
+            }
+        }
+        splitting = false;
+        if (left <= 0 && before.nothingNewMissing()) {
+            return true;
+        }
+        before.restore();
+        return false;
+    }
+
+    private boolean works(Pattern way, Object key, long amount) {
+        tries++;
+        Saved saved = new Saved();
+        boolean ok = tryOption(way, key, amount) && saved.nothingNewMissing();
+        saved.restore();
+        return ok;
+    }
+
     /** Most pieces one step is split into when no single variant of its ingredients covers it. */
-    private static final int MAX_SPLITS = 8;
+    private static final int MAX_SPLITS = 32;
+    /** Most different choices tried for ingredients that have to be made first. */
+    private static final int MAX_CHOICES = 5;
 
     private boolean tryOption(Pattern pattern, Object key, long amount) {
+        // choices that had to be guessed (none stored, several could be made): if a guess fails, try the next one
+        java.util.Set<Object> avoid = new java.util.HashSet<>();
+        for (int i = 0; i < MAX_CHOICES; i++) {
+            Saved saved = new Saved();
+            java.util.Set<Object> guessed = new java.util.HashSet<>();
+            boolean ok = tryChoices(pattern, key, amount, avoid, guessed);
+            if (ok && saved.nothingNewMissing() || i == 0 && guessed.isEmpty() || tries > MAX_TABLE_TRIES) {
+                return ok;
+            }
+            saved.restore();
+            if (guessed.isEmpty()) {
+                break;
+            }
+            tries++;
+            avoid.addAll(guessed);
+        }
+        return tryChoices(pattern, key, amount, java.util.Set.of(), new java.util.HashSet<>());
+    }
+
+    private boolean tryChoices(Pattern pattern, Object key, long amount, java.util.Set<Object> avoid, java.util.Set<Object> guessed) {
         long per = Math.max(1, pattern.amountOf(key));
         long times = (amount + per - 1) / per;
-        if (pattern.alternatives().isEmpty()) {
+        if (pattern.alternatives().isEmpty() && pattern.bulkAlternatives().isEmpty()) {
             return run(pattern, key, times, amount);
         }
         // Ingredients with stand-ins (any mod's copper, any planks): use whichever is in storage. If no single one
         // covers every run, the step is split: so many runs with birch, the rest with oak.
         net.minecraft.world.level.Level level = network.server() == null ? null : network.server().overworld();
+        // one fluid or chemical for all runs: a second kind would be stuck behind the first in the machine's tank
+        Map<BulkKey, BulkKey> bulkSwaps = bulkChoices(pattern, times, avoid, guessed);
         boolean ok = true;
         long leftTimes = times;
         long leftAmount = amount;
         for (int round = 0; leftTimes > 0; round++) {
             Map<ItemKey, ItemKey> swaps = new LinkedHashMap<>();
-            long chunk = leftTimes;
+            // what one run takes so far, so two ingredients don't both count on the same few items
+            Map<ItemKey, Long> perRun = new HashMap<>();
+            for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
+                List<ItemKey> alts = pattern.alternatives().get(in.getKey());
+                if (alts == null) {
+                    perRun.merge(in.getKey(), in.getValue(), Long::sum);
+                }
+            }
+            Map<ItemKey, ItemKey> fit = pattern.alternatives().isEmpty() ? null : Choices.fit(pattern, Map.of(), this::available);
             for (Map.Entry<ItemKey, Long> in : pattern.inputs().entrySet()) {
                 List<ItemKey> alts = pattern.alternatives().get(in.getKey());
                 if (alts == null) {
                     continue;
                 }
+                if (fit != null) {
+                    ItemKey use = fit.get(in.getKey());
+                    if (!use.equals(in.getKey())) {
+                        swaps.put(in.getKey(), use);
+                    }
+                    perRun.merge(use, in.getValue(), Long::sum);
+                    continue;
+                }
                 ItemKey best = in.getKey();
-                long bestHave = available(best);
+                long bestHave = available(best) - perRun.getOrDefault(best, 0L);
                 for (ItemKey a : alts) {
-                    long h = available(a);
+                    long h = available(a) - perRun.getOrDefault(a, 0L);
                     if (h > bestHave) {
                         best = a;
                         bestHave = h;
                     }
                 }
-                if (table != null && bestHave < in.getValue()) {
+                if (bestHave < in.getValue()) {
                     // not enough of any for a single run: the one that is easiest to make (birch planks, if there are birch logs)
-                    best = easiest(in.getKey(), alts, best, in.getValue() * leftTimes);
+                    best = easiest(in.getKey(), alts, best, in.getValue() * leftTimes, avoid, guessed);
                 }
                 if (!best.equals(in.getKey())) {
                     swaps.put(in.getKey(), best);
                 }
-                chunk = Math.min(chunk, bestHave / Math.max(1, in.getValue()));
+                perRun.merge(best, in.getValue(), Long::sum);
+            }
+            long chunk = leftTimes;
+            for (ItemKey in : pattern.alternatives().keySet()) {
+                ItemKey used = swaps.getOrDefault(in, in);
+                chunk = Math.min(chunk, available(used) / Math.max(1, perRun.getOrDefault(used, 1L)));
             }
             if (chunk <= 0 || round >= MAX_SPLITS - 1) {
                 // nothing (or not enough) of any of them: the rest is made with the most-stocked choice, crafting
                 // what is short, so what's missing shows as the recipe's own item when nothing is there at all
                 chunk = leftTimes;
             }
-            Pattern use = swaps.isEmpty() ? pattern : pattern.substitute(swaps, level);
+            Pattern use = swaps.isEmpty() && bulkSwaps.isEmpty() ? pattern : pattern.substitute(swaps, bulkSwaps, level);
             if (use == null) {
                 use = pattern;
             }
@@ -319,24 +440,71 @@ public final class CraftingPlanner {
         return ok;
     }
 
-    private ItemKey easiest(ItemKey own, List<ItemKey> alts, ItemKey fallback, long amount) {
-        ItemKey best = fallback;
-        double most = 0;
-        for (int i = -1; i < alts.size(); i++) {
-            ItemKey k = i < 0 ? own : alts.get(i);
-            if (!reach.has(k.item()) || path.contains(k)) {
-                continue;
-            }
-            List<Pattern> ways = new ArrayList<>(network.patternsFor(k));
-            ways.addAll(table.making(k, reach));
-            for (Pattern p : ways) {
-                // can be made at all counts a little, even when its own parts have to be made first
-                double have = 0.01 + inStock(p, k, amount);
-                if (have > most) {
-                    most = have;
+    private long availableBulk(BulkKey key) {
+        return availableBulk.computeIfAbsent(key, network::countBulk);
+    }
+
+    /** For each fluid or chemical with others that do as well: the one there is enough of, or else one that can be made. */
+    private Map<BulkKey, BulkKey> bulkChoices(Pattern pattern, long times, java.util.Set<Object> avoid, java.util.Set<Object> guessed) {
+        Map<BulkKey, BulkKey> swaps = new LinkedHashMap<>();
+        pattern.bulkAlternatives().forEach((own, alts) -> {
+            long need = pattern.bulkInputs().getOrDefault(own, 0L) * times;
+            List<BulkKey> all = new ArrayList<>(alts.size() + 1);
+            all.add(own);
+            all.addAll(alts);
+            BulkKey best = own;
+            for (BulkKey k : all) {
+                if (availableBulk(k) > availableBulk(best)) {
                     best = k;
                 }
             }
+            if (availableBulk(best) < need) {
+                List<BulkKey> made = all.stream().filter(k -> !avoid.contains(k) && !path.contains(k) && !network.patternsFor(k).isEmpty())
+                        .sorted(java.util.Comparator.comparingLong(k -> -availableBulk(k))).toList();
+                if (!made.isEmpty()) {
+                    best = made.get(0);
+                    if (made.size() > 1) {
+                        guessed.add(best);
+                    }
+                }
+            }
+            if (!best.equals(own)) {
+                swaps.put(own, best);
+            }
+        });
+        return swaps;
+    }
+
+    /** Of an ingredient's choices, the one whose own ingredients are best stocked. */
+    private ItemKey easiest(ItemKey own, List<ItemKey> alts, ItemKey fallback, long amount, java.util.Set<Object> avoid, java.util.Set<Object> guessed) {
+        ItemKey best = fallback;
+        double most = 0;
+        int could = 0;
+        for (int i = -1; i < alts.size(); i++) {
+            ItemKey k = i < 0 ? own : alts.get(i);
+            if (reach != null && !reach.has(k.item()) || path.contains(k) || avoid.contains(k)) {
+                continue;
+            }
+            List<Pattern> ways = new ArrayList<>(network.patternsFor(k));
+            if (table != null) {
+                ways.addAll(table.making(k, reach));
+            }
+            double top = 0;
+            for (Pattern p : ways) {
+                // can be made at all counts a little, even when its own parts have to be made first
+                top = Math.max(top, 0.01 + inStock(p, k, amount));
+                if (top > 1) {
+                    break;
+                }
+            }
+            could += top > 0 ? 1 : 0;
+            if (top > most) {
+                most = top;
+                best = k;
+            }
+        }
+        if (could > 1) {
+            guessed.add(best);
         }
         return best;
     }

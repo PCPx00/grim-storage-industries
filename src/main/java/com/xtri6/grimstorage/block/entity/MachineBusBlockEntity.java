@@ -287,6 +287,7 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
         for (Pattern p : learned) {
             outs.addAll(p.bulkOutputs().keySet());
             ins.addAll(p.bulkInputs().keySet());
+            p.bulkAlternatives().values().forEach(ins::addAll);
         }
         // a tank that is both (a slurry one recipe makes and another uses) is left alone: it may be an input
         outs.removeAll(ins);
@@ -726,8 +727,8 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
     private static final boolean MEKANISM = net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded("mekanism");
     private int sideChecks;
 
-    /** Most patterns one bus offers, so a machine with a huge recipe list can't slow the network down. */
-    private static final int MAX_LEARNED = 4000;
+    /** A stop for a machine whose recipe list never ends. Far above what any machine in a big pack has, so nothing is left out. */
+    private static final int MAX_LEARNED = 100_000;
 
     private List<Pattern> learn() {
         AbstractFurnaceBlockEntity f = furnace();
@@ -845,44 +846,10 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
                 }
                 reads.add(first);
                 for (com.xtri6.grimstorage.storage.RecipeReader.Read read : reads) {
-                    java.util.Map<ItemKey, Long> outs = new java.util.LinkedHashMap<>();
-                    if (read.output() != null) {
-                        outs.put(read.output(), read.outCount());
+                    Pattern p = pattern(read, this);
+                    if (p != null && seen.add(List.of(p.inputs(), p.outputs(), p.bulkOutputs(), p.bulkInputs().keySet(), p.alternatives(), p.bulkAlternatives()))) {
+                        out.add(p);
                     }
-                    if (read.inputs().isEmpty()) {
-                        // only fluids and chemicals go in (a Chemical Washer): one pattern
-                        if (seen.add(List.of(read.bulk(), outs, read.bulkOut()))) {
-                            out.add(Pattern.learned(java.util.Map.of(), outs, read.bulk(), read.bulkOut(), this));
-                        }
-                        if (out.size() >= MAX_LEARNED) {
-                            return out;
-                        }
-                        continue;
-                    }
-                    // one pattern; every ingredient with several choices ("any log", any mod's copper) keeps the
-                    // others as alternatives, and the planner uses whichever is in storage
-                    java.util.Map<ItemKey, Long> in = new java.util.LinkedHashMap<>();
-                    java.util.Map<ItemKey, List<ItemKey>> alts = new java.util.LinkedHashMap<>();
-                    boolean usable = true;
-                    for (com.xtri6.grimstorage.storage.RecipeReader.Input input : read.inputs()) {
-                        List<ItemKey> opts = new ArrayList<>(input.options());
-                        if (read.output() != null) {
-                            opts.remove(read.output());
-                        }
-                        if (opts.isEmpty()) {
-                            usable = false;
-                            break;
-                        }
-                        ItemKey pick = opts.get(0);
-                        in.merge(pick, input.count(), Long::sum);
-                        if (opts.size() > 1) {
-                            alts.computeIfAbsent(pick, k -> new ArrayList<>()).addAll(opts.subList(1, opts.size()));
-                        }
-                    }
-                    if (!usable || !seen.add(List.of(in, outs, read.bulkOut(), read.bulk().keySet()))) {
-                        continue;
-                    }
-                    out.add(Pattern.learned(in, outs, read.bulk(), read.bulkOut(), this).withAlternatives(alts));
                     if (out.size() >= MAX_LEARNED) {
                         return out;
                     }
@@ -890,6 +857,39 @@ public class MachineBusBlockEntity extends NetworkBlockEntity implements Machine
             }
         }
         return out;
+    }
+
+    /**
+     * One pattern for a machine recipe. Every ingredient with several choices ("any log", any mod's copper, any mod's
+     * ethanol) keeps all of them, and the planner uses whichever is in storage. Null if it would only make what it takes.
+     */
+    @Nullable
+    public static Pattern pattern(com.xtri6.grimstorage.storage.RecipeReader.Read read, com.xtri6.grimstorage.storage.MachineLink link) {
+        java.util.Map<ItemKey, Long> outs = new java.util.LinkedHashMap<>();
+        if (read.output() != null) {
+            outs.put(read.output(), read.outCount());
+        }
+        java.util.Map<ItemKey, Long> in = new java.util.LinkedHashMap<>();
+        java.util.Map<ItemKey, List<ItemKey>> alts = new java.util.LinkedHashMap<>();
+        for (com.xtri6.grimstorage.storage.RecipeReader.Input input : read.inputs()) {
+            List<ItemKey> opts = new ArrayList<>(input.options());
+            if (read.output() != null) {
+                opts.remove(read.output());
+            }
+            if (opts.isEmpty()) {
+                return null;
+            }
+            // not one another ingredient already stands for, or the two would be taken for one
+            ItemKey pick = opts.stream().filter(k -> !in.containsKey(k)).findFirst().orElse(opts.get(0));
+            if (in.containsKey(pick)) {
+                // both only take the same things: what does for the two of them
+                alts.computeIfPresent(pick, (k, l) -> new ArrayList<>(l.stream().filter(opts::contains).toList()));
+            } else if (opts.size() > 1) {
+                alts.put(pick, new ArrayList<>(opts.stream().filter(k -> !k.equals(pick)).toList()));
+            }
+            in.merge(pick, input.count(), Long::sum);
+        }
+        return Pattern.learned(in, outs, read.bulk(), read.bulkOut(), link).withAlternatives(alts).withBulkAlternatives(read.bulkChoices());
     }
 
     /**

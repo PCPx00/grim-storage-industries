@@ -43,13 +43,9 @@ public final class MekanismRecipeReader {
             // Osmium Compressor, Purification Chamber, Chemical Injection Chamber, Metallurgic Infuser: an item and a
             // chemical. Chemicals used every tick are counted for a whole run (200 ticks without upgrades).
             RecipeReader.Read base = of(List.of(r.getItemInput().getRepresentations()), r.getOutputDefinition());
-            List<mekanism.api.chemical.ChemicalStack> chems = r.getChemicalInput().getRepresentations();
-            if (base == null || chems.isEmpty()) {
-                return null;
-            }
-            long amount = r.getChemicalInput().amount() * (r.perTickUsage() ? 200 : 1);
-            return new RecipeReader.Read(base.inputs(), base.output(), base.outCount(),
-                    java.util.Map.of(BulkKey.chemical(chems.get(0).getTypeRegistryName()), Math.max(1, amount)));
+            RecipeReader.Needs in = new RecipeReader.Needs();
+            return base == null || !chem(r.getChemicalInput(), r.perTickUsage() ? 200 : 1, in) ? null
+                    : new RecipeReader.Read(base.inputs(), base.output(), base.outCount(), in);
         }
         if (recipe instanceof CombinerRecipe r) {
             return of(List.of(r.getMainInput().getRepresentations(), r.getExtraInput().getRepresentations()), r.getOutputDefinition());
@@ -57,7 +53,7 @@ public final class MekanismRecipeReader {
         // ---- the chemical machines: ore processing chains and the gas lines that feed them
         if (recipe instanceof mekanism.api.recipes.ChemicalDissolutionRecipe r) {
             // ore + sulfuric acid (used every tick, a whole run counted) -> dirty slurry
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!chem(r.getChemicalInput(), r.perTickUsage() ? 100 : 1, in)) {
                 return null;
             }
@@ -65,14 +61,14 @@ public final class MekanismRecipeReader {
         }
         if (recipe instanceof mekanism.api.recipes.FluidChemicalToChemicalRecipe r) {
             // Chemical Washer: water + dirty slurry -> clean slurry
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!fluid(r.getFluidInput(), in) || !chem(r.getChemicalInput(), 1, in)) {
                 return null;
             }
             return bulkOut(List.of(), in, chemOut(r.getOutputDefinition()));
         }
         if (recipe instanceof mekanism.api.recipes.ChemicalCrystallizerRecipe r) {
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!chem(r.getInput(), 1, in) || r.getOutputDefinition().isEmpty()) {
                 return null;
             }
@@ -86,7 +82,7 @@ public final class MekanismRecipeReader {
         }
         if (recipe instanceof mekanism.api.recipes.ChemicalToChemicalRecipe r) {
             // Chemical Activator, Isotopic Centrifuge
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!chem(r.getInput(), 1, in)) {
                 return null;
             }
@@ -94,7 +90,7 @@ public final class MekanismRecipeReader {
         }
         if (recipe instanceof mekanism.api.recipes.ChemicalChemicalToChemicalRecipe r) {
             // Chemical Infuser, Pigment Mixer
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!chem(r.getLeftInput(), 1, in) || !chem(r.getRightInput(), 1, in)) {
                 return null;
             }
@@ -102,7 +98,7 @@ public final class MekanismRecipeReader {
         }
         if (recipe instanceof mekanism.api.recipes.ElectrolysisRecipe r) {
             // Electrolytic Separator: water -> hydrogen and oxygen
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!fluid(r.getInput(), in) || r.getOutputDefinition().isEmpty()) {
                 return null;
             }
@@ -114,7 +110,7 @@ public final class MekanismRecipeReader {
         }
         if (recipe instanceof mekanism.api.recipes.PressurizedReactionRecipe r) {
             // item + fluid + gas -> item and / or gas
-            Map<BulkKey, Long> in = new LinkedHashMap<>();
+            RecipeReader.Needs in = new RecipeReader.Needs();
             if (!fluid(r.getInputFluid(), in) || !chem(r.getInputChemical(), 1, in) || r.getOutputDefinition().isEmpty()) {
                 return null;
             }
@@ -188,8 +184,12 @@ public final class MekanismRecipeReader {
         for (Map.Entry<BulkKey, Long> e : read.bulk().entrySet()) {
             long need = e.getValue();
             Map<Long, List<ItemKey>> byWorth = new java.util.TreeMap<>();
-            for (Conversion c : table.getOrDefault(e.getKey(), List.of())) {
-                byWorth.computeIfAbsent(c.amount(), a -> new java.util.ArrayList<>()).add(c.item());
+            List<BulkKey> chemicals = new java.util.ArrayList<>(List.of(e.getKey()));
+            chemicals.addAll(read.bulkChoices().getOrDefault(e.getKey(), List.of()));
+            for (BulkKey chemical : chemicals) {
+                for (Conversion c : table.getOrDefault(chemical, List.of())) {
+                    byWorth.computeIfAbsent(c.amount(), a -> new java.util.ArrayList<>()).add(c.item());
+                }
             }
             // least left over, then the smallest item (dust rather than a block)
             long worth = 0;
@@ -229,7 +229,9 @@ public final class MekanismRecipeReader {
             }
         }
         if (inputs.size() > read.inputs().size()) {
-            out.add(0, new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut(), read.kept()));
+            Map<BulkKey, List<BulkKey>> choices = new LinkedHashMap<>(read.bulkChoices());
+            choices.keySet().retainAll(left.keySet());
+            out.add(0, new RecipeReader.Read(inputs, read.output(), read.outCount(), left, read.bulkOut(), read.kept(), choices));
         }
         return out;
     }
@@ -272,22 +274,14 @@ public final class MekanismRecipeReader {
         return i == null ? null : List.of(i);
     }
 
-    private static boolean chem(mekanism.api.recipes.ingredients.ChemicalStackIngredient ing, long times, Map<BulkKey, Long> out) {
-        List<mekanism.api.chemical.ChemicalStack> all = ing.getRepresentations();
-        if (all.isEmpty()) {
-            return false;
-        }
-        out.merge(BulkKey.chemical(all.get(0).getTypeRegistryName()), Math.max(1, ing.amount() * times), Long::sum);
-        return true;
+    private static boolean chem(mekanism.api.recipes.ingredients.ChemicalStackIngredient ing, long times, RecipeReader.Needs out) {
+        return out.add(ing.getRepresentations().stream().filter(c -> !c.isEmpty()).map(c -> BulkKey.chemical(c.getTypeRegistryName())).toList(),
+                ing.amount() * times);
     }
 
-    private static boolean fluid(mekanism.api.recipes.ingredients.FluidStackIngredient ing, Map<BulkKey, Long> out) {
+    private static boolean fluid(mekanism.api.recipes.ingredients.FluidStackIngredient ing, RecipeReader.Needs out) {
         List<net.neoforged.neoforge.fluids.FluidStack> all = ing.getRepresentations();
-        if (all.isEmpty() || all.get(0).isEmpty()) {
-            return false;
-        }
-        out.merge(BulkKey.fluid(all.get(0)), (long) Math.max(1, all.get(0).getAmount()), Long::sum);
-        return true;
+        return !all.isEmpty() && out.add(RecipeReader.fluids(all), all.get(0).getAmount());
     }
 
     private static Map<BulkKey, Long> chemOut(List<mekanism.api.chemical.ChemicalStack> outs) {

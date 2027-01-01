@@ -93,7 +93,7 @@ final class NetworkRecipes {
     }
 
     private static void addMachinePattern(Map<Object, Pattern> all, Pattern p) {
-        Pattern same = all.putIfAbsent(p.recipeId(), p);
+        Pattern same = all.putIfAbsent(p.shareId(), p);
         if (same != null) {
             same.addMachines(p);
         }

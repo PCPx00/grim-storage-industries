@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.2.2
+
+---
+
+### Fixes
+
+- Machine recipes now accept every fluid and chemical they should, before only the first mod's version counted
+
+- Recipe Cards accept every item that fits, before they stopped at 32
+
+- If one version of an ingredient can't be made, autocrafting now tries the others
+
+- Two recipes can share one order when neither has enough, like some from dust and the rest from Enriched Diamond
+
+- Recipes with two ingredients that take the same items no longer get stuck on one of them
+
+- Machines with the same recipe but different accepted items now each get items they can use
+
+- Machine Buses no longer stop learning at 4,000 recipes
+
+- Export Buses offer stored XP as every mod's liquid XP to pipes
+
+---
+
 ## 2.2.1
 
 ---
