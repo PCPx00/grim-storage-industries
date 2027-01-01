@@ -607,7 +607,7 @@ public final class StorageNetwork {
     }
 
     /** Same idea for everything this network holds, fluids, energy and the rest included (for cell tooltips). */
-    private long allContentVersion() {
+    public long allContentVersion() {
         long v = contentVersion();
         for (BulkKind k : BulkKind.values()) {
             for (BulkRef c : bulkCells(k)) {

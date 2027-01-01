@@ -241,6 +241,13 @@ public final class ScreenshotCheck {
                 GrimStorage.LOGGER.error("[Shots] machines", ex);
             }
         }));
+        SHOTS.add(new Shot("w11_0_warm", true, atTerminal, () -> orderWindow(Items.CHEST, "")));
+        SHOTS.add(new Shot("w11_1_open", true, atTerminal, () -> orderWindow(Items.CHEST, "")));
+        SHOTS.add(new Shot("w11_2_max", true, atTerminal, () -> orderWindow(Items.CHEST, "Max")));
+        SHOTS.add(new Shot("w11_3_plus", true, atTerminal, () -> orderWindow(Items.CHEST, "+20", "+5")));
+        SHOTS.add(new Shot("w11_4_minus", false, atTerminal, () -> orderWindow(Items.CHEST, "+50", "-20", "-1")));
+        SHOTS.add(new Shot("w11_5_none", true, atTerminal, () -> orderWindow(Items.BEACON, "Max")));
+        SHOTS.add(new Shot("w11_6_guide", true, sp -> {}, () -> book(6, 9)));
         SHOTS.add(new Shot("w07_guide", true, sp -> {}, () -> book(3, 7)));
         SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
@@ -585,6 +592,30 @@ public final class ScreenshotCheck {
     }
 
     /** Sets a field on the open screen (dev only, for screenshots). */
+    /** Opens the order window and presses some of its buttons. */
+    private static void orderWindow(Item what, String... press) {
+        try {
+            var screen = Minecraft.getInstance().screen;
+            var open = TerminalScreen.class.getDeclaredMethod("openCraft", TerminalMenu.Entry.class);
+            open.setAccessible(true);
+            open.invoke(screen, new TerminalMenu.Entry(ItemKey.of(new ItemStack(what)), 0, true, true));
+            var field = TerminalScreen.class.getDeclaredField("craft");
+            field.setAccessible(true);
+            Object popup = field.get(screen);
+            var steps = popup.getClass().getDeclaredField("steps");
+            steps.setAccessible(true);
+            for (String p : press) {
+                for (Object b : (List<?>) steps.get(popup)) {
+                    if (((com.xtri6.grimstorage.client.ui.GrimButton) b).getMessage().getString().equals(p)) {
+                        ((com.xtri6.grimstorage.client.ui.GrimButton) b).onPress();
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException ex) {
+            GrimStorage.LOGGER.error("[Shots] order window", ex);
+        }
+    }
+
     /** How long the Craftable tab takes to list everything again, and to draw. */
     private static void craftTiming() {
         try {

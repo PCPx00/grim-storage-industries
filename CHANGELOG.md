@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.5.0
+
+---
+
+### Added
+
+- The order window shows how many you can make right now
+
+- A Max button that fills in that number
+
+- Buttons for +1, +5, +10, +20, +50 and +100, and the same ones down. Min goes back to 1
+
+---
+
+### Changed
+
+- The plus buttons stop at the most you can make. Type a bigger number to see what you would be missing
+
+- The number updates while the window is open, as items move in and out of storage
+
+- The guide book explains the new buttons
+
+---
+
 ## 2.4.1
 
 ---

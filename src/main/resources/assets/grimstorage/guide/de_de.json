@@ -470,6 +470,7 @@
           "text": [
             "- Gegenstände mit **0 gelagert** zeigen **Herstellen**. Einfach anklicken.",
             "- Um mehr von etwas herzustellen, das du schon hast, **Strg-Klick** darauf.",
+            "- Das Bestellfenster zeigt, **wie viele du herstellen kannst**. Nutze **+1 bis +100** und dieselben Knöpfe abwärts, oder drücke **Max** für alles.",
             "- Aufträge beobachtest oder abbrichst du im **Netzwerk-Controller**.",
             "Ist der Speicher voll, pausiert der Auftrag und sagt es dir.",
             "Vor dem Start zeigt das Bestellfenster den **ganzen Plan**: jeden Schritt und was ihn macht, was aus dem Speicher genommen wird, was **fehlt** (rot) und wie lange es ungefähr dauert.",

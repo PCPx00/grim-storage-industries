@@ -2281,6 +2281,62 @@ public final class SystemCheck {
             info("choices that failed: {}", bad);
             return tried > 5_000 && failed == 0 && skipped == 0;
         }));
+        STEPS.add(new Step("order window: Max is the most that can be made, not one more", 0, () -> {
+            StorageNetwork n = NetworkManager.get(level, EN);
+            // logs for planks, sticks and chests: known answers
+            List<ItemKey> had = new ArrayList<>(n.contents().keySet());
+            java.util.Map<ItemKey, Long> back = new java.util.HashMap<>();
+            had.forEach(k -> back.put(k, n.extract(k, Long.MAX_VALUE, false)));
+            n.insert(key(Items.OAK_LOG), 100, false);
+            int[] got = new int[4];
+            Item[] what = {Items.OAK_PLANKS, Items.STICK, Items.CHEST, Items.DIAMOND_BLOCK};
+            for (int i = 0; i < what.length; i++) {
+                var s = new com.xtri6.grimstorage.storage.MaxSearch(key(what[i]), 1);
+                while (!s.run(n, 1_000_000)) {
+                    got[i]++;
+                }
+                got[i] = s.max();
+            }
+            info("max from 100 logs: planks {} sticks {} chests {} diamond blocks {}", got[0], got[1], got[2], got[3]);
+            boolean known = got[0] == 400 && got[1] == 800 && got[2] == 50 && got[3] == 0;
+            n.extract(key(Items.OAK_LOG), Long.MAX_VALUE, false);
+            // and over the whole pack: the answer works and one more does not, wherever the search starts
+            int types = 0;
+            List<ItemKey> put = new ArrayList<>();
+            for (Item i : BuiltInRegistries.ITEM) {
+                if (i != Items.AIR && ++types % 5 == 0 && n.insert(key(i), 200, false) == 200) {
+                    put.add(key(i));
+                }
+            }
+            int asked = 0, wrong = 0, some = 0, biggest = 0;
+            long slow = 0, total = 0;
+            for (ItemKey k : com.xtri6.grimstorage.storage.TableRecipes.of(level).items()) {
+                if (++asked % 6 != 0) {
+                    continue;
+                }
+                long t = System.nanoTime();
+                var s = new com.xtri6.grimstorage.storage.MaxSearch(k, 1);
+                s.run(n, Long.MAX_VALUE);
+                long took = System.nanoTime() - t;
+                total += took;
+                slow = Math.max(slow, took);
+                int max = s.max();
+                some += max > 0 ? 1 : 0;
+                biggest = Math.max(biggest, max);
+                boolean right = (max == 0 || n.plan(k, max).ok()) && (max >= com.xtri6.grimstorage.storage.MaxSearch.LIMIT || !n.plan(k, max + 1).ok());
+                var again = new com.xtri6.grimstorage.storage.MaxSearch(k, max * 3 + 7);
+                again.run(n, Long.MAX_VALUE);
+                if (!right || again.max() != max) {
+                    wrong++;
+                    info("max of {}: {} from below, {} from above, holds={}", k.item(), max, again.max(), right);
+                }
+            }
+            put.forEach(k -> n.extract(k, Long.MAX_VALUE, false));
+            back.forEach((k, c) -> n.insert(k, c, false));
+            info("max over the pack: {} items, {} can be made, biggest {}, wrong {}, average {} ms, slowest {} ms", asked / 6, some, biggest, wrong,
+                    String.format("%.2f", total / 1e6 / (asked / 6)), String.format("%.1f", slow / 1e6));
+            return known && wrong == 0;
+        }));
         STEPS.add(new Step("craftable tab: what it says can be made matches what an order says, and stays quick", 0, () -> {
             var all = com.xtri6.grimstorage.storage.TableRecipes.of(level);
             StorageNetwork n = NetworkManager.get(level, EN);

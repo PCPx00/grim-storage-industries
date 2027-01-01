@@ -454,6 +454,49 @@ public class TerminalMenu extends GrimMenu {
         return net();
     }
 
+    /** Client: the most of {@link #clientMaxOf} that can be made right now. */
+    public int clientMax;
+    @Nullable
+    public ItemKey clientMaxOf;
+
+    /** Server: working out the most of an item that can be made, a little each tick. */
+    @Nullable
+    private com.xtri6.grimstorage.storage.MaxSearch maxSearch;
+    @Nullable
+    private ItemKey maxOf;
+    private int maxFound;
+    private long maxVersion;
+    private long maxEpoch;
+
+    /** The order window asks for the most it can order. Worked out again only if storage changed since the last answer. */
+    public void findMax(ItemKey key) {
+        StorageNetwork net = net();
+        if (net == null || maxSearch != null && maxSearch.key().equals(key)) {
+            return;
+        }
+        boolean same = key.equals(maxOf);
+        if (same && maxVersion == net.allContentVersion() && maxEpoch == net.builtEpoch()) {
+            return;
+        }
+        maxVersion = net.allContentVersion();
+        maxEpoch = net.builtEpoch();
+        maxSearch = new com.xtri6.grimstorage.storage.MaxSearch(key, same ? maxFound : 1);
+    }
+
+    private void searchMax(ServerPlayer sp) {
+        StorageNetwork net = net();
+        if (maxSearch == null || net == null || !maxSearch.run(net, 3_000_000)) {
+            return;
+        }
+        boolean news = !maxSearch.key().equals(maxOf) || maxSearch.max() != maxFound;
+        maxOf = maxSearch.key();
+        maxFound = maxSearch.max();
+        maxSearch = null;
+        if (news) {
+            PacketDistributor.sendToPlayer(sp, new Payloads.Max(containerId, maxOf.stack(), maxFound));
+        }
+    }
+
     /** What ordering {@code amount} of {@code key} would do: every step, what it takes from storage, what's missing. */
     @Nullable
     public Payloads.Preview preview(ItemKey key, int amount) {
@@ -651,6 +694,7 @@ public class TerminalMenu extends GrimMenu {
         if (network == null || !(player instanceof ServerPlayer sp)) {
             return;
         }
+        searchMax(sp);
         sinceSend++;
         StorageNetwork net = net();
         long version = net == null ? -1 : net.contentVersion();

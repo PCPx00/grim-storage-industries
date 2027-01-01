@@ -60,6 +60,8 @@ public final class Payloads {
         r.playToServer(UseCraft.TYPE, UseCraft.CODEC, Payloads::onUseCraft);
         r.playToClient(CraftAlert.TYPE, CraftAlert.CODEC, Payloads::onCraftAlert);
         r.playToServer(PreviewRequest.TYPE, PreviewRequest.CODEC, Payloads::onPreviewRequest);
+        r.playToServer(MaxRequest.TYPE, MaxRequest.CODEC, Payloads::onMaxRequest);
+        r.playToClient(Max.TYPE, Max.CODEC, Payloads::onMax);
         r.playToServer(AccessEdit.TYPE, AccessEdit.CODEC, Payloads::onAccessEdit);
         r.playToServer(TerminalClick.TYPE, TerminalClick.CODEC, Payloads::onTerminalClick);
         r.playToServer(TerminalCraft.TYPE, TerminalCraft.CODEC, Payloads::onTerminalCraft);
@@ -648,6 +650,43 @@ public final class Payloads {
     private static void onUseCraft(UseCraft p, IPayloadContext ctx) {
         if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
             m.handleUseCraft(sp, p.list(), p.line(), p.amount());
+        }
+    }
+
+    /** The order window: how many of this can be made at most? Answered when that number is new. */
+    public record MaxRequest(int containerId, ItemStack key) implements CustomPacketPayload {
+        public static final Type<MaxRequest> TYPE = id("max_request");
+        public static final StreamCodec<RegistryFriendlyByteBuf, MaxRequest> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MaxRequest::containerId, ItemStack.STREAM_CODEC, MaxRequest::key, MaxRequest::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public record Max(int containerId, ItemStack key, int max) implements CustomPacketPayload {
+        public static final Type<Max> TYPE = id("max");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Max> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Max::containerId, ItemStack.STREAM_CODEC, Max::key, ByteBufCodecs.VAR_INT, Max::max, Max::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static void onMaxRequest(MaxRequest p, IPayloadContext ctx) {
+        ItemKey key = ItemKey.of(p.key());
+        if (key != null && ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.findMax(key);
+        }
+    }
+
+    private static void onMax(Max p, IPayloadContext ctx) {
+        if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
+            m.clientMax = p.max();
+            m.clientMaxOf = ItemKey.of(p.key());
         }
     }
 

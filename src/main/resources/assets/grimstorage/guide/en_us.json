@@ -470,6 +470,7 @@
           "text": [
             "- Items with **0 stored** show **Craft**. Just click them.",
             "- To craft more of something you already have, **ctrl-click** it.",
+            "- The order window shows **how many you can make**. Use **+1 to +100** and the same buttons down, or press **Max** for all of it.",
             "- Watch or cancel jobs in the **Network Controller**.",
             "If storage is full, the job pauses and says so.",
             "Before it starts, the order window shows the **whole plan**: every step and what makes it, what it takes from storage, anything **missing** in red, and about how long it will take.",

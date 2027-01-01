@@ -32,6 +32,12 @@ final class TerminalCraftPopup {
     private final EditBox amount;
     private final GrimButton go;
     private final GrimButton cancel;
+    /** +1 to +100 and Max, then the same down. */
+    private final List<GrimButton> steps = new ArrayList<>();
+    private static final int[] STEPS = {1, 5, 10, 20, 50, 100};
+    /** Max was pressed before the answer was there. */
+    private boolean wantsMax;
+    private int askedMax;
 
     TerminalCraftPopup(TerminalScreen screen) {
         this.screen = screen;
@@ -42,6 +48,48 @@ final class TerminalCraftPopup {
         amount.setFilter(s -> s.matches("\\d{0,7}"));
         go = new GrimButton(0, 0, 60, 16, Component.translatable("gui.grimstorage.craft.go"), b -> confirm(), true);
         cancel = new GrimButton(0, 0, 60, 16, Component.translatable("gui.cancel"), b -> close());
+        for (int sign : new int[] {1, -1}) {
+            for (int n : STEPS) {
+                steps.add(new GrimButton(0, 0, 28, 13, Component.literal((sign > 0 ? "+" : "-") + n), b -> change(sign * n)));
+            }
+            steps.add(sign > 0 ? new GrimButton(0, 0, 32, 13, Component.translatable("gui.grimstorage.craft.max"), b -> {
+                wantsMax = true;
+                takeMax();
+            }, true) : new GrimButton(0, 0, 32, 13, Component.translatable("gui.grimstorage.craft.min"), b -> set(1)));
+        }
+    }
+
+    /** The most that can be made right now, or -1 while the server is still working it out. */
+    private int max() {
+        return item != null && item.key().equals(menu.clientMaxOf) ? menu.clientMax : -1;
+    }
+
+    private void set(int n) {
+        wantsMax = false;
+        String v = String.valueOf(Math.max(1, Math.min(com.xtri6.grimstorage.storage.MaxSearch.LIMIT, n)));
+        if (!v.equals(amount.getValue())) {
+            amount.setValue(v);
+        }
+        amount.moveCursorToEnd(false);
+        // no need to wait for more typing
+        amountChangedAt = ticks - 2;
+    }
+
+    private void change(int by) {
+        int now = typedAmount();
+        int max = max();
+        // from the 1 it opens with, +10 means 10
+        int next = now <= 1 && by > 1 ? by : now + by;
+        if (by > 0 && max > 0 && now <= max) {
+            next = Math.min(next, max);
+        }
+        set(next);
+    }
+
+    private void takeMax() {
+        if (wantsMax && max() >= 0) {
+            set(max());
+        }
     }
 
     boolean isOpen() {
@@ -52,6 +100,11 @@ final class TerminalCraftPopup {
         if (amount.mouseClicked(mx, my, button)) {
             amount.setFocused(true);
             return;
+        }
+        for (GrimButton b : steps) {
+            if (b.mouseClicked(mx, my, button)) {
+                return;
+            }
         }
         go.mouseClicked(mx, my, button);
         cancel.mouseClicked(mx, my, button);
@@ -77,7 +130,7 @@ final class TerminalCraftPopup {
 
     private static final int CW = 228;
     private static final int CH = 196;
-    private static final int PREVIEW_ROWS = 9;
+    private static final int PREVIEW_ROWS = 7;
     private int previewScroll;
     private int sentAmount = -1;
     private int amountChangedAt;
@@ -104,6 +157,11 @@ final class TerminalCraftPopup {
         ticks++;
         if (item == null) {
             return;
+        }
+        takeMax();
+        if (ticks - askedMax >= 20) {
+            askedMax = ticks;
+            PacketDistributor.sendToServer(new Payloads.MaxRequest(menu.containerId, item.key().stack()));
         }
         int n = typedAmount();
         if (n != sentAmount && n > 0 && ticks - amountChangedAt >= 4) {
@@ -147,7 +205,13 @@ final class TerminalCraftPopup {
         g.pose().translate(0, 0, 10);
         Ui.slot(g, t, x + 9, y + 9);
         g.renderItem(item.key().stack(), x + 9, y + 9);
-        g.drawString(font, Component.translatable("gui.grimstorage.craft.title"), x + 32, y + 9, t.text(), false);
+        Component title = Component.translatable("gui.grimstorage.craft.title");
+        g.drawString(font, title, x + 32, y + 9, t.text(), false);
+        int most = max();
+        int tx = x + 38 + font.width(title);
+        String can = (most < 0 ? Component.translatable("gui.grimstorage.craft.max_wait") : Component.translatable("gui.grimstorage.craft.max_is", Fmt.big(most)))
+                .getString();
+        TerminalScreen.small(g, Ui.fit(font, can, (int) ((x + w - 68 - tx) / 0.75f)), tx, y + 10, most < 0 ? t.textFaint() : most == 0 ? t.danger() : t.ok());
         String name = item.key().stack().getHoverName().getString();
         g.drawString(font, Ui.fit(font, name, w - 100), x + 32, y + 19, t.accent(), false);
         // amount box, top right
@@ -158,7 +222,12 @@ final class TerminalCraftPopup {
         amount.render(g, mouseX, mouseY, pt);
         Ui.rule(g, t, x + 8, y + 30, w - 16);
         // the plan
-        int listY = y + 36, listH = PREVIEW_ROWS * 12;
+        for (int i = 0; i < steps.size(); i++) {
+            GrimButton b = steps.get(i);
+            b.setPosition(x + 8 + i % 7 * 30, y + 35 + i / 7 * 15);
+            b.render(g, mouseX, mouseY, pt);
+        }
+        int listY = y + 69, listH = PREVIEW_ROWS * 12;
         g.fill(x + 8, listY - 1, x + w - 8, listY + listH + 1, t.slot());
         List<PreviewRow> rows = previewRows(t);
         Payloads.Preview p = menu.clientPreview;
@@ -223,6 +292,8 @@ final class TerminalCraftPopup {
         menu.clientPreview = null;
         sentAmount = -1;
         previewScroll = 0;
+        wantsMax = false;
+        askedMax = ticks - 100;
         amountChangedAt = ticks - 10;
         amount.setResponder(v -> amountChangedAt = ticks);
         amount.setFocused(true);
