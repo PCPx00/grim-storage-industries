@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "Nada corresponde à sua busca",
   "gui.grimstorage.sections.none_ready": "Nada dá para fazer agora. Aperte Dá para fazer à direita para ver todas as receitas.",
   "gui.grimstorage.sections.none": "Nada para fabricar ainda. Adicione um cartão de receita ou uma máquina.",
+  "gui.grimstorage.sections.mods": "Mods",
   "gui.grimstorage.write_card": "Grava esta receita em um Cartão de Receita do seu inventário (um em branco primeiro). Os itens ficam na grade.",
   "gui.grimstorage.write_card.done": "Cartão de Receita gravado: %s",
   "gui.grimstorage.write_card.no_card": "Carregue um Cartão de Receita para gravar a receita",

@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -61,15 +60,16 @@ public final class TableRecipes {
 
     /** What can be made, some way or other, from the items a network has (however many it takes). */
     public static final class Reach {
-        private final Set<Item> items = new HashSet<>();
+        private final java.util.BitSet items;
         private final int[] left;
 
-        private Reach(int recipes) {
-            left = new int[recipes];
+        private Reach(int[] needed, java.util.BitSet stored) {
+            left = needed.clone();
+            items = (java.util.BitSet) stored.clone();
         }
 
         public boolean has(Item item) {
-            return items.contains(item);
+            return items.get(number(item));
         }
     }
 
@@ -87,6 +87,29 @@ public final class TableRecipes {
     private final List<List<Item>> choices = new ArrayList<>();
     private final Map<Item, List<Integer>> choicesWith = new HashMap<>();
     private final List<List<Integer>> usedBy = new ArrayList<>();
+
+    /** The same once everything is read, by item number, for {@link #reach}: it runs often and a big pack has 30,000 recipes. */
+    private int[][] choicesOf = {};
+    private int[][] recipesOf = {};
+    private int[] makes = {};
+    private int[] needed = {};
+
+    static int number(Item item) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item);
+    }
+
+    /** The kinds of items in a list of keys, as item numbers. */
+    static java.util.BitSet numbers(Collection<ItemKey> keys) {
+        java.util.BitSet out = new java.util.BitSet();
+        for (ItemKey k : keys) {
+            out.set(number(k.item()));
+        }
+        return out;
+    }
+
+    private static int[] ints(List<Integer> list) {
+        return list.stream().mapToInt(Integer::intValue).toArray();
+    }
 
     private TableRecipes(Level level) {
         this.level = level;
@@ -126,6 +149,13 @@ public final class TableRecipes {
     }
 
     private boolean finish() {
+        if (!todo.isEmpty() || makes.length != tables.size()) {
+            choicesOf = new int[net.minecraft.core.registries.BuiltInRegistries.ITEM.size()][];
+            choicesWith.forEach((item, ids) -> choicesOf[number(item)] = ints(ids));
+            recipesOf = usedBy.stream().map(TableRecipes::ints).toArray(int[][]::new);
+            needed = tables.stream().mapToInt(t -> t.needs.length).toArray();
+            makes = tables.stream().mapToInt(t -> number(t.out.item())).toArray();
+        }
         todo = List.of();
         next = 0;
         level = null;
@@ -238,10 +268,10 @@ public final class TableRecipes {
     }
 
     /** Adds every item some recipe makes from what can be had. */
-    void addMakeable(Reach reach, Set<Item> out) {
+    void addMakeable(Reach reach, java.util.BitSet out) {
         for (int i = 0; i < reach.left.length; i++) {
             if (reach.left[i] <= 0) {
-                out.add(tables.get(i).out.item());
+                out.set(makes[i]);
             }
         }
     }
@@ -268,19 +298,20 @@ public final class TableRecipes {
 
     /** Works out what can be made from {@code stored}, also using {@code others}: the network's cards and machines. */
     public Reach reach(Collection<ItemKey> stored, Collection<List<Pattern>> others) {
-        Reach r = new Reach(tables.size());
-        for (int i = 0; i < r.left.length; i++) {
-            r.left[i] = tables.get(i).needs.length;
-        }
+        return reach(numbers(stored), others);
+    }
+
+    Reach reach(java.util.BitSet stored, Collection<List<Pattern>> others) {
+        Reach r = new Reach(needed, stored);
         boolean[] met = new boolean[choices.size()];
-        java.util.ArrayDeque<Item> queue = new java.util.ArrayDeque<>();
-        for (ItemKey k : stored) {
-            if (r.items.add(k.item())) {
-                queue.add(k.item());
-            }
+        // every item goes in at most once
+        int[] queue = new int[Math.max(choicesOf.length, stored.length()) + 1];
+        int first = 0, last = 0;
+        for (int i = stored.nextSetBit(0); i >= 0; i = stored.nextSetBit(i + 1)) {
+            queue[last++] = i;
         }
-        List<Pattern> waiting = new ArrayList<>();
         Set<Pattern> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        List<Pattern> waiting = new ArrayList<>();
         for (List<Pattern> list : others) {
             for (Pattern p : list) {
                 if (seen.add(p)) {
@@ -289,37 +320,62 @@ public final class TableRecipes {
             }
         }
         while (true) {
-            while (!queue.isEmpty()) {
-                for (int c : choicesWith.getOrDefault(queue.poll(), List.of())) {
+            while (first < last) {
+                int item = queue[first++];
+                int[] with = item < choicesOf.length ? choicesOf[item] : null;
+                if (with == null) {
+                    continue;
+                }
+                for (int c : with) {
                     if (met[c]) {
                         continue;
                     }
                     met[c] = true;
-                    for (int id : usedBy.get(c)) {
-                        Item made = tables.get(id).out.item();
-                        if (--r.left[id] == 0 && r.items.add(made)) {
-                            queue.add(made);
+                    for (int id : recipesOf[c]) {
+                        if (--r.left[id] == 0 && !r.items.get(makes[id])) {
+                            r.items.set(makes[id]);
+                            queue[last++] = makes[id];
                         }
                     }
                 }
             }
-            waiting.removeIf(p -> {
-                for (ItemKey in : p.inputs().keySet()) {
-                    if (!r.items.contains(in.item())
-                            && p.alternatives().getOrDefault(in, List.of()).stream().noneMatch(a -> r.items.contains(a.item()))) {
-                        return false;
-                    }
+            List<Pattern> still = new ArrayList<>();
+            for (Pattern p : waiting) {
+                if (!hasItems(p, r)) {
+                    still.add(p);
+                    continue;
                 }
                 for (ItemKey out : p.outputs().keySet()) {
-                    if (r.items.add(out.item())) {
-                        queue.add(out.item());
+                    int n = number(out.item());
+                    if (!r.items.get(n)) {
+                        r.items.set(n);
+                        queue[last++] = n;
                     }
                 }
-                return true;
-            });
-            if (queue.isEmpty()) {
+            }
+            waiting = still;
+            if (first == last) {
                 return r;
             }
         }
+    }
+
+    private static boolean hasItems(Pattern p, Reach r) {
+        for (ItemKey in : p.inputs().keySet()) {
+            if (r.has(in.item())) {
+                continue;
+            }
+            boolean other = false;
+            for (ItemKey a : p.alternatives().getOrDefault(in, List.of())) {
+                if (r.has(a.item())) {
+                    other = true;
+                    break;
+                }
+            }
+            if (!other) {
+                return false;
+            }
+        }
+        return true;
     }
 }

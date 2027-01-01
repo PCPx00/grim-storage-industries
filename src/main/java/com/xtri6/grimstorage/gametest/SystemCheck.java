@@ -2294,7 +2294,7 @@ public final class SystemCheck {
                     }
                 }
                 long t = System.nanoTime();
-                java.util.Set<Item> can = n.canMake();
+                java.util.BitSet can = n.canMake();
                 double first = (System.nanoTime() - t) / 1e6;
                 t = System.nanoTime();
                 n.canMake();
@@ -2302,20 +2302,21 @@ public final class SystemCheck {
                 int lost = 0, short_ = 0;
                 for (ItemKey k : all.items()) {
                     boolean ok = n.plan(k, 1).ok();
-                    lost += ok && !can.contains(k.item()) ? 1 : 0;
-                    short_ += !ok && can.contains(k.item()) ? 1 : 0;
+                    boolean says = can.get(Item.getId(k.item()));
+                    lost += ok && !says ? 1 : 0;
+                    short_ += !ok && says ? 1 : 0;
                 }
-                info("can make: {} kinds stored, {} of {} items can be made, {} ms then {} ms; missed {}, short of amounts {}", put.size(), can.size(),
+                info("can make: {} kinds stored, {} of {} items can be made, {} ms then {} ms; missed {}, short of amounts {}", put.size(), can.cardinality(),
                         all.items().size(), String.format("%.1f", first), String.format("%.3f", again), lost, short_);
                 fine &= lost == 0 && first < 100;
                 put.forEach(k -> n.extract(k, Long.MAX_VALUE, false));
             }
             // cards and machines, on the network that has them
-            java.util.Set<Item> can = net().canMake();
+            java.util.BitSet can = net().canMake();
             int lost = 0, machine = 0;
             for (ItemKey k : net().craftables()) {
                 machine++;
-                lost += net().plan(k, 1).ok() && !can.contains(k.item()) ? 1 : 0;
+                lost += net().plan(k, 1).ok() && !can.get(Item.getId(k.item())) ? 1 : 0;
             }
             FakePlayer fp = FakePlayerFactory.getMinecraft(level);
             TerminalMenu menu = new TerminalMenu(978, fp.getInventory(), () -> net(), p -> true);

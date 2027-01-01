@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "Nada coincide con tu búsqueda",
   "gui.grimstorage.sections.none_ready": "Ahora mismo no puedes hacer nada. Pulsa Se puede hacer a la derecha para ver todas las recetas.",
   "gui.grimstorage.sections.none": "Aún no hay nada que fabricar. Añade una tarjeta de receta o una máquina.",
+  "gui.grimstorage.sections.mods": "Mods",
   "gui.grimstorage.write_card": "Escribe esta receta en una tarjeta de receta de tu inventario (primero una en blanco). Los objetos se quedan en la cuadrícula.",
   "gui.grimstorage.write_card.done": "Tarjeta de receta escrita: %s",
   "gui.grimstorage.write_card.no_card": "Lleva una tarjeta de receta para escribir la receta",

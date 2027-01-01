@@ -104,7 +104,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     private GrimButton readyButton;
     private int sinceCanMake = 1000;
     @Nullable
-    private java.util.Set<?> seenCanMake;
+    private java.util.BitSet seenCanMake;
     private GrimButton machineButton;
     private TerminalCraftPopup craft;
     private TerminalUsesPopup uses;
@@ -144,7 +144,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         inventoryLabelY = 129 + extra;
         menu.movePlayerInventory(140 + extra);
         super.init();
-        ItemCategories.reset();
+        TerminalList.freshen();
         Theme t = t();
         if (!opened) {
             opened = true;
@@ -328,6 +328,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         seenSearch = search.getValue();
         list.refresh(menu, seenSearch, category, mode, all, sort, keepOrder, machines.selected());
         if (craftTab()) {
+            list.recount(menu);
             sections.build(list, seenSearch, keepOrder);
         }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
@@ -476,7 +477,14 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
             // the first answer puts what can be made first; later ones leave everything where it is
             boolean first = seenCanMake == null;
             seenCanMake = menu.clientCanMake;
-            refresh(!first);
+            if (first) {
+                refresh();
+            } else {
+                sections.build(list, seenSearch, true);
+            }
+        } else if (craftTab() && menu.clientRevision != seenRevision && TableList.revision == seenTable && list.recount(menu)) {
+            // only amounts changed
+            seenRevision = menu.clientRevision;
         } else if (menu.clientRevision != seenRevision || TableList.revision != seenTable) {
             // counts changed (a craft, a job step): keep the order, so the item under the cursor does not jump
             refresh(true);

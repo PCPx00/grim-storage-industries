@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "没有匹配的结果",
   "gui.grimstorage.sections.none_ready": "现在没有可制作的物品。点击右侧的“可制作”查看全部配方。",
   "gui.grimstorage.sections.none": "还没有可合成的物品。请添加配方卡或机器。",
+  "gui.grimstorage.sections.mods": "模组",
   "gui.grimstorage.write_card": "把这个配方写到你背包里的配方卡上（优先空白卡）。物品会留在合成格里。",
   "gui.grimstorage.write_card.done": "配方卡已写入：%s",
   "gui.grimstorage.write_card.no_card": "带着配方卡才能写入配方",

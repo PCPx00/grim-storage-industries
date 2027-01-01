@@ -316,13 +316,19 @@ public final class StorageNetwork {
     @Nullable
     private TableRecipes reachOf;
     private long reachVersion = -1;
+    private java.util.BitSet reachKinds = new java.util.BitSet();
     private long reachEpoch = -1;
 
     /** What can be made from what is stored right now, with crafting table recipes, cards and machines. */
     TableRecipes.Reach reach(TableRecipes all) {
         long version = contentVersion();
         if (reach == null || reachOf != all || reachVersion != version || reachEpoch != builtEpoch) {
-            reach = all.reach(contents().keySet(), recipes.items().values());
+            java.util.BitSet kinds = TableRecipes.numbers(contents().keySet());
+            if (reach == null || reachOf != all || reachEpoch != builtEpoch || !kinds.equals(reachKinds)) {
+                // only when a new kind of item came in or one ran out: amounts make no difference here
+                reach = all.reach(kinds, recipes.items().values());
+                reachKinds = kinds;
+            }
             reachOf = all;
             reachVersion = version;
             reachEpoch = builtEpoch;
@@ -330,31 +336,42 @@ public final class StorageNetwork {
         return reach;
     }
 
-    private Set<net.minecraft.world.item.Item> canMake = Set.of();
+    private java.util.BitSet canMake = new java.util.BitSet();
     private long canMakeVersion = -1;
     private long canMakeEpoch = -1;
+    @Nullable
+    private TableRecipes.Reach canMakeOf;
+    private java.util.BitSet canMakeKinds = new java.util.BitSet();
+    private Set<BulkKey> canMakeBulk = Set.of();
 
     /**
-     * Items the network can make right now: every ingredient of some recipe is stored or can be made in turn. It does
-     * not look at amounts; the order window does that.
+     * Items the network can make right now, as item numbers: every ingredient of some recipe is stored or can be made
+     * in turn. It does not look at amounts; the order window does that. Don't change the set.
      */
-    public Set<net.minecraft.world.item.Item> canMake() {
+    public java.util.BitSet canMake() {
         long version = allContentVersion();
         if (canMakeVersion == version && canMakeEpoch == builtEpoch) {
             return canMake;
         }
-        Set<net.minecraft.world.item.Item> out = new HashSet<>();
-        Set<net.minecraft.world.item.Item> had = new HashSet<>();
-        contents().keySet().forEach(k -> had.add(k.item()));
         TableRecipes table = tableRecipes();
-        java.util.function.Predicate<net.minecraft.world.item.Item> has;
-        if (table != null) {
-            TableRecipes.Reach r = reach(table);
-            table.addMakeable(r, out);
-            has = r::has;
-        } else {
-            has = i -> had.contains(i) || out.contains(i);
+        TableRecipes.Reach r = table == null ? null : reach(table);
+        java.util.BitSet kinds = r != null ? reachKinds : TableRecipes.numbers(contents().keySet());
+        Set<BulkKey> bulk = new HashSet<>();
+        for (BulkKind k : BulkKind.values()) {
+            bulk.addAll(bulkContents(k).keySet());
         }
+        if (canMakeVersion != -1 && canMakeEpoch == builtEpoch && r == canMakeOf && kinds.equals(canMakeKinds) && bulk.equals(canMakeBulk)) {
+            canMakeVersion = version;
+            return canMake;
+        }
+        java.util.BitSet out = new java.util.BitSet();
+        if (r != null) {
+            table.addMakeable(r, out);
+        }
+        java.util.function.Predicate<net.minecraft.world.item.Item> has = r != null ? r::has : i -> {
+            int n = TableRecipes.number(i);
+            return kinds.get(n) || out.get(n);
+        };
         Set<Pattern> waiting = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         recipes.items().values().forEach(waiting::addAll);
         // one pass is enough with the crafting table's reach; without it, until nothing new turns up
@@ -364,13 +381,16 @@ public final class StorageNetwork {
                 if (!hasInputs(p, has)) {
                     return false;
                 }
-                p.outputs().keySet().forEach(k -> out.add(k.item()));
+                p.outputs().keySet().forEach(k -> out.set(TableRecipes.number(k.item())));
                 return true;
             }) && table == null;
         }
         canMake = out;
         canMakeVersion = version;
         canMakeEpoch = builtEpoch;
+        canMakeOf = r;
+        canMakeKinds = kinds;
+        canMakeBulk = bulk;
         return out;
     }
 

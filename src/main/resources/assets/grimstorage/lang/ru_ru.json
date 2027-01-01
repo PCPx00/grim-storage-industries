@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "Ничего не найдено",
   "gui.grimstorage.sections.none_ready": "Сейчас ничего нельзя создать. Нажмите «Доступные» справа, чтобы увидеть все рецепты.",
   "gui.grimstorage.sections.none": "Пока нечего создавать. Добавьте карту рецепта или механизм.",
+  "gui.grimstorage.sections.mods": "Моды",
   "gui.grimstorage.write_card": "Записать этот рецепт на карту рецепта из вашего инвентаря (сначала на пустую). Предметы остаются в сетке.",
   "gui.grimstorage.write_card.done": "Карта рецепта записана: %s",
   "gui.grimstorage.write_card.no_card": "Возьмите с собой карту рецепта, чтобы записать рецепт",

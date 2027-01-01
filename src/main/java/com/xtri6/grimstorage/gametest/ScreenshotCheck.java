@@ -203,6 +203,44 @@ public final class ScreenshotCheck {
             }
         }));
         SHOTS.add(new Shot("w09_6_guide", true, sp -> {}, () -> book(6, 0)));
+        SHOTS.add(new Shot("w10_0_fill", true, sp -> {
+            if (sp.serverLevel().getBlockEntity(BASE.offset(1, 0, 0)) instanceof com.xtri6.grimstorage.block.entity.DriveBlockEntity d) {
+                for (int i = 0; i < d.cells().getSlots(); i++) {
+                    if (d.cells().getStackInSlot(i).isEmpty()) {
+                        d.cells().setStackInSlot(i, new ItemStack(com.xtri6.grimstorage.Registration.CELLS.get(com.xtri6.grimstorage.storage.CellTier.NETHERITE).get()));
+                    }
+                }
+            }
+        }, () -> {}));
+        SHOTS.add(new Shot("w10_0_recipes", true, sp -> BigPack.fill(sp, NetworkManager.get(sp.serverLevel(), BASE)), () -> {}));
+        for (int i = 1; i <= 4; i++) {
+            SHOTS.add(new Shot("w10_0_wait" + i, true, sp -> {}, () -> {}));
+        }
+        SHOTS.add(new Shot("w10_1_shut", true, atTerminal, () -> craftSections(null, true)));
+        SHOTS.add(new Shot("w10_2_mods", true, atTerminal, () -> {
+            craftSections("Mods", true);
+            setField("scroll", 7);
+        }));
+        SHOTS.add(new Shot("w10_2_live", true, atTerminal, () -> {
+            craftSections("Weapons & Tools", true);
+            // 9,000 shears come in while the tab is open
+            var server = Minecraft.getInstance().getSingleplayerServer();
+            server.execute(() -> NetworkManager.get(server.overworld(), BASE).insert(ItemKey.of(new ItemStack(Items.SHEARS)), 9000, false));
+        }));
+        SHOTS.add(new Shot("w10_3_all_open", true, atTerminal, () -> {
+            craftSections("*", false);
+            craftTiming();
+        }));
+        SHOTS.add(new Shot("w10_4_machines", true, atTerminal, () -> {
+            craftSections(null, true);
+            try {
+                java.lang.reflect.Method m = TerminalScreen.class.getDeclaredMethod("toggleMachines");
+                m.setAccessible(true);
+                m.invoke(Minecraft.getInstance().screen);
+            } catch (ReflectiveOperationException ex) {
+                GrimStorage.LOGGER.error("[Shots] machines", ex);
+            }
+        }));
         SHOTS.add(new Shot("w07_guide", true, sp -> {}, () -> book(3, 7)));
         SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
@@ -239,6 +277,9 @@ public final class ScreenshotCheck {
 
     public static void register(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> onTick());
+        if (System.getProperty("grimstorage.only", "").startsWith("w10")) {
+            BigPack.register(modBus);
+        }
         Runnable none = () -> {};
         BlockPos mb = new BlockPos(24, 230, 0);
         SHOTS.add(new Shot("m01_loading", true, sp -> {
@@ -544,6 +585,61 @@ public final class ScreenshotCheck {
     }
 
     /** Sets a field on the open screen (dev only, for screenshots). */
+    /** How long the Craftable tab takes to list everything again, and to draw. */
+    private static void craftTiming() {
+        try {
+            var screen = Minecraft.getInstance().screen;
+            var refresh = TerminalScreen.class.getDeclaredMethod("refresh", boolean.class);
+            refresh.setAccessible(true);
+            for (boolean keep : new boolean[] {false, true}) {
+                double worst = 0, sum = 0;
+                for (int i = 0; i < 30; i++) {
+                    long t = System.nanoTime();
+                    refresh.invoke(screen, keep);
+                    double ms = (System.nanoTime() - t) / 1e6;
+                    sum += ms;
+                    worst = Math.max(worst, ms);
+                }
+                GrimStorage.LOGGER.info("[Shots] craftable tab: listing again (keep order {}) {} ms, worst {} ms", keep, String.format("%.1f", sum / 30),
+                        String.format("%.1f", worst));
+            }
+            var listField = TerminalScreen.class.getDeclaredField("list");
+            listField.setAccessible(true);
+            Object list = listField.get(screen);
+            var recount = list.getClass().getDeclaredMethod("recount", TerminalMenu.class);
+            recount.setAccessible(true);
+            var viewField = TerminalScreen.class.getDeclaredField("sections");
+            viewField.setAccessible(true);
+            Object view = viewField.get(screen);
+            var build = view.getClass().getDeclaredMethod("build", list.getClass(), String.class, boolean.class);
+            build.setAccessible(true);
+            long c = System.nanoTime();
+            for (int i = 0; i < 30; i++) {
+                recount.invoke(list, ((TerminalScreen) screen).getMenu());
+            }
+            long b = System.nanoTime();
+            for (int i = 0; i < 30; i++) {
+                build.invoke(view, list, "", true);
+            }
+            GrimStorage.LOGGER.info("[Shots] craftable tab: new amounts {} ms, sections again {} ms", String.format("%.2f", (b - c) / 3e7),
+                    String.format("%.1f", (System.nanoTime() - b) / 3e7));
+            com.xtri6.grimstorage.client.ItemCategories.reset();
+            var last = TerminalScreen.class.getDeclaredField("lastCategory");
+            last.setAccessible(true);
+            Object before = last.get(null);
+            last.set(null, com.xtri6.grimstorage.client.ItemCategories.Category.CRAFTABLE);
+            for (int i = 0; i < 4; i++) {
+                var fresh = new TerminalScreen(((TerminalScreen) screen).getMenu(), Minecraft.getInstance().player.getInventory(), screen.getTitle());
+                long t = System.nanoTime();
+                fresh.init(Minecraft.getInstance(), screen.width, screen.height);
+                GrimStorage.LOGGER.info("[Shots] craftable tab: opening {} ms", String.format("%.1f", (System.nanoTime() - t) / 1e6));
+            }
+            last.set(null, before);
+        } catch (ReflectiveOperationException ex) {
+            GrimStorage.LOGGER.error("[Shots] timing", ex);
+        }
+    }
+
     /** Opens the Craftable tab with every section shut but one. */
     private static void craftSections(String open, boolean only) {
         setField("all", false);
@@ -561,14 +657,14 @@ public final class ScreenshotCheck {
             Object view = field.get(mc.screen);
             var fold = view.getClass().getDeclaredMethod("foldAll", boolean.class);
             fold.setAccessible(true);
-            fold.invoke(view, false);
+            fold.invoke(view, "*".equals(open));
             var names = view.getClass().getDeclaredMethod("names");
             names.setAccessible(true);
             List<?> all = List.copyOf((java.util.Collection<?>) names.invoke(view));
             GrimStorage.LOGGER.info("[Shots] sections {}", all);
             var click = view.getClass().getDeclaredMethod("click", int.class);
             click.setAccessible(true);
-            if (open != null) {
+            if (open != null && !"*".equals(open)) {
                 click.invoke(view, all.indexOf(open));
             }
         } catch (ReflectiveOperationException ex) {

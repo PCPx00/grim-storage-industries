@@ -109,17 +109,22 @@ public class TerminalMenu extends GrimMenu {
 
     /** Client copy of the network's machines, filled by {@link Payloads.TerminalMachines}. */
     public List<Machine> clientMachines = List.of();
-    /** Client: items whose every ingredient is stored or can be made; null until the server said. */
+    /** Client: numbers of the items whose every ingredient is stored or can be made; null until the server said. */
     @Nullable
-    public java.util.Set<net.minecraft.world.item.Item> clientCanMake;
+    public java.util.BitSet clientCanMake;
     @Nullable
-    private java.util.Set<net.minecraft.world.item.Item> sentCanMake;
+    private java.util.BitSet sentCanMake;
+
+    /** Client, once {@link #clientCanMake} is there. */
+    public boolean clientCan(net.minecraft.world.item.Item item) {
+        return clientCanMake != null && clientCanMake.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.getId(item));
+    }
 
     /** Server: what can be made right now, or null if the client already knows. */
     @Nullable
-    public java.util.Set<net.minecraft.world.item.Item> canMake() {
+    public java.util.BitSet canMake() {
         StorageNetwork net = net();
-        java.util.Set<net.minecraft.world.item.Item> now = net == null ? java.util.Set.of() : net.canMake();
+        java.util.BitSet now = net == null ? new java.util.BitSet() : net.canMake();
         if (now.equals(sentCanMake)) {
             return null;
         }

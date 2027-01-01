@@ -38,6 +38,7 @@ public final class GrimStorageClient {
         });
         NeoForge.EVENT_BUS.addListener(GrimStorageClient::tick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post e) -> TableList.tick());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.TagsUpdatedEvent e) -> TerminalList.stale = true);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RecipesUpdatedEvent e) -> com.xtri6.grimstorage.storage.TableRecipes.forget());
         NeoForge.EVENT_BUS.addListener(MachineExport::register);
     }

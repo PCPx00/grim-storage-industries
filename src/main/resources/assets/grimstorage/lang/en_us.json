@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "Nothing matches your search",
   "gui.grimstorage.sections.none_ready": "Nothing you can make right now. Press Can make on the right to see every recipe.",
   "gui.grimstorage.sections.none": "Nothing to craft yet. Add a Recipe Card or a machine.",
+  "gui.grimstorage.sections.mods": "Mods",
   "gui.grimstorage.write_card": "Write this recipe on a Recipe Card from your inventory (a blank one first). The items stay in the grid.",
   "gui.grimstorage.write_card.done": "Recipe Card written: %s",
   "gui.grimstorage.write_card.no_card": "Carry a Recipe Card to write the recipe on",

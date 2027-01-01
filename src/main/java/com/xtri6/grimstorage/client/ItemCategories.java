@@ -82,6 +82,7 @@ public final class ItemCategories {
     /** Call when the terminal opens: tags or packs may have changed since last time. */
     public static void reset() {
         CACHE.clear();
+        TerminalCraftView.reset();
         building = null;
     }
 

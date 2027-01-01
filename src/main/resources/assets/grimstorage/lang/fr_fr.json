@@ -324,6 +324,7 @@
   "gui.grimstorage.sections.no_match": "Rien ne correspond à votre recherche",
   "gui.grimstorage.sections.none_ready": "Rien de réalisable pour l'instant. Appuyez sur Réalisables à droite pour voir toutes les recettes.",
   "gui.grimstorage.sections.none": "Rien à fabriquer pour l'instant. Ajoutez une carte de recette ou une machine.",
+  "gui.grimstorage.sections.mods": "Mods",
   "gui.grimstorage.write_card": "Écrit cette recette sur une carte de recette de votre inventaire (une vierge d'abord). Les objets restent dans la grille.",
   "gui.grimstorage.write_card.done": "Carte de recette écrite : %s",
   "gui.grimstorage.write_card.no_card": "Portez une carte de recette pour y écrire la recette",

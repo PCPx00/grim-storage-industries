@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.4.1
+
+---
+
+### Changed
+
+- With more than 5 mods, their sections fold away together under one Mods heading
+
+- The Craftable tab opens faster in big packs
+
+---
+
+### Fixes
+
+- The Craftable tab no longer stutters in big packs while items move in and out of storage
+
+- The server no longer works out everything you can make again each time an amount changes, only when a new kind of item comes in or one runs out
+
+---
+
 ## 2.4.0
 
 ---

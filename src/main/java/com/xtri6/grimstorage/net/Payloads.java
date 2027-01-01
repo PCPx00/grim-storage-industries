@@ -601,11 +601,12 @@ public final class Payloads {
         }
     }
 
-    public record CanMake(int containerId, List<net.minecraft.world.item.Item> items) implements CustomPacketPayload {
+    public record CanMake(int containerId, java.util.BitSet items) implements CustomPacketPayload {
         public static final Type<CanMake> TYPE = id("can_make");
         public static final StreamCodec<RegistryFriendlyByteBuf, CanMake> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, CanMake::containerId,
-                ByteBufCodecs.registry(net.minecraft.core.registries.Registries.ITEM).apply(ByteBufCodecs.list()), CanMake::items, CanMake::new);
+                StreamCodec.of(net.minecraft.network.FriendlyByteBuf::writeBitSet, net.minecraft.network.FriendlyByteBuf::readBitSet), CanMake::items,
+                CanMake::new);
 
         @Override
         public Type<? extends CustomPacketPayload> type() {
@@ -615,16 +616,16 @@ public final class Payloads {
 
     private static void onCanMakeRequest(CanMakeRequest p, IPayloadContext ctx) {
         if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
-            java.util.Set<net.minecraft.world.item.Item> now = m.canMake();
+            java.util.BitSet now = m.canMake();
             if (now != null) {
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new CanMake(p.containerId(), List.copyOf(now)));
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new CanMake(p.containerId(), now));
             }
         }
     }
 
     private static void onCanMake(CanMake p, IPayloadContext ctx) {
         if (ctx.player().containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
-            m.clientCanMake = new java.util.HashSet<>(p.items());
+            m.clientCanMake = p.items();
         }
     }
 

@@ -37,6 +37,8 @@ final class TerminalCraftView {
     private static final int ALWAYS_OPEN = 3 * COLS;
     /** A mod with fewer items than this is listed under Misc. */
     private static final int MIN_MOD = 4;
+    /** With more mods than this, they fold away together under one heading. */
+    private static final int MAX_LOOSE_MODS = 5;
     /** The order of the sections; an item goes in the first it fits. */
     private static final Category[] ORDER = {Category.TOOLS, Category.ARMOR, Category.FOOD, Category.INGOTS, Category.ORES, Category.BUILDING,
             Category.FARMING, Category.MOB_DROPS, Category.MISC};
@@ -51,6 +53,9 @@ final class TerminalCraftView {
         int can;
         int cannot;
         boolean open;
+        /** The mods under this heading (only the Mods section has any). */
+        List<Section> inside = List.of();
+        boolean inner;
 
         Section(String id, Component name, @Nullable Category icon) {
             this.id = id;
@@ -77,6 +82,8 @@ final class TerminalCraftView {
     private List<Section> sections = List.of();
     private List<Line> lines = List.of();
     private Set<ItemKey> away = Set.of();
+    private TerminalList list;
+    private int cannot;
     private Set<ItemKey> shown = Set.of();
 
     TerminalCraftView(TerminalScreen screen) {
@@ -99,6 +106,8 @@ final class TerminalCraftView {
             shutInSearch.clear();
         }
         away = list.away;
+        this.list = list;
+        cannot = 0;
         Set<String> pins = new HashSet<>(ClientConfig.pinned());
         Section pinned = new Section("pinned", Component.translatable("gui.grimstorage.sections.pinned"), null);
         Map<Category, Section> kinds = new EnumMap<>(Category.class);
@@ -109,33 +118,26 @@ final class TerminalCraftView {
         Set<ItemKey> now = new HashSet<>();
         boolean only = onlyReady();
         for (TerminalMenu.Entry e : list.view) {
-            net.minecraft.resources.ResourceLocation id = BuiltInRegistries.ITEM.getKey(e.key().item());
             Section s;
-            if (pins.contains(id.toString())) {
+            if (!pins.isEmpty() && pins.contains(BuiltInRegistries.ITEM.getKey(e.key().item()).toString())) {
                 s = pinned;
             } else {
-                int mask = ItemCategories.mask(e.key().stack());
-                s = null;
-                for (Category c : ORDER) {
-                    if ((mask & 1 << c.ordinal()) != 0) {
-                        s = kinds.get(c);
-                        break;
-                    }
-                }
-                if (s == null) {
-                    s = id.getNamespace().equals("minecraft") ? kinds.get(Category.MISC)
-                            : mods.computeIfAbsent(id.getNamespace(), m -> new Section("mod:" + m, Component.literal(modName(m)), null));
-                }
+                Object place = PLACES.computeIfAbsent(e.key().item(), i -> place(e.key().stack()));
+                s = place instanceof Category c ? kinds.get(c) : mods.computeIfAbsent((String) place,
+                        m -> new Section("mod:" + m, Component.literal(modName(m)), null));
             }
             boolean can = can(e);
             if (can) {
                 s.can++;
             } else {
                 s.cannot++;
+                cannot++;
             }
             if (!only || can || s == pinned || keep && shown.contains(e.key())) {
                 s.items.add(e);
-                now.add(e.key());
+                if (only) {
+                    now.add(e.key());
+                }
             }
         }
         shown = now;
@@ -160,9 +162,22 @@ final class TerminalCraftView {
                 all.add(kinds.get(c));
             }
         }
-        all.addAll(byName.values());
+        List<Section> loose = new ArrayList<>(byName.values());
+        loose.removeIf(s -> s.items.isEmpty());
+        if (loose.size() > MAX_LOOSE_MODS && search.isEmpty()) {
+            Section group = new Section("mods", Component.translatable("gui.grimstorage.sections.mods"), null);
+            for (Section s : loose) {
+                s.inner = true;
+                group.can += s.can;
+                group.cannot += s.cannot;
+            }
+            group.inside = loose;
+            all.add(group);
+        } else {
+            all.addAll(loose);
+        }
         all.add(misc);
-        all.removeIf(s -> s.items.isEmpty() && s.bulk.isEmpty());
+        all.removeIf(s -> s.items.isEmpty() && s.bulk.isEmpty() && s.inside.isEmpty());
         sections = all;
         layout();
     }
@@ -170,18 +185,44 @@ final class TerminalCraftView {
     private void layout() {
         int total = 0;
         for (Section s : sections) {
-            total += s.items.size() + s.bulk.size();
+            total += s.items.size() + s.bulk.size() + (s.inside.isEmpty() ? 0 : ALWAYS_OPEN + 1);
         }
         List<Line> out = new ArrayList<>();
-        for (Section s : sections) {
+        add(sections, total, out);
+        lines = out;
+    }
+
+    private void add(List<Section> list, int total, List<Line> out) {
+        for (Section s : list) {
             s.open = !search.isEmpty() ? !shutInSearch.contains(s.id)
-                    : FOLDED.getOrDefault(s.id, s.id.equals("pinned") || total <= ALWAYS_OPEN || sections.size() == 1);
+                    : FOLDED.getOrDefault(s.id, s.id.equals("pinned") || total <= ALWAYS_OPEN || list.size() == 1);
             out.add(new Line(s, -1));
             for (int i = 0; s.open && i < s.items.size() + s.bulk.size(); i += COLS) {
                 out.add(new Line(s, i));
             }
+            if (s.open && !s.inside.isEmpty()) {
+                add(s.inside, total, out);
+            }
         }
-        lines = out;
+    }
+
+    /** Where each item goes: a {@link Category}, or the id of its mod. */
+    private static final Map<net.minecraft.world.item.Item, Object> PLACES = new java.util.IdentityHashMap<>();
+
+    /** Tags may have changed. */
+    static void reset() {
+        PLACES.clear();
+    }
+
+    private static Object place(ItemStack stack) {
+        int mask = ItemCategories.mask(stack);
+        for (Category c : ORDER) {
+            if ((mask & 1 << c.ordinal()) != 0) {
+                return c;
+            }
+        }
+        String mod = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+        return mod.equals("minecraft") ? Category.MISC : mod;
     }
 
     private static String modName(String id) {
@@ -190,7 +231,8 @@ final class TerminalCraftView {
 
     /** Every ingredient is stored or can be made. */
     boolean can(TerminalMenu.Entry e) {
-        return e.craftable() && !away.contains(e.key());
+        TerminalMenu menu = screen.getMenu();
+        return e.craftable() && (menu.clientCanMake != null ? menu.clientCan(e.key().item()) : !away.contains(e.key()));
     }
 
     int maxScroll() {
@@ -218,7 +260,7 @@ final class TerminalCraftView {
     TerminalMenu.Entry item(int line, int col) {
         Line l = line(line);
         int i = l == null || l.heading() ? -1 : l.from + col - l.section.bulk.size();
-        return i < 0 || i >= l.section.items.size() ? null : l.section.items.get(i);
+        return i < 0 || i >= l.section.items.size() ? null : list.live(l.section.items.get(i));
     }
 
     /** Folds the section whose heading is on this line. False if it is no heading. */
@@ -242,6 +284,7 @@ final class TerminalCraftView {
     void foldAll(boolean open) {
         for (Section s : sections) {
             FOLDED.put(s.id, open);
+            s.inside.forEach(in -> FOLDED.put(in.id, open));
         }
         layout();
     }
@@ -256,7 +299,7 @@ final class TerminalCraftView {
         int x1 = x0 + COLS * 18;
         if (lines.isEmpty()) {
             Component none = Component.translatable(!search.isEmpty() ? "gui.grimstorage.sections.no_match"
-                    : onlyReady() && !away.isEmpty() ? "gui.grimstorage.sections.none_ready" : "gui.grimstorage.sections.none");
+                    : onlyReady() && cannot > 0 ? "gui.grimstorage.sections.none_ready" : "gui.grimstorage.sections.none");
             int y = y0 + 36;
             for (var part : font.split(none, COLS * 18 - 16)) {
                 g.drawString(font, part, x0 + (x1 - x0 - font.width(part)) / 2, y, t.textFaint(), false);
@@ -274,22 +317,23 @@ final class TerminalCraftView {
             }
             Section s = l.section;
             int y = y0 + row * 18;
-            g.fill(x0, y, x1, y + 17, scroll + row == hot ? t.buttonHover() : Theme.withAlpha(t.panelTop() & 0xFFFFFF, 0xC0));
+            int x = x0 + (s.inner ? 8 : 0);
+            g.fill(x, y, x1, y + 17, scroll + row == hot ? t.buttonHover() : Theme.withAlpha(t.panelTop() & 0xFFFFFF, 0xC0));
             if (s.open) {
-                g.fill(x0, y, x0 + 2, y + 17, t.accent());
+                g.fill(x, y, x + 2, y + 17, t.accent());
             }
             if (s.icon != null) {
                 com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                g.blit(TerminalScreen.TAB_ICONS, x0 + 4, y + 1, s.icon.ordinal() * 16, 0, 16, 16, 176, 16);
+                g.blit(TerminalScreen.TAB_ICONS, x + 4, y + 1, s.icon.ordinal() * 16, 0, 16, 16, 176, 16);
             } else if (!s.bulk.isEmpty()) {
-                BulkRender.draw(g, s.bulk.get(0).key(), x0 + 4, y + 1);
+                BulkRender.draw(g, s.bulk.get(0).key(), x + 4, y + 1);
             } else {
-                ItemStack icon = s.items.get(0).key().stack();
-                g.renderItem(icon, x0 + 4, y + 1);
+                ItemStack icon = s.inside.isEmpty() ? s.items.get(0).key().stack() : new ItemStack(net.minecraft.world.item.Items.KNOWLEDGE_BOOK);
+                g.renderItem(icon, x + 4, y + 1);
             }
             arrow(g, x1 - 12, y + 5, s.open, s.open ? t.accent() : t.textDim());
-            g.drawString(font, Ui.fit(font, s.name.getString(), x1 - x0 - 42), x0 + 24, y + 1, s.open ? t.accent() : t.text(), false);
-            TerminalScreen.small(g, count(s).getString(), x0 + 24, y + 10, t.textDim());
+            g.drawString(font, Ui.fit(font, s.name.getString(), x1 - x - 42), x + 24, y + 1, s.open ? t.accent() : t.text(), false);
+            TerminalScreen.small(g, count(s).getString(), x + 24, y + 10, t.textDim());
         }
     }
 

@@ -43,6 +43,9 @@ final class TerminalList {
         final String id;
         final String mod;
         final int categories;
+        /** Places in the lists sorted by name and by id; comparing numbers is far quicker than names. */
+        int nameRank;
+        int idRank;
         long stocked = Long.MIN_VALUE / 2;
         /** The last search tried on it, and whether it matched. */
         @Nullable
@@ -67,7 +70,68 @@ final class TerminalList {
     /** {@code away}: 1 for something that can't be made right now, listed after what can. */
     private record Row(TerminalMenu.Entry entry, Info info, int pin, int away) {}
 
-    private final java.util.Map<ItemKey, Info> infos = new java.util.HashMap<>();
+    /** Kept between openings: a big pack has 30,000 of them. */
+    private static final java.util.Map<ItemKey, Info> infos = new java.util.HashMap<>();
+    /** Tags changed, so an item may belong in another tab. May be set from any thread. */
+    static volatile boolean stale = true;
+    private static String language = "";
+
+    /** The terminal opens: forgets names and tabs if they may have changed since last time. */
+    static void freshen() {
+        String now = net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected();
+        if (stale || !now.equals(language)) {
+            stale = false;
+            language = now;
+            infos.clear();
+            ranked = -1;
+            ItemCategories.reset();
+        }
+    }
+
+    /** How many of them are ranked. */
+    private static int ranked = -1;
+
+    private static void rank() {
+        List<Info> all = new ArrayList<>(infos.values());
+        all.sort(Comparator.comparing(i -> i.name));
+        for (int i = 0; i < all.size(); i++) {
+            all.get(i).nameRank = i > 0 && all.get(i).name.equals(all.get(i - 1).name) ? all.get(i - 1).nameRank : i;
+        }
+        all.sort(Comparator.comparing(i -> i.id));
+        for (int i = 0; i < all.size(); i++) {
+            all.get(i).idRank = i > 0 && all.get(i).id.equals(all.get(i - 1).id) ? all.get(i - 1).idRank : i;
+        }
+        ranked = infos.size();
+    }
+
+    /** What is stored right now, for the Craftable tab: it looks amounts up here instead of listing everything again. */
+    private java.util.Map<ItemKey, TerminalMenu.Entry> live = java.util.Map.of();
+    private long craftables;
+
+    /** Takes in new amounts. False if what can be crafted changed too, and everything has to be listed again. */
+    boolean recount(TerminalMenu menu) {
+        java.util.Map<ItemKey, TerminalMenu.Entry> now = new java.util.HashMap<>(menu.clientEntries.size() * 2);
+        long sum = 0;
+        int types = 0;
+        for (TerminalMenu.Entry e : menu.clientEntries) {
+            now.put(e.key(), e);
+            types += e.count() > 0 ? 1 : 0;
+            if (e.craftable()) {
+                sum += e.key().hashCode() * 0x9E3779B97F4A7C15L | 1;
+            }
+        }
+        live = now;
+        storedTypes = types;
+        boolean same = sum == craftables;
+        craftables = sum;
+        return same;
+    }
+
+    TerminalMenu.Entry live(TerminalMenu.Entry e) {
+        TerminalMenu.Entry now = live.get(e.key());
+        long count = now == null ? 0 : now.count();
+        return count == e.count() ? e : new TerminalMenu.Entry(e.key(), count, e.craftable(), e.learned(), e.added());
+    }
 
     private boolean found(ItemKey key, Info info, String query, String needle, boolean byMod) {
         if (!query.equals(info.searched)) {
@@ -103,6 +167,7 @@ final class TerminalList {
         long now = System.currentTimeMillis();
         if (infos.size() > 1000 && infos.size() > (menu.clientEntries.size() + TableList.items().size()) * 2) {
             infos.clear();
+            ranked = -1;
         }
         // pinned items (Alt-click) always come first, in the order they were pinned
         java.util.Map<String, Integer> pins = new java.util.HashMap<>();
@@ -155,10 +220,13 @@ final class TerminalList {
                 }
             }
         }
-        Comparator<Row> byName = Comparator.comparing(r -> r.info().name);
+        if (infos.size() != ranked) {
+            rank();
+        }
+        Comparator<Row> byName = Comparator.comparingInt(r -> r.info().nameRank);
         Comparator<Row> cmp = switch (sort) {
             case 1 -> byName;
-            case 2 -> Comparator.<Row, String>comparing(r -> r.info().id);
+            case 2 -> Comparator.<Row>comparingInt(r -> r.info().idRank);
             case 3 -> Comparator.<Row>comparingLong(r -> r.entry().added()).reversed().thenComparing(byName);
             default -> Comparator.<Row>comparingLong(r -> r.entry().count()).reversed().thenComparingInt(Row::away).thenComparing(byName);
         };
@@ -168,6 +236,9 @@ final class TerminalList {
         rows.sort(Comparator.comparingInt(Row::pin).thenComparing(cmp));
         away = new java.util.HashSet<>();
         for (Row r : rows) {
+            if (menu.clientCanMake != null) {
+                break;
+            }
             if (r.away() > 0) {
                 away.add(r.entry().key());
             }
@@ -212,7 +283,7 @@ final class TerminalList {
 
     /** As the server worked it out; a guess from the crafting table's recipes until it has. */
     private static boolean can(TerminalMenu menu, @Nullable com.xtri6.grimstorage.storage.TableRecipes.Reach reach, ItemKey key, boolean machine) {
-        return menu.clientCanMake != null ? menu.clientCanMake.contains(key.item()) : machine || reach == null || reach.has(key.item());
+        return menu.clientCanMake != null ? menu.clientCan(key.item()) : machine || reach == null || reach.has(key.item());
     }
 
     /** Takes the sorted items as the new list. */
