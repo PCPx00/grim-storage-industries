@@ -2,7 +2,6 @@ package com.xtri6.grimstorage.menu;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import com.xtri6.grimstorage.Registration;
 import com.xtri6.grimstorage.block.entity.GhostContainer;
@@ -18,9 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /** Editing screens for the card in your hand. */
@@ -93,8 +89,8 @@ public final class CardMenus {
             }
             List<ItemStack> items = new ArrayList<>(grid.items());
             CraftingInput input = CraftingInput.of(3, 3, items);
-            Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-            ItemStack out = recipe.map(r -> r.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+            GridRecipes.Match match = GridRecipes.pick(player, input);
+            ItemStack out = match == null ? ItemStack.EMPTY : match.result();
             result.setItem(0, out);
             ItemStack card = card();
             if (card.getItem() instanceof RecipeCardItem) {
@@ -110,6 +106,13 @@ public final class CardMenus {
         /** Button 0: switch between "any variant" (any planks will do) and exact items. */
         @Override
         public boolean clickMenuButton(Player p, int id) {
+            if (id == GridRecipes.NEXT || id == GridRecipes.BACK) {
+                // what else these items can make
+                if (!p.level().isClientSide && GridRecipes.swap(p, CraftingInput.of(3, 3, new ArrayList<>(grid.items())), result.getItem(0), id == GridRecipes.BACK)) {
+                    onGhostChanged();
+                }
+                return true;
+            }
             if (id == 0 && card().getItem() instanceof RecipeCardItem) {
                 ItemStack card = card();
                 if (exact()) {

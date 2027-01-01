@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "Desligado",
   "gui.grimstorage.card.jei_hint": "Ou aperte + em qualquer receita",
   "gui.grimstorage.processing_card.jei_hint": "Ou aperte + em qualquer receita",
+  "gui.grimstorage.swap_recipe": "Trocar receita (%s de %s)",
+  "gui.grimstorage.swap_recipe.hint": "Clique para a próxima, Shift + clique para a anterior",
   "gui.grimstorage.write_card": "Grava esta receita em um Cartão de Receita do seu inventário (um em branco primeiro). Os itens ficam na grade.",
   "gui.grimstorage.write_card.done": "Cartão de Receita gravado: %s",
   "gui.grimstorage.write_card.no_card": "Carregue um Cartão de Receita para gravar a receita",

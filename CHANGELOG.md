@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.3.0
+
+---
+
+### Added
+
+- A swap button for items that can make more than one thing. It shows up next to the crafting result in the terminal
+
+- Click it for the next result, Shift-click to go back. Hover it to see everything those items can make
+
+- Recipe Cards have the same button
+
+- Pressing + in EMI, JEI or REI now gives you the recipe you picked, even if another one uses the same items
+
+---
+
+### Changed
+
+- Shift-crafting and the pencil use the result you swapped to
+
+- The terminal remembers your pick until the world or server restarts
+
+- The guide book explains the new button
+
+---
+
+### Fixes
+
+- A Recipe Card always crafts the item shown on it, before it could make a different one with the same ingredients
+
+---
+
 ## 2.2.2
 
 ---

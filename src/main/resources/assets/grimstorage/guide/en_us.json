@@ -229,6 +229,7 @@
           "text": [
             "The terminal has its own 3x3 crafting grid on the right. Put ingredients in and take the result.",
             "When a slot runs out, it **refills itself from storage**, so you can keep crafting. **Shift-click** the result to craft a full stack at once.",
+            "Can the same items make more than one thing? A **⇄** button shows up next to the result. **Click** it to swap to the next one, **Shift-click** to go back. It remembers your pick, and the pencil writes that one on the card.",
             "The small **x** puts everything in the grid back into storage. Closing the terminal does the same.",
             "With **JEI, EMI or REI**, press **+** on a crafting recipe to fill the grid from storage and your inventory. The **pencil** writes the grid's recipe on a Recipe Card you carry; the items stay put.",
             "If something is missing, it shows **faded** in its slot. **Blue** ones the network can make: click one, or press the **hammer** to craft them all, and the grid fills itself in when they are ready. **Red** ones it can't make; press **R** on one for its recipe."
@@ -427,6 +428,7 @@
           "title": "Recipe Cards",
           "text": [
             "Use a blank card to open its grid. **Click items into the grid** to set the recipe. They are only pictures; nothing is used up. The result appears on the right.",
+            "Same items, different things? Press **⇄** under the result to swap.",
             "Sneak and use a card to wipe it. Hold just one card at a time to edit it."
           ],
           "recipe": "grimstorage:recipe_card"

@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "关",
   "gui.grimstorage.card.jei_hint": "或在任意配方上按 +",
   "gui.grimstorage.processing_card.jei_hint": "或在任意配方上按 +",
+  "gui.grimstorage.swap_recipe": "切换配方（%s / %s）",
+  "gui.grimstorage.swap_recipe.hint": "点击切换到下一个，Shift+点击切换到上一个",
   "gui.grimstorage.write_card": "把这个配方写到你背包里的配方卡上（优先空白卡）。物品会留在合成格里。",
   "gui.grimstorage.write_card.done": "配方卡已写入：%s",
   "gui.grimstorage.write_card.no_card": "带着配方卡才能写入配方",

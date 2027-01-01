@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "Aus",
   "gui.grimstorage.card.jei_hint": "Oder drücke + bei einem Rezept",
   "gui.grimstorage.processing_card.jei_hint": "Oder drücke + bei einem Rezept",
+  "gui.grimstorage.swap_recipe": "Rezept wechseln (%s von %s)",
+  "gui.grimstorage.swap_recipe.hint": "Klick für das nächste, Umschalt-Klick für das vorige",
   "gui.grimstorage.write_card": "Dieses Rezept auf eine Rezeptkarte aus deinem Inventar schreiben (zuerst eine leere). Die Gegenstände bleiben im Raster.",
   "gui.grimstorage.write_card.done": "Rezeptkarte beschrieben: %s",
   "gui.grimstorage.write_card.no_card": "Trage eine Rezeptkarte bei dir, um das Rezept darauf zu schreiben",

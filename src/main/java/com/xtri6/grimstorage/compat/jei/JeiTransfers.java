@@ -96,6 +96,7 @@ public final class JeiTransfers {
                     ids.add(i);
                     stacks.add(pick(inputs.get(i), player).copyWithCount(1));
                 }
+                PacketDistributor.sendToServer(new Payloads.PreferRecipe(menu.containerId, recipe.id()));
                 PacketDistributor.sendToServer(new Payloads.SetGhosts(menu.containerId, true, ids, stacks));
             }
             return null;
@@ -207,6 +208,7 @@ public final class JeiTransfers {
             }
             if (doTransfer) {
                 menu.clientWanted = options;
+                PacketDistributor.sendToServer(new Payloads.PreferRecipe(menu.containerId, recipe.id()));
                 PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, false, options));
             }
             return missing.isEmpty() ? null : new Missing(missing);

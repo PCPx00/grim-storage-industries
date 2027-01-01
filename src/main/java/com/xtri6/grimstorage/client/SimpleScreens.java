@@ -180,6 +180,7 @@ public final class SimpleScreens {
         }
 
         private com.xtri6.grimstorage.client.ui.GrimButton variants;
+        private RecipeSwapButton swap;
 
         @Override
         protected void init() {
@@ -189,12 +190,15 @@ public final class SimpleScreens {
                     minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
                 }
             }));
+            swap = addRenderableWidget(new RecipeSwapButton(leftPos + 124, topPos + 55, 16, 14, menu, 0, 9));
+            swap.update();
             variants.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.grimstorage.card.variants.tooltip")));
         }
 
         @Override
         protected void containerTick() {
             super.containerTick();
+            swap.update();
             variants.setMessage(Component.translatable(menu.exact() ? "gui.grimstorage.card.exact" : "gui.grimstorage.card.any"));
         }
 

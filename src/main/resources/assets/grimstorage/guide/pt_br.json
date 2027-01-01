@@ -229,6 +229,7 @@
           "text": [
             "O terminal tem sua própria grade 3x3 à direita. Coloque os ingredientes e pegue o resultado.",
             "Quando um slot acaba, ele **se reabastece do armazenamento**, então você pode continuar fabricando. **Shift-clique** no resultado para fazer uma pilha inteira de uma vez.",
+            "Os mesmos itens podem fazer mais de uma coisa? Um botão **⇄** aparece ao lado do resultado. **Clique** para trocar para a próxima e **Shift + clique** para voltar. Ele lembra sua escolha, e o lápis escreve essa no cartão.",
             "O pequeno **x** devolve tudo da grade para o armazenamento. Fechar o terminal faz o mesmo.",
             "Com **JEI, EMI ou REI**, aperte **+** em uma receita de fabricação para preencher a grade com o armazenamento e seu inventário. O **lápis** grava a receita da grade em um Cartão de Receita que você carrega; os itens ficam onde estão.",
             "Se faltar algo, o item aparece **apagado** no slot dele. Os **azuis** a rede sabe fabricar: clique em um, ou aperte o **martelo** para fabricar todos, e a grade se completa sozinha quando ficarem prontos. Os **vermelhos** ela não sabe fabricar; aperte **R** em um deles para ver a receita."
@@ -427,6 +428,7 @@
           "title": "Cartões de Receita",
           "text": [
             "Use um cartão em branco para abrir a grade dele. **Clique com itens na grade** para definir a receita. São só imagens; nada é gasto. O resultado aparece à direita.",
+            "Mesmos itens, resultados diferentes? Aperte **⇄** abaixo do resultado para trocar.",
             "Agache e use um cartão para apagá-lo. Segure só um cartão por vez para editá-lo."
           ],
           "recipe": "grimstorage:recipe_card"

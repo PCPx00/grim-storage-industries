@@ -116,6 +116,48 @@ public final class ScreenshotCheck {
                 GrimStorage.LOGGER.error("[Shots] order", ex);
             }
         }));
+        java.util.function.Consumer<ServerPlayer> twoRecipes = sp -> {
+            var rm = sp.serverLevel().getRecipeManager();
+            List<net.minecraft.world.item.crafting.RecipeHolder<?>> all = new java.util.ArrayList<>(rm.getRecipes());
+            for (var out : List.of(Items.IRON_BARS, Items.CAULDRON, Items.BUCKET)) {
+                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("grimstorage", "shot_" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(out).getPath());
+                var in = net.minecraft.core.NonNullList.withSize(6, net.minecraft.world.item.crafting.Ingredient.of(Items.IRON_INGOT));
+                all.removeIf(h -> h.id().equals(id));
+                all.add(new net.minecraft.world.item.crafting.RecipeHolder<>(id, new net.minecraft.world.item.crafting.ShapelessRecipe("",
+                        net.minecraft.world.item.crafting.CraftingBookCategory.MISC, new ItemStack(out), in)));
+            }
+            rm.replaceRecipes(all);
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(rm.getOrderedRecipes()));
+        };
+        Runnable overSwap = () -> {
+            // the mouse over the button, pressed once
+            if (Minecraft.getInstance().screen != null) {
+                for (var w : Minecraft.getInstance().screen.children()) {
+                    if (w instanceof com.xtri6.grimstorage.client.ui.GrimButton b && "\u21c4".equals(b.getMessage().getString())) {
+                        GrimStorage.LOGGER.info("[Shots] swap button visible={}", b.visible);
+                        b.onPress();
+                        b.setFocused(true);
+                    }
+                }
+            }
+        };
+        SHOTS.add(new Shot("w07_swap", true, sp -> {
+            twoRecipes.accept(sp);
+            atTerminal.accept(sp);
+            TerminalMenu m = (TerminalMenu) sp.containerMenu;
+            for (int i = 0; i < 6; i++) {
+                m.getSlot(m.gridStart + i).set(new ItemStack(Items.IRON_INGOT));
+            }
+        }, overSwap));
+        SHOTS.add(new Shot("w07_swap_card", true, sp -> {
+            twoRecipes.accept(sp);
+            sp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.xtri6.grimstorage.Registration.RECIPE_CARD.get()));
+            sp.getMainHandItem().use(sp.serverLevel(), sp, net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (sp.containerMenu instanceof com.xtri6.grimstorage.menu.CardMenus.Recipe r) {
+                r.setGhosts(true, List.of(0, 1, 2, 3, 4, 5), java.util.Collections.nCopies(6, new ItemStack(Items.IRON_INGOT)));
+            }
+        }, overSwap));
+        SHOTS.add(new Shot("w07_guide", true, sp -> {}, () -> book(3, 7)));
         SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
             sp.teleportTo(sp.serverLevel(), 2.5, 220.6, 4.5, 200f, 15f);

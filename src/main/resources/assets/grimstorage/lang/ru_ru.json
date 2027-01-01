@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "Выкл",
   "gui.grimstorage.card.jei_hint": "Или нажмите + на любом рецепте",
   "gui.grimstorage.processing_card.jei_hint": "Или нажмите + на любом рецепте",
+  "gui.grimstorage.swap_recipe": "Сменить рецепт (%s из %s)",
+  "gui.grimstorage.swap_recipe.hint": "Щелчок — следующий, Shift + щелчок — предыдущий",
   "gui.grimstorage.write_card": "Записать этот рецепт на карту рецепта из вашего инвентаря (сначала на пустую). Предметы остаются в сетке.",
   "gui.grimstorage.write_card.done": "Карта рецепта записана: %s",
   "gui.grimstorage.write_card.no_card": "Возьмите с собой карту рецепта, чтобы записать рецепт",

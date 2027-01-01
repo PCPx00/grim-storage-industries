@@ -109,6 +109,29 @@ public final class SystemCheck {
         GrimStorage.LOGGER.info("[SystemCheck] " + fmt, args);
     }
 
+    private static List<net.minecraft.world.item.crafting.RecipeHolder<?>> swapUsual;
+    private static Item swapWant;
+    private static long swapHad;
+
+    /** A milk bucket and bedrock make {@code result}; {@code keepsMilk}: the bucket comes back full. */
+    private static net.minecraft.world.item.crafting.RecipeHolder<?> swapRecipe(String name, ItemStack result, boolean keepsMilk) {
+        var in = net.minecraft.core.NonNullList.of(net.minecraft.world.item.crafting.Ingredient.EMPTY,
+                net.minecraft.world.item.crafting.Ingredient.of(Items.MILK_BUCKET), net.minecraft.world.item.crafting.Ingredient.of(Items.BEDROCK));
+        return new net.minecraft.world.item.crafting.RecipeHolder<>(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("grimstorage", name),
+                new net.minecraft.world.item.crafting.ShapelessRecipe("", net.minecraft.world.item.crafting.CraftingBookCategory.MISC, result, in) {
+                    @Override
+                    public net.minecraft.core.NonNullList<ItemStack> getRemainingItems(net.minecraft.world.item.crafting.CraftingInput input) {
+                        var back = super.getRemainingItems(input);
+                        for (int i = 0; keepsMilk && i < input.size(); i++) {
+                            if (input.getItem(i).is(Items.MILK_BUCKET)) {
+                                back.set(i, new ItemStack(Items.MILK_BUCKET));
+                            }
+                        }
+                        return back;
+                    }
+                });
+    }
+
     private static ItemStack recipeCard(Item... grid) {
         ItemStack card = new ItemStack(Registration.RECIPE_CARD.get());
         List<ItemStack> g = new ArrayList<>();
@@ -1488,6 +1511,122 @@ public final class SystemCheck {
             boolean done = count(Items.CAMPFIRE) == camp[0] + 2 && count(Items.COAL) == 0 && count(Items.CHARCOAL) == 0 && net().jobs().isEmpty();
             if (done) {
                 ((AssemblerBlockEntity) level.getBlockEntity(at(2, 0, 0))).cardHandler().setStackInSlot(3, ItemStack.EMPTY);
+                NetworkManager.markDirty();
+            }
+            return done;
+        }));
+        STEPS.add(new Step("items that can make several things: swap, take, shift-craft, write a card, and the card makes that one", 0, () -> {
+            net.minecraft.world.item.crafting.RecipeManager rm = level.getRecipeManager();
+            List<net.minecraft.world.item.crafting.RecipeHolder<?>> usual = List.copyOf(rm.getRecipes());
+            List<net.minecraft.world.item.crafting.RecipeHolder<?>> more = new ArrayList<>(usual);
+            more.add(swapRecipe("swap_a", new ItemStack(Items.CAKE), false));
+            more.add(swapRecipe("swap_b", new ItemStack(Items.SPONGE, 2), true));
+            more.add(swapRecipe("swap_c", new ItemStack(Items.CAKE), false));
+            more.add(swapRecipe("swap_d", new ItemStack(Items.SLIME_BLOCK), false));
+            rm.replaceRecipes(more);
+            FakePlayer fp = FakePlayerFactory.getMinecraft(level);
+            fp.getInventory().clearContent();
+            com.xtri6.grimstorage.menu.GridRecipes.forgetAll();
+            try {
+                TerminalMenu menu = new TerminalMenu(981, fp.getInventory(), () -> NetworkManager.get(level, at(5, 0, 0)), p -> true);
+                int g = menu.gridStart;
+                menu.getSlot(g).set(new ItemStack(Items.MILK_BUCKET));
+                menu.getSlot(g + 1).set(new ItemStack(Items.BEDROCK, 64));
+                var all = com.xtri6.grimstorage.menu.GridRecipes.all(level, net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                        List.of(new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.BEDROCK))));
+                // three different results, each seen once, then round to the first; and back again
+                List<Item> seen = new ArrayList<>();
+                for (int i = 0; i < 4; i++) {
+                    seen.add(menu.getSlot(menu.resultIndex).getItem().getItem());
+                    menu.clickMenuButton(fp, com.xtri6.grimstorage.menu.GridRecipes.NEXT);
+                }
+                menu.clickMenuButton(fp, com.xtri6.grimstorage.menu.GridRecipes.BACK);
+                boolean round = all.size() == 3 && java.util.Set.copyOf(seen).size() == 3 && seen.get(3) == seen.get(0)
+                        && menu.getSlot(menu.resultIndex).getItem().is(seen.get(0));
+                // the sponge recipe keeps the whole milk bucket; the game's own choice would hand back an empty one
+                for (int i = 0; i < 3 && !menu.getSlot(menu.resultIndex).getItem().is(Items.SPONGE); i++) {
+                    menu.clickMenuButton(fp, com.xtri6.grimstorage.menu.GridRecipes.NEXT);
+                }
+                menu.clicked(menu.resultIndex, 0, ClickType.PICKUP, fp);
+                boolean took = menu.getCarried().is(Items.SPONGE) && menu.getCarried().getCount() == 2
+                        && menu.getSlot(g).getItem().is(Items.MILK_BUCKET) && menu.getSlot(g + 1).getItem().getCount() == 63
+                        && menu.getSlot(menu.resultIndex).getItem().is(Items.SPONGE);
+                menu.setCarried(ItemStack.EMPTY);
+                menu.clicked(menu.resultIndex, 0, ClickType.QUICK_MOVE, fp);
+                int shifted = fp.getInventory().countItem(Items.SPONGE);
+                boolean shift = shifted == 64 && fp.getInventory().countItem(Items.CAKE) == 0;
+                fp.getInventory().clearContent();
+                fp.getInventory().add(new ItemStack(Registration.RECIPE_CARD.get()));
+                boolean wrote = menu.writeCard(fp);
+                ItemStack card = fp.getInventory().getItem(0).copy();
+                com.xtri6.grimstorage.storage.Pattern pattern = com.xtri6.grimstorage.storage.Pattern.crafting(level, card);
+                boolean carded = wrote && pattern != null && pattern.outputs().getOrDefault(key(Items.SPONGE), 0L) == 2;
+                // a new terminal remembers the pick, and a pick from a recipe viewer wins over it
+                menu.getSlot(g).set(ItemStack.EMPTY);
+                menu.getSlot(g + 1).set(ItemStack.EMPTY);
+                TerminalMenu again = new TerminalMenu(980, fp.getInventory(), () -> NetworkManager.get(level, at(5, 0, 0)), p -> true);
+                again.getSlot(again.gridStart + 4).set(new ItemStack(Items.MILK_BUCKET));
+                again.getSlot(again.gridStart + 5).set(new ItemStack(Items.BEDROCK));
+                boolean kept = again.getSlot(again.resultIndex).getItem().is(Items.SPONGE);
+                again.prefer(fp, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("grimstorage", "swap_d"));
+                boolean viewer = again.getSlot(again.resultIndex).getItem().is(Items.SLIME_BLOCK);
+                again.getSlot(again.gridStart + 4).set(ItemStack.EMPTY);
+                again.getSlot(again.gridStart + 5).set(ItemStack.EMPTY);
+                // the card editor: the same button, and the card follows
+                fp.getInventory().clearContent();
+                fp.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Registration.RECIPE_CARD.get()));
+                CardMenus.Recipe editor = new CardMenus.Recipe(979, fp.getInventory(), InteractionHand.MAIN_HAND);
+                editor.setGhosts(true, List.of(0, 1), List.of(new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.BEDROCK)));
+                Item first = fp.getMainHandItem().get(Registration.RECIPE_CARD_DATA.get()).result().getItem();
+                editor.clickMenuButton(fp, com.xtri6.grimstorage.menu.GridRecipes.NEXT);
+                CardData.Recipe data = fp.getMainHandItem().get(Registration.RECIPE_CARD_DATA.get());
+                com.xtri6.grimstorage.storage.Pattern edited = com.xtri6.grimstorage.storage.Pattern.crafting(level, fp.getMainHandItem());
+                boolean editorSwaps = first == Items.SLIME_BLOCK && !data.result().is(first) && edited != null
+                        && edited.outputs().containsKey(ItemKey.of(data.result()));
+                info("swap: results={} round={} took={} shift={} ({}) card={} kept={} viewer={} editor={}", seen, round, took, shift, shifted, carded,
+                        kept, viewer, editorSwaps);
+                return round && took && shift && carded && kept && viewer && editorSwaps;
+            } finally {
+                fp.getInventory().clearContent();
+                rm.replaceRecipes(usual);
+                com.xtri6.grimstorage.menu.GridRecipes.forgetAll();
+            }
+        }));
+        STEPS.add(new Step("items that can make several things: a Soul Assembler makes what its card says", 200, () -> {
+            net.minecraft.world.item.crafting.RecipeManager rm = level.getRecipeManager();
+            AssemblerBlockEntity asm = (AssemblerBlockEntity) level.getBlockEntity(at(2, 0, 0));
+            if (asm.cardHandler().getStackInSlot(3).isEmpty()) {
+                swapUsual = List.copyOf(rm.getRecipes());
+                List<net.minecraft.world.item.crafting.RecipeHolder<?>> more = new ArrayList<>(swapUsual);
+                more.add(swapRecipe("swap_a", new ItemStack(Items.CAKE), false));
+                more.add(swapRecipe("swap_d", new ItemStack(Items.SLIME_BLOCK), false));
+                rm.replaceRecipes(more);
+                // the one the game would not give
+                var all = com.xtri6.grimstorage.menu.GridRecipes.all(level, net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+                        List.of(new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.BEDROCK))));
+                swapWant = all.get(1).result().getItem();
+                ItemStack card = recipeCard(Items.MILK_BUCKET, Items.BEDROCK, Items.AIR, Items.AIR, Items.AIR, Items.AIR, Items.AIR, Items.AIR, Items.AIR);
+                card.set(Registration.RECIPE_CARD_DATA.get(), new CardData.Recipe(card.get(Registration.RECIPE_CARD_DATA.get()).grid(), new ItemStack(swapWant)));
+                asm.cardHandler().setStackInSlot(3, card);
+                NetworkManager.markDirty();
+                net().insert(key(Items.MILK_BUCKET), 1, false);
+                net().insert(key(Items.BEDROCK), 1, false);
+                swapHad = -1;
+                return false;
+            }
+            if (swapHad < 0) {
+                // a tick later: the network has read the card
+                swapHad = count(swapWant);
+                CraftingPlanner.Plan p = net().request(key(swapWant), 1, "test");
+                info("swap card: wants {} plan ok={} missing={}", swapWant, p.ok(), p.missing());
+                return false;
+            }
+            boolean done = count(swapWant) == swapHad + 1 && count(Items.BEDROCK) == 0 && net().jobs().isEmpty();
+            if (done) {
+                info("swap card: {} made", swapWant);
+                asm.cardHandler().setStackInSlot(3, ItemStack.EMPTY);
+                rm.replaceRecipes(swapUsual);
+                net().extract(key(swapWant), 1, false);
                 NetworkManager.markDirty();
             }
             return done;

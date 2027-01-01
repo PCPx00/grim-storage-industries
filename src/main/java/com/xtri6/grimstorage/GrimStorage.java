@@ -35,6 +35,7 @@ public final class GrimStorage {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> {
             NetworkManager.clearAll();
             com.xtri6.grimstorage.storage.TableRecipes.forget();
+            com.xtri6.grimstorage.menu.GridRecipes.forgetAll();
         });
         NeoForge.EVENT_BUS.addListener(com.xtri6.grimstorage.storage.NetworkAccess::onBreak);
         NeoForge.EVENT_BUS.addListener(com.xtri6.grimstorage.command.DebugCommand::register);

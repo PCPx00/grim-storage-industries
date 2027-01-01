@@ -229,6 +229,7 @@
           "text": [
             "El terminal tiene su propia cuadrícula de 3x3 a la derecha. Pon los ingredientes y coge el resultado.",
             "Cuando una ranura se acaba, **se rellena sola desde el almacenamiento**, así puedes seguir fabricando. **Mayús-clic** en el resultado para fabricar una pila entera de golpe.",
+            "¿Los mismos objetos pueden hacer más de una cosa? Aparece un botón **⇄** junto al resultado. Haz **clic** para pasar a la siguiente y **Mayús + clic** para volver. Recuerda tu elección, y el lápiz escribe esa en la tarjeta.",
             "La pequeña **x** devuelve todo lo de la cuadrícula al almacenamiento. Cerrar el terminal hace lo mismo.",
             "Con **JEI, EMI o REI**, pulsa **+** en una receta de fabricación para llenar la cuadrícula desde el almacenamiento y tu inventario. El **lápiz** escribe la receta de la cuadrícula en una tarjeta de receta que lleves; los objetos se quedan donde están.",
             "Si falta algo, aparece **atenuado** en su ranura. La red puede fabricar los **azules**: haz clic en uno, o pulsa el **martillo** para fabricarlos todos, y la cuadrícula se llena sola cuando estén listos. Los **rojos** no los puede fabricar; pulsa **R** sobre uno para ver su receta."
@@ -427,6 +428,7 @@
           "title": "Tarjetas de receta",
           "text": [
             "Usa una tarjeta en blanco para abrir su cuadrícula. **Haz clic con objetos en la cuadrícula** para fijar la receta. Son solo imágenes; no se gasta nada. El resultado aparece a la derecha.",
+            "¿Mismos objetos, distintos resultados? Pulsa **⇄** bajo el resultado para cambiar.",
             "Agáchate y usa una tarjeta para borrarla. Sujeta solo una tarjeta a la vez para editarla."
           ],
           "recipe": "grimstorage:recipe_card"

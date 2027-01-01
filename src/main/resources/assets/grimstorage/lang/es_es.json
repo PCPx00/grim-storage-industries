@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "No",
   "gui.grimstorage.card.jei_hint": "O pulsa + en cualquier receta",
   "gui.grimstorage.processing_card.jei_hint": "O pulsa + en cualquier receta",
+  "gui.grimstorage.swap_recipe": "Cambiar receta (%s de %s)",
+  "gui.grimstorage.swap_recipe.hint": "Clic para la siguiente, Mayús + clic para la anterior",
   "gui.grimstorage.write_card": "Escribe esta receta en una tarjeta de receta de tu inventario (primero una en blanco). Los objetos se quedan en la cuadrícula.",
   "gui.grimstorage.write_card.done": "Tarjeta de receta escrita: %s",
   "gui.grimstorage.write_card.no_card": "Lleva una tarjeta de receta para escribir la receta",

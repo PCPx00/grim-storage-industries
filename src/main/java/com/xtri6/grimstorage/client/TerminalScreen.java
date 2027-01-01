@@ -105,6 +105,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     private TerminalUsesPopup uses;
     final TerminalGhosts ghosts;
     private GrimButton craftMissing;
+    /** Only there when the items in the grid can make more than one thing. */
+    private RecipeSwapButton swapRecipe;
     private TerminalSettings settings;
 
     public TerminalScreen(TerminalMenu menu, Inventory inv, Component title) {
@@ -186,6 +188,10 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
                 }, true);
         addRenderableWidget(craftMissing);
         updateCraftMissing();
+
+        swapRecipe = addRenderableWidget(new RecipeSwapButton(leftPos + TerminalMenu.RESULT_X - 19, topPos + TerminalMenu.RESULT_Y, 16, 16, menu,
+                menu.gridStart, menu.resultIndex));
+        swapRecipe.update();
 
         machineButton = new GrimButton(leftPos + RIGHT_X, topPos + 184, W - RIGHT_X - 8, 14, Component.empty(), b -> toggleMachines());
         machineButton.setTooltip(Tooltip.create(Component.translatable("gui.grimstorage.machines.button")));
@@ -416,6 +422,7 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
         craft.tick();
         ghosts.tick();
         updateCraftMissing();
+        swapRecipe.update();
         updateMachineButton();
         boolean shift = hasShiftDown();
         String typed = search.getValue();

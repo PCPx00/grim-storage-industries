@@ -311,6 +311,8 @@
   "gui.grimstorage.off": "Off",
   "gui.grimstorage.card.jei_hint": "Or press + on any recipe",
   "gui.grimstorage.processing_card.jei_hint": "Or press + on any recipe",
+  "gui.grimstorage.swap_recipe": "Swap recipe (%s of %s)",
+  "gui.grimstorage.swap_recipe.hint": "Click for the next one, Shift-click for the one before",
   "gui.grimstorage.write_card": "Write this recipe on a Recipe Card from your inventory (a blank one first). The items stay in the grid.",
   "gui.grimstorage.write_card.done": "Recipe Card written: %s",
   "gui.grimstorage.write_card.no_card": "Carry a Recipe Card to write the recipe on",

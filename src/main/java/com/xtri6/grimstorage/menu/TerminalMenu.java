@@ -5,7 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -43,7 +42,6 @@ import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidActionResult;
@@ -135,6 +133,9 @@ public class TerminalMenu extends GrimMenu {
 
     private final TransientCraftingContainer craftGrid = new TransientCraftingContainer(this, 3, 3);
     private final ResultContainer craftResult = new ResultContainer();
+    /** Server: the recipe the grid makes right now. */
+    @Nullable
+    private RecipeHolder<CraftingRecipe> gridRecipe;
     public final int gridStart;
     public final int resultIndex;
     private int shiftCrafted;
@@ -159,13 +160,52 @@ public class TerminalMenu extends GrimMenu {
             super(player, craftGrid, craftResult, 0, x, y);
         }
 
+        /**
+         * Uses up one of everything in the grid. The game's own slot looks the recipe up again to see what is handed
+         * back (an empty bucket), and would find the first one instead of the one that was picked.
+         */
+        private void take(Player p, ItemStack stack) {
+            RecipeHolder<CraftingRecipe> recipe = gridRecipe;
+            if (recipe == null || p.level().isClientSide) {
+                super.onTake(p, stack);
+                return;
+            }
+            checkTakeAchievements(stack);
+            CraftingInput.Positioned placed = craftGrid.asPositionedCraftInput();
+            CraftingInput input = placed.input();
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(p);
+            List<ItemStack> back = recipe.value().getRemainingItems(input);
+            net.neoforged.neoforge.common.CommonHooks.setCraftingPlayer(null);
+            for (int y = 0; y < input.height(); y++) {
+                for (int x = 0; x < input.width(); x++) {
+                    int slot = x + placed.left() + (y + placed.top()) * 3;
+                    if (!craftGrid.getItem(slot).isEmpty()) {
+                        craftGrid.removeItem(slot, 1);
+                    }
+                    ItemStack rest = back.get(x + y * input.width());
+                    ItemStack there = craftGrid.getItem(slot);
+                    if (rest.isEmpty()) {
+                        continue;
+                    }
+                    if (there.isEmpty()) {
+                        craftGrid.setItem(slot, rest);
+                    } else if (ItemStack.isSameItemSameComponents(there, rest)) {
+                        rest.grow(there.getCount());
+                        craftGrid.setItem(slot, rest);
+                    } else if (!p.getInventory().add(rest)) {
+                        p.drop(rest, false);
+                    }
+                }
+            }
+        }
+
         @Override
         public void onTake(Player p, ItemStack stack) {
             ItemStack[] before = new ItemStack[9];
             for (int i = 0; i < 9; i++) {
                 before[i] = craftGrid.getItem(i).copy();
             }
-            super.onTake(p, stack);
+            take(p, stack);
             StorageNetwork net = net();
             if (net == null) {
                 return;
@@ -179,6 +219,24 @@ public class TerminalMenu extends GrimMenu {
         }
     }
 
+    /** The next or previous thing the items in the grid can make. */
+    @Override
+    public boolean clickMenuButton(Player p, int id) {
+        if (id != GridRecipes.NEXT && id != GridRecipes.BACK) {
+            return super.clickMenuButton(p, id);
+        }
+        if (p instanceof ServerPlayer && GridRecipes.swap(p, craftGrid.asCraftInput(), craftResult.getItem(0), id == GridRecipes.BACK)) {
+            slotsChanged(craftGrid);
+        }
+        return true;
+    }
+
+    /** A recipe was picked in a recipe viewer: the grid makes that one, even if its items also make something else. */
+    public void prefer(ServerPlayer sp, net.minecraft.resources.ResourceLocation recipe) {
+        GridRecipes.prefer(sp, recipe);
+        slotsChanged(craftGrid);
+    }
+
     @Override
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
@@ -186,12 +244,10 @@ public class TerminalMenu extends GrimMenu {
             CraftingInput input = craftGrid.asCraftInput();
             Level level = sp.level();
             ItemStack out = ItemStack.EMPTY;
-            Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-            if (recipe.isPresent() && craftResult.setRecipeUsed(level, sp, recipe.get())) {
-                ItemStack made = recipe.get().value().assemble(input, level.registryAccess());
-                if (made.isItemEnabled(level.enabledFeatures())) {
-                    out = made;
-                }
+            GridRecipes.Match match = GridRecipes.pick(sp, input);
+            gridRecipe = match == null ? null : match.recipe();
+            if (match != null && craftResult.setRecipeUsed(level, sp, match.recipe())) {
+                out = match.result();
             }
             craftResult.setItem(0, out);
             setRemoteSlot(resultIndex, out);
@@ -298,12 +354,12 @@ public class TerminalMenu extends GrimMenu {
             return false;
         }
         CraftingInput input = CraftingInput.of(3, 3, grid);
-        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-        if (recipe.isEmpty()) {
+        GridRecipes.Match match = GridRecipes.pick(sp, input);
+        if (match == null) {
             sp.displayClientMessage(Component.translatable("gui.grimstorage.write_card.no_recipe").withStyle(ChatFormatting.RED), true);
             return false;
         }
-        ItemStack result = recipe.get().value().assemble(input, level.registryAccess());
+        ItemStack result = match.result();
         Inventory inv = sp.getInventory();
         int target = -1;
         for (int pass = 0; pass < 2 && target < 0; pass++) {
@@ -906,12 +962,12 @@ public class TerminalMenu extends GrimMenu {
             return false;
         }
         CraftingInput input = craftGrid.asCraftInput();
-        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
+        RecipeHolder<CraftingRecipe> recipe = gridRecipe;
         ItemStack one = craftResult.getItem(0);
-        if (recipe.isEmpty() || one.isEmpty()) {
+        if (recipe == null || one.isEmpty()) {
             return false;
         }
-        for (ItemStack r : recipe.get().value().getRemainingItems(input)) {
+        for (ItemStack r : recipe.value().getRemainingItems(input)) {
             if (!r.isEmpty()) {
                 return false;
             }

@@ -229,6 +229,7 @@
           "text": [
             "Le terminal a sa propre grille 3x3 à droite. Mettez les ingrédients et prenez le résultat.",
             "Quand un emplacement se vide, il **se remplit tout seul depuis le stockage**, vous pouvez donc continuer à fabriquer. **Maj-clic** sur le résultat pour fabriquer une pile entière d'un coup.",
+            "Les mêmes objets peuvent donner plusieurs choses ? Un bouton **⇄** apparaît à côté du résultat. **Clic** pour passer à la suivante, **Maj + clic** pour revenir. Votre choix est retenu, et le crayon écrit celui-là sur la carte.",
             "Le petit **x** remet tout le contenu de la grille dans le stockage. Fermer le terminal fait pareil.",
             "Avec **JEI, EMI ou REI**, appuyez sur **+** sur une recette de fabrication pour remplir la grille depuis le stockage et votre inventaire. Le **crayon** écrit la recette de la grille sur une carte de recette que vous portez ; les objets restent en place.",
             "S'il manque quelque chose, l'objet apparaît **estompé** dans son emplacement. Le réseau peut fabriquer les **bleus** : cliquez sur l'un d'eux, ou sur le **marteau** pour tous les fabriquer, et la grille se remplit toute seule quand ils sont prêts. Il ne peut pas fabriquer les **rouges** ; appuyez sur **R** sur l'un d'eux pour voir sa recette."
@@ -427,6 +428,7 @@
           "title": "Cartes de recette",
           "text": [
             "Utilisez une carte vierge pour ouvrir sa grille. **Cliquez avec des objets dans la grille** pour définir la recette. Ce ne sont que des images ; rien n'est consommé. Le résultat apparaît à droite.",
+            "Mêmes objets, résultats différents ? Appuyez sur **⇄** sous le résultat pour changer.",
             "Accroupi, utilisez une carte pour l'effacer. Ne tenez qu'une carte à la fois pour la modifier."
           ],
           "recipe": "grimstorage:recipe_card"

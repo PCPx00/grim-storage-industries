@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.annotation.Nullable;
 
@@ -16,7 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 /**
@@ -79,11 +77,12 @@ public final class Pattern {
             grid.add(s.isEmpty() ? ItemStack.EMPTY : s.copyWithCount(1));
         }
         CraftingInput input = CraftingInput.of(3, 3, grid);
-        Optional<RecipeHolder<CraftingRecipe>> found = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level);
-        if (found.isEmpty()) {
+        // the same items can make different things: the one the card was written for
+        com.xtri6.grimstorage.menu.GridRecipes.Match found = com.xtri6.grimstorage.menu.GridRecipes.making(level, input, data.result());
+        if (found == null) {
             return null;
         }
-        ItemStack result = found.get().value().assemble(input, level.registryAccess());
+        ItemStack result = found.result();
         ItemKey out = ItemKey.of(result);
         if (out == null) {
             return null;
@@ -97,8 +96,8 @@ public final class Pattern {
         }
         Map<ItemKey, Long> outs = new LinkedHashMap<>();
         outs.put(out, (long) result.getCount());
-        Pattern p = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), found.get(), null, false);
-        p.alternatives = craftingAlternatives(found.get().value(), in.keySet());
+        Pattern p = new Pattern(Kind.CRAFTING, in, outs, List.copyOf(grid), found.recipe(), null, false);
+        p.alternatives = craftingAlternatives(found.recipe().value(), in.keySet());
         return p;
     }
 

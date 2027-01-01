@@ -74,6 +74,7 @@ public final class Payloads {
         r.playToServer(SetGhosts.TYPE, SetGhosts.CODEC, Payloads::onSetGhosts);
         r.playToServer(FillGrid.TYPE, FillGrid.CODEC, Payloads::onFillGrid);
         r.playToServer(WriteCard.TYPE, WriteCard.CODEC, Payloads::onWriteCard);
+        r.playToServer(PreferRecipe.TYPE, PreferRecipe.CODEC, Payloads::onPreferRecipe);
     }
 
     // ------------------------------------------------------------------ server -> client
@@ -715,6 +716,30 @@ public final class Payloads {
     private static void onFillGrid(FillGrid p, IPayloadContext ctx) {
         if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
             m.fillGrid(sp, p.options(), p.topUp());
+        }
+    }
+
+    /** A recipe viewer's + button: the crafting recipe that was picked, in case its items can make something else too. */
+    public record PreferRecipe(int containerId, net.minecraft.resources.ResourceLocation recipe) implements CustomPacketPayload {
+        public static final Type<PreferRecipe> TYPE = id("prefer_recipe");
+        public static final StreamCodec<RegistryFriendlyByteBuf, PreferRecipe> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, PreferRecipe::containerId, net.minecraft.resources.ResourceLocation.STREAM_CODEC, PreferRecipe::recipe,
+                PreferRecipe::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    private static void onPreferRecipe(PreferRecipe p, IPayloadContext ctx) {
+        if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu.containerId == p.containerId()
+                && sp.level().getRecipeManager().byKey(p.recipe()).filter(h -> h.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe).isPresent()) {
+            if (sp.containerMenu instanceof TerminalMenu m) {
+                m.prefer(sp, p.recipe());
+            } else if (sp.containerMenu instanceof com.xtri6.grimstorage.menu.CardMenus.Recipe) {
+                com.xtri6.grimstorage.menu.GridRecipes.prefer(sp, p.recipe());
+            }
         }
     }
 

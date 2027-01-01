@@ -84,6 +84,7 @@ public final class ViewerActions {
             ids.add(i);
             stacks.add(pick(grid.get(i), player).copyWithCount(1));
         }
+        PacketDistributor.sendToServer(new Payloads.PreferRecipe(menu.containerId, id));
         PacketDistributor.sendToServer(new Payloads.SetGhosts(menu.containerId, true, ids, stacks));
         return true;
     }
@@ -138,6 +139,7 @@ public final class ViewerActions {
             return false;
         }
         menu.clientWanted = grid;
+        PacketDistributor.sendToServer(new Payloads.PreferRecipe(menu.containerId, id));
         PacketDistributor.sendToServer(new Payloads.FillGrid(menu.containerId, false, grid));
         return true;
     }
