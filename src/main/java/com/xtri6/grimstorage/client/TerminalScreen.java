@@ -906,7 +906,8 @@ public class TerminalScreen extends GrimScreen<TerminalMenu> {
     }
 
     private void send(@Nullable TerminalMenu.Entry e, int action) {
-        PacketDistributor.sendToServer(new Payloads.TerminalClick(menu.containerId, e == null ? ItemStack.EMPTY : e.key().stack(), action));
+        int id = e == null ? -1 : menu.clientSync.id(e.key());
+        PacketDistributor.sendToServer(new Payloads.TerminalClick(menu.containerId, id, e == null || id >= 0 ? ItemStack.EMPTY : e.key().stack(), action));
     }
 
     @Override

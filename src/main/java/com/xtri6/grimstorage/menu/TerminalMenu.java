@@ -466,6 +466,7 @@ public class TerminalMenu extends GrimMenu {
     private ItemKey maxOf;
     private int maxFound;
     private long maxVersion;
+    private int maxRest;
     private long maxEpoch;
 
     /** The order window asks for the most it can order. Worked out again only if storage changed since the last answer. */
@@ -485,7 +486,14 @@ public class TerminalMenu extends GrimMenu {
 
     private void searchMax(ServerPlayer sp) {
         StorageNetwork net = net();
-        if (maxSearch == null || net == null || !maxSearch.run(net, 3_000_000)) {
+        if (maxSearch == null || net == null || maxRest-- > 0) {
+            return;
+        }
+        long start = System.nanoTime();
+        boolean done = maxSearch.run(net, 3_000_000);
+        // a recipe with a huge tree: leave the server some ticks in between
+        maxRest = (int) Math.min(10, (System.nanoTime() - start) / 10_000_000);
+        if (!done) {
             return;
         }
         boolean news = !maxSearch.key().equals(maxOf) || maxSearch.max() != maxFound;
@@ -558,11 +566,12 @@ public class TerminalMenu extends GrimMenu {
 
     /** What the network can make out of an item, for the "What can it make?" window. */
     @Nullable
-    public Payloads.Uses uses(ItemKey key) {
+    public Payloads.Uses uses(ItemKey asked) {
         StorageNetwork net = net();
         if (net == null) {
             return null;
         }
+        ItemKey key = net.find(asked);
         List<com.xtri6.grimstorage.storage.ItemUses.Use> all = com.xtri6.grimstorage.storage.ItemUses.find(net, key);
         usesKey = key;
         usesSent = limit(all, MAX_USES);
@@ -844,10 +853,18 @@ public class TerminalMenu extends GrimMenu {
     }
 
     /** Server: a click on an item (or the empty grid) in the terminal screen. */
+    /** A click on the item with this number in the list (-1: on {@code key}, or on nothing). */
+    public void handleClick(ServerPlayer sp, int id, @Nullable ItemKey key, int action) {
+        handleClick(sp, id >= 0 ? sync.key(id) : key, action);
+    }
+
     public void handleClick(ServerPlayer sp, @Nullable ItemKey key, int action) {
         StorageNetwork net = net();
         if (net == null) {
             return;
+        }
+        if (key != null) {
+            key = net.find(key);
         }
         ItemStack carried = getCarried();
         switch (action) {

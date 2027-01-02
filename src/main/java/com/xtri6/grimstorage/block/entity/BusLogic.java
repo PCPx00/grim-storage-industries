@@ -613,7 +613,7 @@ public final class BusLogic implements PipePort {
             for (ItemStack f : filters.items()) {
                 ItemKey k = ItemKey.of(f);
                 if (k != null && !out.contains(k)) {
-                    out.add(k);
+                    out.add(net.find(k));
                 }
             }
             return out;

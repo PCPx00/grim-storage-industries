@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.5.1
+
+---
+
+### Fixes
+
+- Items that change their own data, like rings from the Relics mod, no longer get stuck in storage
+
+- Export Buses set to match data and Network Interfaces can send those items out too
+
+- Orders no longer say something is missing when a different mix of recipes would work
+
+- Max no longer comes out too low for some items with many recipes
+
+---
+
 ## 2.5.0
 
 ---

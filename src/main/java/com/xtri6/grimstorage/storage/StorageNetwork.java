@@ -622,6 +622,34 @@ public final class StorageNetwork {
     }
 
     /** Takes items out. Returns how many were taken. */
+    /**
+     * The stored item this one stands for. Usually the same, but some mods' item data never equals a copy of itself;
+     * then it is the stored one that is written to disk the same way.
+     */
+    public ItemKey find(ItemKey key) {
+        if (server == null || key.stack().getComponentsPatch().isEmpty() || contents().containsKey(key)) {
+            return key;
+        }
+        net.minecraft.nbt.Tag saved = null;
+        for (ItemKey k : contents().keySet()) {
+            if (k.item() != key.item()) {
+                continue;
+            }
+            try {
+                if (saved == null) {
+                    saved = key.saved(server.registryAccess());
+                }
+                if (saved.equals(k.saved(server.registryAccess()))) {
+                    return k;
+                }
+            } catch (RuntimeException e) {
+                // data that can't be written: nothing to compare
+                return key;
+            }
+        }
+        return key;
+    }
+
     public long extract(@Nullable ItemKey key, long amount, boolean simulate) {
         if (!isActive() || key == null || amount <= 0) {
             return 0;

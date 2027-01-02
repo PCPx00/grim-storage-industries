@@ -42,6 +42,14 @@ public final class TerminalSync {
         private record Sent(int id, TerminalMenu.Entry entry) {}
 
         private final Map<ItemKey, Sent> sent = new HashMap<>();
+        /** The stored item behind each number, for clicks: the client's copy of an item may not match it any more. */
+        private final Map<Integer, ItemKey> byId = new HashMap<>();
+
+        @javax.annotation.Nullable
+        public ItemKey key(int id) {
+            return byId.get(id);
+        }
+
         /** Items that can't be sent (another mod's data fails to encode, or is enormous). */
         private final Set<ItemKey> unsendable = new HashSet<>();
         private List<TerminalMenu.BulkEntry> sentBulk = List.of();
@@ -111,6 +119,7 @@ public final class TerminalSync {
                         Sent s = sent.remove(k);
                         if (s != null) {
                             out.room(REMOVED_BYTES).removed().add(s.id());
+                            byId.remove(s.id());
                         }
                         unsendable.remove(k);
                     }
@@ -123,6 +132,7 @@ public final class TerminalSync {
                         Map.Entry<ItemKey, Sent> s = it.next();
                         if (!present.contains(s.getKey())) {
                             out.room(REMOVED_BYTES).removed().add(s.getValue().id());
+                            byId.remove(s.getValue().id());
                             it.remove();
                         }
                     }
@@ -134,6 +144,7 @@ public final class TerminalSync {
                         if (!same(old.entry(), e)) {
                             out.room(COUNT_BYTES).changed().add(new Payloads.EntryChange(old.id(), e.count(), e.craftable(), e.learned(), e.added()));
                             sent.put(e.key(), new Sent(old.id(), e));
+                            byId.put(old.id(), e.key());
                         }
                     } else if (!unsendable.contains(e.key())) {
                         int size = out.measure(Payloads.ENTRY, e, e.key());
@@ -144,6 +155,7 @@ public final class TerminalSync {
                         int id = nextId++;
                         out.room(size + REMOVED_BYTES).added().add(new Payloads.NewEntry(id, e));
                         sent.put(e.key(), new Sent(id, e));
+                        byId.put(id, e.key());
                     }
                 }
                 // fluids, energy and so on: a short list, sent whole when any of it changed
@@ -218,17 +230,31 @@ public final class TerminalSync {
     /** Client side: collects packets, and shows them all at once when the update is complete. */
     public static final class Receiver {
         private final Map<Integer, TerminalMenu.Entry> rows = new LinkedHashMap<>();
+        /** The number of each item in the list, by the very key object: some mods change an item's data just by showing it. */
+        private final Map<ItemKey, Integer> ids = new java.util.IdentityHashMap<>();
+
+        /** The item's number, or -1 if the server never listed it. */
+        public int id(ItemKey key) {
+            return ids.getOrDefault(key, -1);
+        }
+
         private List<TerminalMenu.BulkEntry> bulk = new ArrayList<>();
         private boolean dirty;
 
         public void accept(TerminalPart p) {
             dirty = true;
-            p.removed().forEach(rows::remove);
+            for (int id : p.removed()) {
+                TerminalMenu.Entry old = rows.remove(id);
+                if (old != null) {
+                    ids.remove(old.key());
+                }
+            }
             for (Payloads.EntryChange c : p.changed()) {
                 rows.computeIfPresent(c.id(), (id, e) -> new TerminalMenu.Entry(e.key(), c.count(), c.craftable(), c.learned(), c.added()));
             }
             for (Payloads.NewEntry n : p.added()) {
                 rows.put(n.id(), n.entry());
+                ids.put(n.entry().key(), n.id());
             }
             if (p.clearBulk()) {
                 bulk = new ArrayList<>();

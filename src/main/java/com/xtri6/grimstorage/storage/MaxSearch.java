@@ -15,6 +15,12 @@ public final class MaxSearch {
     private int bad = LIMIT + 1;
     private int guess;
     private int step = 1;
+    /** Orders are first tried in one go, which is quick; then it looks further up with the full planning an order gets. */
+    private boolean full;
+    /** Then a look at a few bigger amounts, which now and then work out again. */
+    private int beyond;
+    private boolean peek;
+    private static final double[] BEYOND = {1.5, 2, 3};
 
     /** {@code guess}: where to start, the last answer if there was one. */
     public MaxSearch(ItemKey key, int guess) {
@@ -33,8 +39,31 @@ public final class MaxSearch {
     /** Tries amounts for about this long. True once {@link #max} is the answer. */
     public boolean run(StorageNetwork network, long nanos) {
         long start = System.nanoTime();
-        while (bad - good > 1) {
-            if (CraftingPlanner.plan(network, key, guess).ok()) {
+        while (true) {
+            if (bad - good <= 1) {
+                if (good == 0 || good >= LIMIT || full && beyond >= BEYOND.length) {
+                    return true;
+                }
+                guess = full ? (int) Math.min(LIMIT, Math.max(bad + 1L, (long) (good * BEYOND[beyond++]))) : bad;
+                full = true;
+                peek = beyond > 0;
+                bad = LIMIT + 1;
+                step = 1;
+            }
+            if (peek) {
+                peek = false;
+                if (!CraftingPlanner.plan(network, key, guess).ok()) {
+                    bad = good + 1;
+                } else {
+                    good = guess;
+                    guess = (int) Math.min(LIMIT, (long) good + step);
+                }
+                if (System.nanoTime() - start > nanos) {
+                    return false;
+                }
+                continue;
+            }
+            if ((full ? CraftingPlanner.plan(network, key, guess) : CraftingPlanner.plan(network, key, guess, true)).ok()) {
                 good = guess;
                 // nothing failed yet: take bigger and bigger steps up
                 guess = bad > LIMIT ? (int) Math.min(LIMIT, (long) good + step) : good + (bad - good) / 2;
@@ -45,9 +74,8 @@ public final class MaxSearch {
             }
             step = Math.min(LIMIT, step * 2);
             if (System.nanoTime() - start > nanos) {
-                return bad - good <= 1;
+                return false;
             }
         }
-        return true;
     }
 }

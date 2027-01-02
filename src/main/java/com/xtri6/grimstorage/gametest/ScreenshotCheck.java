@@ -248,6 +248,27 @@ public final class ScreenshotCheck {
         SHOTS.add(new Shot("w11_4_minus", false, atTerminal, () -> orderWindow(Items.CHEST, "+50", "-20", "-1")));
         SHOTS.add(new Shot("w11_5_none", true, atTerminal, () -> orderWindow(Items.BEACON, "Max")));
         SHOTS.add(new Shot("w11_6_guide", true, sp -> {}, () -> book(6, 9)));
+        for (int b = 0; b < 2; b++) {
+            int button = b;
+            SHOTS.add(new Shot("w12_click" + b, true, atTerminal, () -> {
+                var screen = (TerminalScreen) Minecraft.getInstance().screen;
+                setField("category", com.xtri6.grimstorage.client.ItemCategories.Category.ALL);
+                // the third item in the list; its data changes on the client first, as the Relics mod does
+                double x = screen.getGuiLeft() + 8 + 2 * 18 + 8, y = screen.getGuiTop() + 18 + 8;
+                try {
+                    var at = TerminalScreen.class.getDeclaredMethod("entryAt", double.class, double.class);
+                    at.setAccessible(true);
+                    var e = (TerminalMenu.Entry) at.invoke(screen, x, y);
+                    e.key().stack().set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("changed"));
+                    GrimStorage.LOGGER.info("[Shots] clicking {} x{}", e.key(), e.count());
+                } catch (ReflectiveOperationException ex) {
+                    GrimStorage.LOGGER.error("[Shots] click", ex);
+                }
+                screen.mouseClicked(x, y, button);
+                screen.mouseReleased(x, y, button);
+            }));
+        }
+        SHOTS.add(new Shot("w12_z", true, sp -> GrimStorage.LOGGER.info("[Shots] carried {}", sp.containerMenu.getCarried()), () -> {}));
         SHOTS.add(new Shot("w07_guide", true, sp -> {}, () -> book(3, 7)));
         SHOTS.add(new Shot("w06_guide", true, sp -> {}, () -> book(6, 0)));
         SHOTS.add(new Shot("w05_creative_battery", true, sp -> {
@@ -858,6 +879,9 @@ public final class ScreenshotCheck {
         } else if (local == 32 && index < SHOTS.size()) {
             Screenshot.grab(mc.gameDirectory, SHOTS.get(index).name() + ".png", mc.getMainRenderTarget(),
                     msg -> GrimStorage.LOGGER.info("[Shots] {}", msg.getString()));
+            if (SHOTS.get(index).name().startsWith("w12_click")) {
+                GrimStorage.LOGGER.info("[Shots] carried after the click: {}", mc.player.containerMenu.getCarried());
+            }
         }
     }
 }

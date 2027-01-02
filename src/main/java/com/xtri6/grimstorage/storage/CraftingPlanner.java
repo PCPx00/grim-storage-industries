@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Nullable;
+
 /**
  * Works out the full crafting tree for a request against a snapshot of the network: uses what is stored
  * first, crafts what is missing (recursively), and reports anything that can neither be found nor crafted.
@@ -53,6 +55,8 @@ public final class CraftingPlanner {
     }
 
     private final StorageNetwork network;
+    /** When the usual plan runs short: start with another of the ways to make each thing, so what two of them share goes further. */
+    private int turn;
     private final Map<ItemKey, Long> stored;
     /** What the plan has changed so far: items whose amount is no longer what storage holds. */
     private final Map<ItemKey, Long> available = new HashMap<>();
@@ -82,7 +86,80 @@ public final class CraftingPlanner {
 
     /** Plans crafting exactly {@code amount} of {@code key} (stock of that item itself is not used). */
     public static Plan plan(StorageNetwork network, ItemKey key, long amount) {
-        return plan(network, key, amount, true);
+        Plan whole = plan(network, key, amount, true);
+        if (whole.ok()) {
+            return whole;
+        }
+        long stop = System.nanoTime() + extraNanos;
+        for (int turn = 0; turn < 2; turn++) {
+            CraftingPlanner one = new CraftingPlanner(network, true);
+            one.turn = turn;
+            one.craft(key, 1);
+            if (!one.plan.ok()) {
+                // not even one this way
+                continue;
+            }
+            if (amount == 1) {
+                return one.finish();
+            }
+            if (System.nanoTime() > stop) {
+                break;
+            }
+            if (turn > 0) {
+                CraftingPlanner other = new CraftingPlanner(network, true);
+                other.turn = turn;
+                other.craft(key, amount);
+                if (other.plan.ok()) {
+                    return other.finish();
+                }
+            }
+            Plan parts = inParts(network, key, amount, turn, stop);
+            if (parts != null) {
+                return parts;
+            }
+        }
+        return whole;
+    }
+
+    /** Most parts tried, and most ways tried in all of them, before an order counts as impossible. */
+    private static final int MAX_PARTS = 48;
+    private static final int MAX_PART_TRIES = 400;
+    /** The longest an order that looks impossible is looked at again. Not final for the check. */
+    public static long extraNanos = 30_000_000;
+
+    /**
+     * The same order planned a part at a time. In one go a way of making an ingredient is picked for the whole amount and
+     * may run short; here every part picks again from what the parts before it left. Null if that doesn't work either.
+     */
+    @Nullable
+    private static Plan inParts(StorageNetwork network, ItemKey key, long amount, int turn, long stop) {
+        CraftingPlanner planner = new CraftingPlanner(network, true);
+        planner.turn = turn;
+        long part = Math.max(1, amount / 2);
+        long left = amount;
+        int spent = 0;
+        for (int i = 0; i < MAX_PARTS && left > 0 && spent <= MAX_PART_TRIES && System.nanoTime() < stop; i++) {
+            Saved saved = planner.new Saved();
+            planner.tries = 0;
+            boolean ok = planner.craft(key, part) && saved.nothingNewMissing();
+            spent += planner.tries;
+            if (ok) {
+                left -= part;
+                part = left;
+                continue;
+            }
+            planner.restore(saved);
+            if (part <= 1) {
+                return null;
+            } else {
+                part /= 2;
+            }
+        }
+        return left <= 0 ? planner.finish() : null;
+    }
+
+    private void restore(Saved saved) {
+        saved.restore();
     }
 
     /** {@code table}: may also use crafting table recipes nobody made a card for. */
@@ -170,6 +247,7 @@ public final class CraftingPlanner {
                 ordered.sort(java.util.Comparator.comparingDouble(o -> -inStock(o, key, amount)));
             }
             ordered.addAll(fromTable);
+            java.util.Collections.rotate(ordered, -turn);
             for (Pattern option : ordered) {
                 tries++;
                 Saved saved = new Saved();

@@ -102,6 +102,7 @@ public class InterfaceBlockEntity extends FilterBlockEntity implements PipePort 
             if (key == null) {
                 return ItemStack.EMPTY;
             }
+            key = net.find(key);
             long n = Math.min(net.count(key), key.maxStackSize());
             return n <= 0 ? ItemStack.EMPTY : key.toStack((int) n);
         }
@@ -126,6 +127,7 @@ public class InterfaceBlockEntity extends FilterBlockEntity implements PipePort 
             if (key == null) {
                 return ItemStack.EMPTY;
             }
+            key = net.find(key);
             long got = net.extract(key, Math.min(amount, key.maxStackSize()), simulate);
             return got <= 0 ? ItemStack.EMPTY : key.toStack((int) got);
         }

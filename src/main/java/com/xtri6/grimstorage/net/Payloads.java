@@ -326,10 +326,11 @@ public final class Payloads {
 
     // ------------------------------------------------------------------ client -> server
 
-    public record TerminalClick(int containerId, ItemStack key, int action) implements CustomPacketPayload {
+    /** {@code number}: the one the item has in the terminal's list, or -1 with the item itself in {@code key}. */
+    public record TerminalClick(int containerId, int number, ItemStack key, int action) implements CustomPacketPayload {
         public static final Type<TerminalClick> TYPE = id("terminal_click");
         public static final StreamCodec<RegistryFriendlyByteBuf, TerminalClick> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, TerminalClick::containerId, ItemStack.OPTIONAL_STREAM_CODEC, TerminalClick::key,
+                ByteBufCodecs.VAR_INT, TerminalClick::containerId, ByteBufCodecs.VAR_INT, TerminalClick::number, ItemStack.OPTIONAL_STREAM_CODEC, TerminalClick::key,
                 ByteBufCodecs.VAR_INT, TerminalClick::action, TerminalClick::new);
 
         @Override
@@ -849,7 +850,7 @@ public final class Payloads {
 
     private static void onTerminalClick(TerminalClick p, IPayloadContext ctx) {
         if (ctx.player() instanceof ServerPlayer sp && sp.containerMenu instanceof TerminalMenu m && m.containerId == p.containerId()) {
-            m.handleClick(sp, ItemKey.of(p.key()), p.action());
+            m.handleClick(sp, p.number(), ItemKey.of(p.key()), p.action());
         }
     }
 
